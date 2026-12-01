@@ -44,18 +44,21 @@ internal object Diagnostics {
         if (directory == null) return
         Log.i("Murmur/$tag", message)
         write(line('I', tag, message, null))
+        CrashReporting.breadcrumb('I', tag, message)
     }
 
     fun warn(tag: String, message: String, error: Throwable? = null) {
         if (directory == null) return
         Log.w("Murmur/$tag", message, error)
         write(line('W', tag, message, error))
+        CrashReporting.breadcrumb('W', tag, message)
     }
 
     fun error(tag: String, message: String, error: Throwable? = null) {
         if (directory == null) return
         Log.e("Murmur/$tag", message, error)
         write(line('E', tag, message, error))
+        CrashReporting.error(tag, message, error)
     }
 
     // header plus the rotated and current log in one file the share sheet can send
@@ -111,13 +114,18 @@ internal object Diagnostics {
         }
     }
 
-    // json errors quote the server response, which can hold transcript text
     private fun describe(error: Throwable): String {
         val name = error.javaClass.simpleName
-        val message = if (error is JSONException) null else error.message
-            ?.replace(urlQuery, "?…")
-            ?.let { if (it.length > MAX_MESSAGE) it.take(MAX_MESSAGE) + "…" else it }
+        val message = scrub(error is JSONException, error.message)
         return if (message.isNullOrBlank()) name else "$name: $message"
+    }
+
+    // json errors quote the server response, which can hold transcript text.
+    // crash reports go through this too
+    fun scrub(isJson: Boolean, message: String?): String? {
+        if (isJson) return null
+        val text = message?.replace(urlQuery, "?…") ?: return null
+        return if (text.length > MAX_MESSAGE) text.take(MAX_MESSAGE) + "…" else text
     }
 
     // android keeps why the process died, which covers the cases the crash handler
@@ -133,6 +141,9 @@ internal object Diagnostics {
             val level = if (exit.reason in setOf(ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE,
                     ApplicationExitInfo.REASON_ANR, ApplicationExitInfo.REASON_LOW_MEMORY)) 'E' else 'W'
             val detail = exit.description?.take(MAX_MESSAGE)?.let { " ($it)" }.orEmpty()
+            // sentry reports crashes and anrs itself, the other exits only show up here
+            if (exit.reason !in setOf(ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE,
+                    ApplicationExitInfo.REASON_ANR)) CrashReporting.processExit(reason, exit.importance)
             append(line(level, "exit", "previous run ended at ${synchronized(time) { time.format(Date(exit.timestamp)) }}: " +
                 "$reason, importance ${exit.importance}, pss ${exit.pss / 1024} MB$detail", null))
         }

@@ -66,6 +66,12 @@ android {
         val telemetryEnabled = providers.gradleProperty("murmurTelemetryEnabled").orNull == "true"
         buildConfigField("boolean", "TELEMETRY_ENABLED", telemetryEnabled.toString())
         buildConfigField("String", "TELEMETRY_ENDPOINT", "\"$telemetryEndpoint\"")
+        // the dsn stays out of git: set murmurSentryDsn in ~/.gradle/gradle.properties. builds without it send nothing
+        val sentryDsn = providers.gradleProperty("murmurSentryDsn").orNull ?: ""
+        require(sentryDsn.isEmpty() || runCatching { URI(sentryDsn).let { it.scheme == "https" && !it.host.isNullOrBlank() } }.getOrDefault(false)) {
+            "murmurSentryDsn must be an https Sentry DSN"
+        }
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
 
     // the engine benchmark replays whisper.cpp's public-domain jfk sample instead of a personal recording
@@ -85,6 +91,7 @@ kotlin {
 
 dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("io.sentry:sentry-android:8.62.0")
     implementation("androidx.core:core:1.19.1")
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.activity:activity-compose:1.13.0")
