@@ -19,8 +19,7 @@ internal object CrashReporting {
             options.dsn = BuildConfig.SENTRY_DSN
             options.environment = if (BuildConfig.DEBUG) "debug" else "production"
             options.release = "${BuildConfig.APPLICATION_ID}@${BuildConfig.VERSION_NAME}+${BuildConfig.VERSION_CODE}"
-            // the org shares a small free span budget across every app
-            options.tracesSampleRate = 0.02
+            options.tracesSampleRate = BuildConfig.SENTRY_TRACE_RATE
             options.isSendDefaultPii = false
             options.isAttachScreenshot = false
             options.isAttachViewHierarchy = false

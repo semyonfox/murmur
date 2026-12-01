@@ -72,6 +72,10 @@ android {
             "murmurSentryDsn must be an https Sentry DSN"
         }
         buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
+        // share of sessions that send traces. 1.0 on your own builds, low for anyone else's
+        val sentryTraceRate = providers.gradleProperty("murmurSentryTraceRate").orNull?.let { it.toDoubleOrNull() ?: -1.0 } ?: 0.02
+        require(sentryTraceRate in 0.0..1.0) { "murmurSentryTraceRate must be a number between 0 and 1" }
+        buildConfigField("double", "SENTRY_TRACE_RATE", sentryTraceRate.toString())
     }
 
     // the engine benchmark replays whisper.cpp's public-domain jfk sample instead of a personal recording

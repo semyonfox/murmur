@@ -35,7 +35,7 @@ Murmur keeps a small log on the phone of errors, crashes, why Android ended the 
 
 ### Crash reporting
 
-A build made with the Gradle property `murmurSentryDsn` also sends crashes, native crashes, ANRs, diagnostics errors and the reasons Android ended earlier runs (other than crashes, ANRs and user swipes) to Sentry. Info and warning lines go along as breadcrumbs. Exception text gets the same scrubbing as the log, and screenshots, view hierarchies, session replay and default PII are off. 2% of sessions send performance traces. Events are tagged with the release (`ie.semyon.murmur@<version>+<code>`) and `debug` or `production`. Keep the DSN in `~/.gradle/gradle.properties`, not in the repo. Builds without it send nothing.
+A build made with the Gradle property `murmurSentryDsn` also sends crashes, native crashes, ANRs, diagnostics errors and the reasons Android ended earlier runs (other than crashes, ANRs and user swipes) to Sentry. Info and warning lines go along as breadcrumbs. Exception text gets the same scrubbing as the log, and screenshots, view hierarchies, session replay and default PII are off. `murmurSentryTraceRate` sets the share of sessions that send performance traces, from 0 to 1, and defaults to 0.02 because the free plan's span budget is shared across all projects. Events are tagged with the release (`ie.semyon.murmur@<version>+<code>`) and `debug` or `production`. Keep the DSN in `~/.gradle/gradle.properties`, not in the repo. Builds without it send nothing.
 
 There is no in-app switch for this, so only install a build with a DSN on your own devices. Builds for anyone else should leave it out until the app asks for consent.
 
