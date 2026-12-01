@@ -45,6 +45,7 @@ internal object Diagnostics {
         Log.i("Murmur/$tag", message)
         write(line('I', tag, message, null))
         CrashReporting.breadcrumb('I', tag, message)
+        CrashReporting.log('I', tag, message, null)
     }
 
     fun warn(tag: String, message: String, error: Throwable? = null) {
@@ -52,12 +53,14 @@ internal object Diagnostics {
         Log.w("Murmur/$tag", message, error)
         write(line('W', tag, message, error))
         CrashReporting.breadcrumb('W', tag, message)
+        CrashReporting.log('W', tag, message, error?.let(::describe))
     }
 
     fun error(tag: String, message: String, error: Throwable? = null) {
         if (directory == null) return
         Log.e("Murmur/$tag", message, error)
         write(line('E', tag, message, error))
+        CrashReporting.log('E', tag, message, error?.let(::describe))
         CrashReporting.error(tag, message, error)
     }
 
@@ -144,8 +147,10 @@ internal object Diagnostics {
             // sentry reports crashes and anrs itself, the other exits only show up here
             if (exit.reason !in setOf(ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE,
                     ApplicationExitInfo.REASON_ANR)) CrashReporting.processExit(reason, exit.importance)
-            append(line(level, "exit", "previous run ended at ${synchronized(time) { time.format(Date(exit.timestamp)) }}: " +
-                "$reason, importance ${exit.importance}, pss ${exit.pss / 1024} MB$detail", null))
+            val text = "previous run ended at ${synchronized(time) { time.format(Date(exit.timestamp)) }}: " +
+                "$reason, importance ${exit.importance}, pss ${exit.pss / 1024} MB$detail"
+            append(line(level, "exit", text, null))
+            CrashReporting.log(level, "exit", text, null)
         }
         exits.maxOfOrNull { it.timestamp }?.let { prefs.edit { putLong("last_exit", it) } }
     }

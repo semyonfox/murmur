@@ -30,6 +30,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.RequiresApi
+import io.sentry.SpanStatus
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -59,6 +60,8 @@ class MurmurAccessibilityService : AccessibilityService() {
     private var liveSpeech: MlKitSpeech.LiveSession? = null
     // which recogniser produced the current dictation, for the latency line in diagnostics
     private var engine = ""
+    // the sentry trace for the current dictation, null when the build has no dsn
+    @Volatile private var trace: DictationTrace? = null
     private var request: TranscriptionClient? = null
     private var chunked: ChunkedTranscription? = null
     @Volatile private var cleanupRequest: CleanupClient? = null
@@ -259,6 +262,7 @@ class MurmurAccessibilityService : AccessibilityService() {
         }
         val recordingSession = ++session
         engine = endpoint.localModel?.name ?: endpoint.uri.host.orEmpty()
+        beginTrace(recordingSession)
         val chunks = ChunkedTranscription(worker, TranscriptionClient(), endpoint)
         try {
             capture = PcmRecorder.start(this, cacheDir, settings.noiseSuppressionEnabled, chunkMinSeconds = chunks.minChunkSeconds, onChunk = { piece, _ ->
@@ -277,6 +281,7 @@ class MurmurAccessibilityService : AccessibilityService() {
                     chunks.cancel()
                     chunked = null
                     Diagnostics.warn("bubble", "recording failed", result.exceptionOrNull())
+                    endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "recording failed")
                     showMessage(result.exceptionOrNull()?.message ?: "Recording failed")
                     return@start
                 }
@@ -292,9 +297,11 @@ class MurmurAccessibilityService : AccessibilityService() {
             prepareWhileRecording(endpoint, cleanup)
         } catch (error: SecurityException) {
             Diagnostics.warn("bubble", "microphone access was denied", error)
+            endTrace(recordingSession, SpanStatus.PERMISSION_DENIED, "microphone denied")
             showMessage("Microphone access was denied")
         } catch (error: Exception) {
             Diagnostics.error("bubble", "microphone could not start", error)
+            endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "microphone failed")
             showMessage("Microphone could not start")
         }
     }
@@ -303,6 +310,7 @@ class MurmurAccessibilityService : AccessibilityService() {
         if (mode != Mode.RECORDING) return
         mode = Mode.STOPPING
         stoppedAt = SystemClock.elapsedRealtime()
+        trace?.phase("transcribe")
         mainHandler.removeCallbacks(refreshTimer)
         renderBubble()
         if (onDeviceSession != null) {
@@ -320,6 +328,7 @@ class MurmurAccessibilityService : AccessibilityService() {
         MlKitSpeech.prewarm(settings.speechLanguage)
         val recordingSession = ++session
         engine = "speech service"
+        beginTrace(recordingSession)
         recordingStartedAt = SystemClock.elapsedRealtime()
         recordingEndedAt = 0L
         stoppedAt = 0L
@@ -337,7 +346,10 @@ class MurmurAccessibilityService : AccessibilityService() {
             }, onError = { code ->
                 onDeviceSession = null
                 Diagnostics.warn("bubble", "on-device recognition failed with code $code")
-                if (recordingSession == session) showMessage(if (code == OnDeviceSpeechSession.NO_SPEECH || code == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT) "No speech heard" else "On-device recognition failed")
+                val noSpeech = code == OnDeviceSpeechSession.NO_SPEECH || code == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                if (noSpeech) endTrace(recordingSession, SpanStatus.NOT_FOUND, "no speech")
+                else endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "recognition failed $code")
+                if (recordingSession == session) showMessage(if (noSpeech) "No speech heard" else "On-device recognition failed")
             }, onSpeechEnd = {
                 if (recordingEndedAt == 0L) recordingEndedAt = SystemClock.elapsedRealtime()
             })
@@ -349,6 +361,7 @@ class MurmurAccessibilityService : AccessibilityService() {
             prepareWhileRecording(null, cleanup)
         } catch (error: Exception) {
             Diagnostics.warn("bubble", "on-device recognition could not start", error)
+            endTrace(recordingSession, SpanStatus.UNAVAILABLE, "recognition unavailable")
             onDeviceSession?.close()
             onDeviceSession = null
             showMessage("On-device recognition unavailable")
@@ -360,6 +373,7 @@ class MurmurAccessibilityService : AccessibilityService() {
     private fun startMlKit(target: FocusTarget, cleanup: CleanupEndpoint?, speech: MlKitSpeech.LiveSession) {
         val recordingSession = ++session
         engine = speech.label
+        beginTrace(recordingSession)
         try {
             capture = PcmRecorder.start(this, cacheDir, settings.noiseSuppressionEnabled, onPcm = speech::feed) { result ->
                 capture = null
@@ -376,6 +390,7 @@ class MurmurAccessibilityService : AccessibilityService() {
                     speech.cancel()
                     liveSpeech = null
                     Diagnostics.warn("bubble", "recording failed", result.exceptionOrNull())
+                    endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "recording failed")
                     showMessage(result.exceptionOrNull()?.message ?: "Recording failed")
                     return@start
                 }
@@ -389,6 +404,7 @@ class MurmurAccessibilityService : AccessibilityService() {
                             if (liveSpeech === speech) liveSpeech = null
                             if (recordingSession == session && !destroyed) {
                                 Diagnostics.warn("bubble", "ml kit dictation failed ${SystemClock.elapsedRealtime() - stoppedAt} ms after stopping", error)
+                                endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "transcription failed")
                                 showMessage("On-device recognition failed")
                             }
                         }
@@ -396,6 +412,7 @@ class MurmurAccessibilityService : AccessibilityService() {
                     }
                     mainHandler.post { if (liveSpeech === speech) liveSpeech = null }
                     if (raw.isBlank()) {
+                        endTrace(recordingSession, SpanStatus.NOT_FOUND, "no speech")
                         mainHandler.post { if (recordingSession == session) showMessage("No speech heard") }
                         return@submit
                     }
@@ -413,10 +430,12 @@ class MurmurAccessibilityService : AccessibilityService() {
         } catch (error: SecurityException) {
             speech.cancel()
             Diagnostics.warn("bubble", "microphone access was denied", error)
+            endTrace(recordingSession, SpanStatus.PERMISSION_DENIED, "microphone denied")
             showMessage("Microphone access was denied")
         } catch (error: Exception) {
             speech.cancel()
             Diagnostics.error("bubble", "microphone could not start", error)
+            endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "microphone failed")
             showMessage("Microphone could not start")
         }
     }
@@ -450,6 +469,7 @@ class MurmurAccessibilityService : AccessibilityService() {
                 mainHandler.post {
                     if (request === client && recordingSession == session && !destroyed) {
                         Diagnostics.warn("bubble", "dictation failed ${SystemClock.elapsedRealtime() - stoppedAt} ms after stopping", error)
+                        endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "transcription failed")
                         showMessage(describeFailure(error, "Transcription failed"))
                     }
                 }
@@ -474,6 +494,9 @@ class MurmurAccessibilityService : AccessibilityService() {
         target: FocusTarget, durationMs: Long, client: TranscriptionClient?,
     ) {
         if (recordingSession != session || (client != null && request !== client)) return
+        val dictation = traceFor(recordingSession)
+        dictation?.data("audio_ms", durationMs)
+        dictation?.data("raw_chars", raw.length)
         val historyId = runCatching { history.add(raw, raw, durationMs) }
             .onFailure { Diagnostics.error("bubble", "could not save the dictation to history", it) }
             .getOrNull()
@@ -482,6 +505,11 @@ class MurmurAccessibilityService : AccessibilityService() {
         if (recordingSession != session || destroyed) {
             cleaner?.cancel()
             return
+        }
+        if (cleanup != null) {
+            dictation?.phase("cleanup")
+            dictation?.tag("cleanup_host", cleanup.uri.host.orEmpty())
+            dictation?.tag("cleanup_model", cleanup.model)
         }
         if (cleaner != null) mainHandler.post {
             if (recordingSession == session) {
@@ -496,6 +524,8 @@ class MurmurAccessibilityService : AccessibilityService() {
             null
         }
         val transcript = cleaned ?: prepared
+        dictation?.data("final_chars", transcript.length)
+        if (cleanup != null) dictation?.tag("cleanup", if (cleaned == null) "failed" else "ok")
         mainHandler.post {
             if (recordingSession != session || destroyed || (client != null && request !== client)) return@post
             if (historyId != null) runCatching { history.updateDictation(historyId, transcript) }
@@ -505,9 +535,16 @@ class MurmurAccessibilityService : AccessibilityService() {
             cleanupRequest = null
             if (client == null) requestTask = null
             val suffix = if (cleaner != null && cleaned == null) " · online cleanup failed" else ""
+            dictation?.phase("insert")
             val inserted = insertAtCursor(target, transcript)
-            if (stoppedAt > 0L) Diagnostics.info("bubble", "dictation via $engine of ${durationMs / 1000.0}s ready " +
-                "${SystemClock.elapsedRealtime() - stoppedAt} ms after stopping, ${if (inserted) "inserted" else "field changed"}")
+            dictation?.tag("target_app", target.editor.packageName.orEmpty())
+            if (stoppedAt > 0L) {
+                val readyMs = SystemClock.elapsedRealtime() - stoppedAt
+                dictation?.data("ready_after_stop_ms", readyMs)
+                Diagnostics.info("bubble", "dictation via $engine of ${durationMs / 1000.0}s ready " +
+                    "$readyMs ms after stopping, ${if (inserted) "inserted" else "field changed"}")
+            }
+            dictation?.finish(SpanStatus.OK, if (inserted) "inserted" else "field changed")
             showMessage((if (inserted) "Sent to field · saved" else "Saved in Murmur · field changed") + suffix)
         }
     }
@@ -529,8 +566,22 @@ class MurmurAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun beginTrace(recordingSession: Long) {
+        trace?.finish(SpanStatus.CANCELLED, "replaced")
+        trace = CrashReporting.dictation(recordingSession, engine)
+    }
+
+    // callbacks from an older dictation must not end the current one's trace
+    private fun traceFor(recordingSession: Long) = trace?.takeIf { it.session == recordingSession }
+
+    private fun endTrace(recordingSession: Long, status: SpanStatus, outcome: String) {
+        traceFor(recordingSession)?.finish(status, outcome)
+    }
+
     private fun cancelCurrentWork(updateBubble: Boolean = true) {
         session++
+        trace?.finish(SpanStatus.CANCELLED, "cancelled")
+        trace = null
         capture?.cancel()
         capture = null
         onDeviceSession?.close()
