@@ -33,6 +33,12 @@ Both actions require a downloaded model or endpoint in **Settings → Recognitio
 
 Murmur keeps a small log on the phone of errors, crashes, why Android ended the previous run, and how long model loads, transcription and cleanup took. It never records transcript text, audio, keys or URL query strings, and it stays on the phone until you tap **About → Share diagnostics log**. **Clear diagnostics log** deletes it. The same lines go to logcat under `Murmur/` tags.
 
+### Crash reporting
+
+A build made with the Gradle property `murmurSentryDsn` also sends crashes, native crashes, ANRs, diagnostics errors and the reasons Android ended earlier runs (other than crashes, ANRs and user swipes) to Sentry. Every diagnostics line also goes to Sentry Logs with its area, and info and warning lines go along with errors as breadcrumbs. Each bubble dictation is a trace with record, transcribe, cleanup and insert spans, tagged with the engine, cleanup model, target app and outcome, plus the audio length, character counts and time from stopping to text. Transcript text is never sent. Exception text gets the same scrubbing as the log, and screenshots, view hierarchies, session replay and default PII are off. `murmurSentryTraceRate` sets the share of sessions that send performance traces, from 0 to 1, and defaults to 0.02 because the free plan's span budget is shared across all projects. Events are tagged with the release (`ie.semyon.murmur@<version>+<code>`) and `debug` or `production`. Keep the DSN in `~/.gradle/gradle.properties`, not in the repo. Builds without it send nothing.
+
+There is no in-app switch for this, so only install a build with a DSN on your own devices. Builds for anyone else should leave it out until the app asks for consent.
+
 ## Existing installs
 
 Android treats `dev.local.murmur` and `ie.semyon.murmur` as separate apps. Version 0.1.7 removes the Home screen data-copy action. Installing it over 0.1.6 keeps the new app's existing settings and history. Data in the old `dev.local.murmur` app stays there; check what you need before removing that app.

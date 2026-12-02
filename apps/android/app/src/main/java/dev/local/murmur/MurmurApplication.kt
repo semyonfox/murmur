@@ -7,6 +7,8 @@ import java.io.File
 class MurmurApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        // before diagnostics, so its crash handler writes the log and then hands over to sentry
+        CrashReporting.install(this)
         Diagnostics.install(this)
         LectureAudio.removeTemporaryRecordings(File(filesDir, "lectures"), cacheDir)
         runCatching {

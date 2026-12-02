@@ -48,8 +48,8 @@ android {
         applicationId = if (legacyBridge) "dev.local.murmur" else "ie.semyon.murmur"
         minSdk = 26
         targetSdk = 36
-        versionCode = if (legacyBridge) 6 else 29
-        versionName = if (legacyBridge) "0.1.5-bridge" else "0.1.28"
+        versionCode = if (legacyBridge) 6 else 30
+        versionName = if (legacyBridge) "0.1.5-bridge" else "0.1.29"
         manifestPlaceholders["migrationProviderEnabled"] = legacyBridge.toString()
         val updateManifestUrl = providers.gradleProperty("murmurUpdateManifestUrl").orNull
             ?: "https://github.com/semyonfox/murmur/releases/latest/download/android-update.json"
@@ -66,6 +66,16 @@ android {
         val telemetryEnabled = providers.gradleProperty("murmurTelemetryEnabled").orNull == "true"
         buildConfigField("boolean", "TELEMETRY_ENABLED", telemetryEnabled.toString())
         buildConfigField("String", "TELEMETRY_ENDPOINT", "\"$telemetryEndpoint\"")
+        // the dsn stays out of git: set murmurSentryDsn in ~/.gradle/gradle.properties. builds without it send nothing
+        val sentryDsn = providers.gradleProperty("murmurSentryDsn").orNull ?: ""
+        require(sentryDsn.isEmpty() || runCatching { URI(sentryDsn).let { it.scheme == "https" && !it.host.isNullOrBlank() } }.getOrDefault(false)) {
+            "murmurSentryDsn must be an https Sentry DSN"
+        }
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
+        // share of sessions that send traces. 1.0 on your own builds, low for anyone else's
+        val sentryTraceRate = providers.gradleProperty("murmurSentryTraceRate").orNull?.let { it.toDoubleOrNull() ?: -1.0 } ?: 0.02
+        require(sentryTraceRate in 0.0..1.0) { "murmurSentryTraceRate must be a number between 0 and 1" }
+        buildConfigField("double", "SENTRY_TRACE_RATE", sentryTraceRate.toString())
     }
 
     // the engine benchmark replays whisper.cpp's public-domain jfk sample instead of a personal recording
@@ -85,6 +95,7 @@ kotlin {
 
 dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("io.sentry:sentry-android:8.62.0")
     implementation("androidx.core:core:1.19.1")
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.activity:activity-compose:1.13.0")

@@ -26,6 +26,10 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.Murmur">
+        <!-- MurmurApplication starts sentry itself, only when the build has a dsn -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.updates"
