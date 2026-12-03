@@ -420,7 +420,7 @@ internal fun AboutScreen(model: AppModel, onBack: () -> Unit) {
         item {
             Hint(
                 if (BuildConfig.SENTRY_DSN.isEmpty()) "The log stays on this phone unless you share it."
-                else "This build also sends crashes and log lines to Sentry. Transcripts, audio and keys are never sent."
+                else "This build also sends crashes, log lines and dictation timings to Sentry. Transcripts, audio and keys are never sent."
             )
         }
         item {
