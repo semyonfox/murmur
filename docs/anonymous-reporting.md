@@ -14,4 +14,4 @@ The collector must aggregate counts by UTC day, keep count totals for 30 days an
 
 Local regression checks use synthetic transports and test privacy failures, payload fields, budgets, timeout cancellation and continued recovery. Browser fixtures exercise real screen and History error call sites with reporting disabled. Actual screen-reader and physical-device testing remains a separate verification requirement.
 
-Android crash and diagnostics reporting to Sentry is separate from this and only exists in builds made with a Sentry DSN. The [Android README](../apps/android/README.md) describes what it sends.
+Android crash and diagnostics reporting to Sentry is separate from this and only exists in builds made with a Sentry DSN. It has no in-app switch, so the Settings opt-in does not control it. The [Android README](../apps/android/README.md) describes what it sends.
