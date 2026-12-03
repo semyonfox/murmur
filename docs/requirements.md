@@ -1,6 +1,6 @@
 # Product requirements
 
-Murmur is a temporary name for a replacement for Wispr Flow. The goal is reliable dictation into the application the user is already using, with natural cleanup, useful statistics and predictable cost. The product must cover Linux, Windows, macOS, iOS and Android. A Linux desktop MVP and an Android endpoint-first input-method prototype exist; no platform is certified for release.
+Murmur is a temporary name for a replacement for Wispr Flow. The goal is reliable dictation into the application the user is already using, with natural cleanup, useful statistics and predictable cost. The product must cover Linux, Windows, macOS, iOS and Android. A Linux desktop MVP and an Android app with a voice bubble, local and endpoint recognition and lecture transcription exist. No platform is certified for release.
 
 ## Required behavior
 
@@ -10,7 +10,7 @@ Murmur is a temporary name for a replacement for Wispr Flow. The goal is reliabl
 | Linux polish           | Native Hyprland/CachyOS path; the recording indicator never becomes a tiled half-screen window, changes focus or moves the active workspace. Documented adapters and acceptance evidence for GNOME, KDE, Sway and X11               |
 | Other desktop systems  | Signed releases, onboarding for permissions, appropriate native recording indicator, reliable insertion, tray/menu-bar controls, suspend/resume and microphone changes                                                              |
 | iOS application        | A real containing app and keyboard extension, local and cloud options, model/key onboarding, transcript recovery and statistics. Honest handling of microphone and keyboard restrictions, with physical-device and App Review gates |
-| Android application    | A voice bubble beside the user's usual keyboard with direct editor insertion, local/cloud choices, lifecycle recovery and visible microphone use                                                                    |
+| Android application    | A voice bubble beside the user's usual keyboard with direct editor insertion, local/cloud choices, lifecycle recovery and visible microphone use                                                                                    |
 | Acoustic processing    | Device selection and level checks, resampling, VAD, silence handling, optional denoising when it improves measured recognition                                                                                                      |
 | Transcript cleanup     | Remove incidental fillers, punctuation and grammar errors; apply explicit self-corrections; preserve facts, negations, names, code, language and tone. Raw text remains recoverable for the configured retention period             |
 | Provider choice        | Local STT and cleanup; direct BYOK STT and cleanup; an optional managed service with no provider key setup. Each stage can be chosen separately                                                                                     |
@@ -32,6 +32,6 @@ These are recommendations for implementation, not a claim that all source projec
 
 ## Scope boundaries
 
-This pass creates research, configuration examples, reference checkouts, a price model, evaluation fixtures and a delivery plan. It does not deliver runnable client applications. Meetings, diarization, voice agents, calendar actions, an extension marketplace and team administration are outside the initial product. A hosted transcription/cleanup service remains in scope, but deployment and payments are later work.
+The first research pass created configuration examples, reference checkouts, a price model, evaluation fixtures and a delivery plan. The desktop and Android apps came after it. Meetings, diarization, voice agents, calendar actions, an extension marketplace and team administration are outside the initial product. A hosted transcription/cleanup service remains in scope, but deployment and payments are later work.
 
 Equal polish means consistent quality and recovery adapted to each OS. It cannot mean identical system privileges. In particular, iOS secure fields and apps that reject third-party keyboards cannot be promised universal custom-keyboard dictation. See [platform evidence](research/platforms.md).

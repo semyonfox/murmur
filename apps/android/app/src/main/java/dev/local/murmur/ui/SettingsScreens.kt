@@ -417,7 +417,12 @@ internal fun AboutScreen(model: AppModel, onBack: () -> Unit) {
                 })
             }
         }
-        item { Hint("The log stays on this phone unless you share it.") }
+        item {
+            Hint(
+                if (BuildConfig.SENTRY_DSN.isEmpty()) "The log stays on this phone unless you share it."
+                else "This build also sends crashes, log lines and dictation timings to Sentry. Transcripts, audio and keys are never sent."
+            )
+        }
         item {
             GroupCard {
                 GroupItem("Open-source licences", "whisper.cpp", onClick = { licence = true })
