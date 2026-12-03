@@ -2,7 +2,7 @@ use anyhow::Result;
 
 use super::{VadFrame, VoiceActivityDetector};
 
-pub const EARSHOT_FRAME_SAMPLES: usize = 256;
+pub const EARSHOT_FRAME_SAMPLES: usize = earshot::FRAME_SIZE;
 
 /// Pure-Rust Earshot VAD adapter.
 ///
@@ -11,7 +11,6 @@ pub const EARSHOT_FRAME_SAMPLES: usize = 256;
 pub struct EarshotVad {
     engine: Box<earshot::Detector>,
     threshold: f32,
-    clamped_frame: [f32; EARSHOT_FRAME_SAMPLES],
 }
 
 impl EarshotVad {
@@ -25,7 +24,6 @@ impl EarshotVad {
             // model state and scratch buffers.
             engine: earshot::Detector::default_boxed(),
             threshold,
-            clamped_frame: [0.0; EARSHOT_FRAME_SAMPLES],
         })
     }
 }
@@ -42,18 +40,9 @@ impl VoiceActivityDetector for EarshotVad {
             anyhow::bail!("Earshot VAD input contained a non-finite sample");
         }
 
-        // cpal produces normalized f32 samples, but resampling a full-scale
-        // signal can ring slightly outside [-1, 1]. Earshot documents that
-        // range as a precondition and asserts it in debug builds, so clamp only
-        // the prediction input while preserving the original audio on output.
-        let score = if frame.iter().all(|sample| (-1.0..=1.0).contains(sample)) {
-            self.engine.predict_f32(frame)
-        } else {
-            for (clamped, sample) in self.clamped_frame.iter_mut().zip(frame) {
-                *clamped = sample.clamp(-1.0, 1.0);
-            }
-            self.engine.predict_f32(&self.clamped_frame)
-        };
+        // earshot 2 saturates f32 input to i16 itself, so resampler overshoot
+        // past [-1, 1] no longer needs clamping here
+        let score = self.engine.predict(frame).as_f32();
 
         if score >= self.threshold {
             Ok(VadFrame::Speech(frame))
