@@ -42,21 +42,21 @@ tauri-plugin-os = "2.4.0"
 tauri-plugin-clipboard-manager = "2.5.0"
 tauri-plugin-macos-permissions = "2.3.0"
 tauri-plugin-process = "2.4.0"
-rusqlite_migration = "2.7"
+rusqlite_migration = "2.9"
 tauri-plugin-fs = "2.7.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rdev = { git = "https://github.com/rustdesk-org/rdev" }
 cpal = "0.16.0"
 rtrb = "0.4.1"
-anyhow = "1.0.104"
+anyhow = "1.0.105"
 rubato = "5.1.0"
 hound = "3.5.1"
 log = "0.4.35"
-env_filter = "2.0.0"
+env_filter = "2.1.0"
 tokio = "1.54.1"
 vad-rs = { git = "https://github.com/cjpais/vad-rs", default-features = false }
-earshot = "1.2.2"
+earshot = "2.0.0"
 enigo = "0.6.1"
 rodio = { git = "https://github.com/cjpais/rodio.git" }
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "stream", "gzip", "brotli", "deflate"] }
@@ -71,7 +71,7 @@ regex = "1"
 whatlang = "0.18"
 isolang = "2"
 chrono = "0.4"
-rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 tar = "0.4.46"
 flate2 = "1.1"
 tempfile = "3"
@@ -80,7 +80,7 @@ sha2 = "0.11"
 # transcribe-rs is now ONNX-only (Parakeet, Moonshine, SenseVoice, GigaAM,
 # Canary, Cohere). Per-platform backend features are added in the target tables.
 transcribe-rs = { version = "0.3.12", features = ["onnx"] }
-transcribe-cpp = { version = "0.4.2", default-features = false }
+transcribe-cpp = { version = "0.5.2", default-features = false }
 handy-keys = "0.3.5"
 ferrous-opencc = "0.4.0"
 clap = { version = "4", features = ["derive"] }
@@ -142,17 +142,17 @@ winreg = "0.56"
 # signtool verify entirely. CI pins -DGGML_NATIVE=OFF (see build.yml) so the
 # static build targets a portable ARM baseline, not the build runner's CPU.
 [target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
-transcribe-cpp = { version = "0.4.2", default-features = false, features = [
+transcribe-cpp = { version = "0.5.2", default-features = false, features = [
   "dynamic-backends",
   "vulkan",
 ] }
 
 [target.'cfg(all(windows, target_arch = "aarch64"))'.dependencies]
-transcribe-cpp = { version = "0.4.2", default-features = false }
+transcribe-cpp = { version = "0.5.2", default-features = false }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-nspanel = { git = "https://github.com/ahkohd/tauri-nspanel", branch = "v2.1" }
-transcribe-cpp = { version = "0.4.2", default-features = false, features = ["metal"] }
+transcribe-cpp = { version = "0.5.2", default-features = false, features = ["metal"] }
 # Used by the receipt-sequenced ("reliable") paste path for lazy NSPasteboard
 # promises. Versions track what Tauri already pulls in.
 objc2 = "0.6"
@@ -165,7 +165,7 @@ gtk-layer-shell = { version = "0.8.2", features = ["v0_6"] }
 gtk = "0.18"
 libc = "0.2"
 evdev = "0.13.2"
-transcribe-cpp = { version = "0.4.2", default-features = false, features = [
+transcribe-cpp = { version = "0.5.2", default-features = false, features = [
   "dynamic-backends",
   "vulkan",
 ] }
