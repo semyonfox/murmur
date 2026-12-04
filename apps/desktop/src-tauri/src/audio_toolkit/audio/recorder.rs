@@ -127,14 +127,10 @@ struct CaptureTransportState {
     overrun_samples: AtomicU64,
 }
 
-/// How 16 kHz mono frames should be filtered for one recording session.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VadPolicy {
-    /// Bypass VAD and forward every frame.
     Disabled,
-    /// Current offline-tuned VAD profile.
     Offline,
-    /// VAD profile with a longer post-speech tail for streaming-capable models.
     Streaming,
 }
 
@@ -268,7 +264,7 @@ impl AudioRecorder {
     pub fn open(&mut self, device: Option<Device>) -> Result<(), Box<dyn std::error::Error>> {
         if self.worker_handle.is_some() {
             if !self.needs_reopen() {
-                return Ok(()); // already open
+                return Ok(());
             }
             log::warn!("Capture stream failed; rebuilding microphone stream");
             self.close()?;
@@ -289,9 +285,7 @@ impl AudioRecorder {
 
         let thread_device = device.clone();
         let vad = self.vad.clone();
-        // Move the optional level callback into the worker thread
         let level_cb = self.level_cb.clone();
-        // Move the optional real-time audio frame callback into the worker thread
         let audio_cb = self.audio_cb.clone();
         let silence_cb = self.silence_cb.clone();
         let selected_channel = self.selected_channel;
@@ -563,8 +557,6 @@ impl AudioRecorder {
         }
     }
 
-    /// True when the active capture stream must be rebuilt.
-    ///
     /// cpal may report a device disconnect asynchronously without closing its
     /// callback channel, so also honor the error callback's explicit flag.
     pub fn needs_reopen(&self) -> bool {
@@ -725,7 +717,6 @@ impl AudioRecorder {
         let default_config = device.default_input_config()?;
         let target_rate = default_config.sample_rate();
 
-        // Try to find the best sample format at the device's default rate
         let supported_configs = match device.supported_input_configs() {
             Ok(configs) => configs,
             Err(e) => {
@@ -855,19 +846,15 @@ fn drain_available_samples(
     available
 }
 
-/// What to do with a chunk drained from the ring.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ChunkDisposition {
-    /// Process as active recording audio, including during the final stop drain.
     Capture,
-    /// Consume idle audio without processing it.
     Discard,
 }
 
 /// Converts raw ring samples into 16 kHz frames across recording sessions.
 /// Ring transport stays outside to avoid conflicting borrows during drains.
 struct CaptureProcessor {
-    // ---- stream-scoped: fixed for the life of the input stream ---------- //
     in_sample_rate: u32,
     vad: Option<VadConfig>,
     level_cb: Option<LevelCallback>,
@@ -883,7 +870,6 @@ struct CaptureProcessor {
     live_audio_seen: bool,
     capture_suspended: bool,
 
-    // ---- recording-scoped: reset by `begin_recording` ------------------- //
     vad_policy: VadPolicy,
     target: Option<CaptureTarget>,
     awaiting_first_captured_chunk: Option<Instant>,
@@ -949,7 +935,6 @@ impl CaptureProcessor {
         }
     }
 
-    /// Reset per-recording state and arm the first-sample acknowledgement.
     fn begin_recording(
         &mut self,
         policy: VadPolicy,
@@ -1095,7 +1080,6 @@ impl CaptureProcessor {
         }
     }
 
-    /// Flush the resampler tail and hand back the finished recording.
     fn finish_recording(&mut self) -> Result<CaptureOutput, String> {
         let vad_policy = self.vad_policy;
         self.frame_resampler.finish(|frame: &[f32]| {

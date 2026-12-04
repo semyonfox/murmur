@@ -208,7 +208,6 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
 
           if (accessibilityGranted && prev.accessibility !== "granted") {
             newState.accessibility = "granted";
-            // Initialize Enigo and shortcuts when accessibility is granted
             Promise.all([
               commands.initializeEnigo(),
               commands.initializeShortcuts(),
@@ -224,7 +223,6 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
           return newState;
         });
 
-        // If both granted, stop polling, refresh audio devices, and proceed
         if (accessibilityGranted && microphoneGranted) {
           if (pollingRef.current) {
             clearInterval(pollingRef.current);
@@ -233,7 +231,6 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
           await completeOnboarding();
         }
 
-        // Reset error count on success
         errorCountRef.current = 0;
       } catch (error) {
         console.error("Error checking permissions:", error);
@@ -241,7 +238,6 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
 
         if (errorCountRef.current >= MAX_POLLING_ERRORS) {
           setCheckFailed(true);
-          // Stop polling after too many consecutive errors
           if (pollingRef.current) {
             clearInterval(pollingRef.current);
             pollingRef.current = null;
@@ -323,7 +319,6 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
       permissions.microphone === "checking") ||
     (isWindows && permissions.microphone === "checking");
 
-  // Still checking platform/initial permissions
   if (isChecking) {
     return (
       <main
@@ -343,7 +338,6 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
     );
   }
 
-  // All permissions granted - show success briefly
   if (allGranted) {
     return (
       <main
@@ -360,7 +354,6 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
     );
   }
 
-  // Show permissions request screen
   return (
     <main
       aria-labelledby="permissions-heading"
@@ -391,7 +384,6 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
             })}
           </p>
         )}
-        {/* Microphone Permission Card */}
         {showMicrophonePermission && (
           <div className="w-full p-4 rounded-lg bg-white/5 border border-line/12">
             <div className="flex items-center gap-4">
@@ -449,7 +441,6 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
           </div>
         )}
 
-        {/* Accessibility Permission Card */}
         {showAccessibilityPermission && (
           <div className="w-full p-4 rounded-lg bg-white/5 border border-line/12">
             <div className="flex items-center gap-4">

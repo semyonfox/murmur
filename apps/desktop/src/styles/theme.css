@@ -1,4 +1,3 @@
-/* Murmur palette */
 
 :root {
     /* Use the native UI font without routing ordinary spaces through an emoji font. */
@@ -39,13 +38,11 @@
     --dark-color-warning: oklch(83.7% 0.164 84.4);
     --dark-color-error: oklch(71.1% 0.166 22.2);
 
-    /* raised elements (menus, tooltips, dialogs, toasts) */
     --light-shadow-raised:
         0 10px 15px -3px oklch(0% 0 0 / 0.1), 0 4px 6px -4px oklch(0% 0 0 / 0.1);
     /* a transparent zero shadow, not `none`, so it can sit in a box-shadow list */
     --dark-shadow-raised: 0 0 #0000;
 
-    /* Tokens that do not change between light and dark */
     --color-text-stroke: oklch(96.6% 0.002 145.6);
 
     /* Active palette — defaults to light, follows the OS via the media query
@@ -121,7 +118,6 @@
     --color-error: var(--dark-color-error);
 }
 
-/* solid accent fill for sliders and toggles, follows the active accent */
 :root {
     --color-background-ui: var(--color-logo-primary);
 }

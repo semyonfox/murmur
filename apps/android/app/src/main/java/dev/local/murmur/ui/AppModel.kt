@@ -48,7 +48,6 @@ internal data class SetupStatus(
     val allReady: Boolean get() = micAllowed && recognitionReady && bubbleSupported && bubbleEnabled && voiceReady
 }
 
-// plain state holder, settings stay the source of truth and bumping revision makes screens re-read them
 internal class AppModel(val context: Context) {
     val settings = AppSettings(context)
     val history = HistoryStore(context)

@@ -238,7 +238,6 @@ fn initialize_core_logic(
     // Apply accelerator preferences before any model loads
     managers::transcription::apply_accelerator_settings(app_handle);
 
-    // Add managers to Tauri's managed state
     app_handle.manage(recording_manager.clone());
     app_handle.manage(model_manager.clone());
     app_handle.manage(transcription_manager.clone());
@@ -261,7 +260,6 @@ fn initialize_core_logic(
     // by the time `setup` runs the app has already launched as a Regular
     // (Dock) app, and demoting it at runtime is unreliable (#1787).
 
-    // Get the current theme to set the appropriate initial icon
     let initial_theme = tray::get_current_theme(app_handle);
 
     // Choose the appropriate initial icon based on theme
@@ -373,7 +371,6 @@ fn initialize_core_logic(
         .unwrap();
     app_handle.manage(tray);
 
-    // Initialize tray menu with idle state
     tray::update_tray_menu(app_handle);
 
     // Apply show_tray_icon setting
@@ -392,7 +389,6 @@ fn initialize_core_logic(
     // tauri-plugin-autostart elsewhere)
     autostart::apply_autostart(app_handle, settings.autostart_enabled);
 
-    // Create the recording overlay window (hidden by default)
     utils::create_recording_overlay(app_handle);
     Ok(())
 }
@@ -834,7 +830,7 @@ pub fn run(cli_args: CliArgs) {
         .plugin(tauri_plugin_dialog::init())
         .plugin(
             LogBuilder::new()
-                .level(log::LevelFilter::Trace) // Set to most verbose level globally
+                .level(log::LevelFilter::Trace)
                 .max_file_size(500_000)
                 .rotation_strategy(RotationStrategy::KeepOne)
                 .clear_targets()
@@ -1074,7 +1070,6 @@ pub fn run(cli_args: CliArgs) {
 
             let tauri_log_level: tauri_plugin_log::LogLevel = settings.log_level.into();
             let file_log_level: log::Level = tauri_log_level.into();
-            // Store the file log level in the atomic for the filter to use
             FILE_LOG_LEVEL.store(file_log_level.to_level_filter() as u8, Ordering::Relaxed);
             // Only forward logs to the webview while debug mode is on (the live log
             // viewer is the sole consumer and only exists in debug mode). This also

@@ -4,7 +4,6 @@ import { listen } from "@tauri-apps/api/event";
 import { SettingContainer } from "../../ui/SettingContainer";
 import { Button } from "../../ui/Button";
 
-// Maximum number of lines kept in memory / rendered at once.
 const MAX_LINES = 1000;
 // Incoming logs are buffered and flushed on this cadence so a burst of log
 // activity can never trigger a render per line.

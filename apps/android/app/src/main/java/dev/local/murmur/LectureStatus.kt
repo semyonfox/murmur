@@ -40,8 +40,6 @@ internal fun LectureStatus.advance(next: LectureStatus): LectureStatus? = when (
 internal fun LectureStatus.moveTo(next: LectureStatus): LectureStatus =
     advance(next) ?: error("Cannot move a lecture from $stored to ${next.stored}.")
 
-// statuses that may legally be updated to this one, including staying put
-// where a later part rewrites the same row.
 internal fun LectureStatus.predecessors(): List<LectureStatus> =
     LectureStatus.entries.filter { from -> from.advance(this) != null }
 

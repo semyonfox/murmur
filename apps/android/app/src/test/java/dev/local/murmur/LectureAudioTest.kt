@@ -16,7 +16,6 @@ class LectureAudioTest {
         try {
             val source = File(directory, "lecture-source.wav")
             val seconds = 125
-            // a steady tone with one quiet stretch from 115.0 s to 115.4 s
             val pcm = ByteBuffer.allocate(16_000 * 2 * seconds).order(ByteOrder.LITTLE_ENDIAN)
             for (index in 0 until 16_000 * seconds) {
                 val second = index / 16_000.0

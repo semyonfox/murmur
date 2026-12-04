@@ -243,7 +243,6 @@ fn try_direct_typing_linux(text: &str, preferred_tool: TypingTool) -> Result<boo
     Ok(false)
 }
 
-/// Returns the list of available typing tools on this system.
 /// Always includes "auto" as the first entry.
 #[cfg(target_os = "linux")]
 pub fn get_available_typing_tools() -> Vec<String> {
@@ -266,7 +265,6 @@ pub fn get_available_typing_tools() -> Vec<String> {
     tools
 }
 
-/// Check if wtype is available (Wayland text input tool)
 #[cfg(target_os = "linux")]
 fn is_wtype_available() -> bool {
     Command::new("which")
@@ -276,7 +274,6 @@ fn is_wtype_available() -> bool {
         .unwrap_or(false)
 }
 
-/// Check if dotool is available (another Wayland text input tool)
 #[cfg(target_os = "linux")]
 fn is_dotool_available() -> bool {
     Command::new("which")
@@ -389,7 +386,6 @@ fn is_kwtype_available() -> bool {
         .unwrap_or(false)
 }
 
-/// Check if wl-copy is available (Wayland clipboard tool)
 #[cfg(target_os = "linux")]
 fn is_wl_copy_available() -> bool {
     Command::new("which")

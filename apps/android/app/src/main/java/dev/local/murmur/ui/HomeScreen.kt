@@ -57,7 +57,6 @@ import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
 
-// microphone, notification and accessibility steps for the voice bubble, shared by home and the bubble screen
 internal class VoiceControls(
     val requestMicrophone: () -> Unit,
     val enableBubble: () -> Unit,

@@ -29,7 +29,6 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 internal data class LectureState(
-    // the lecture being recorded, or 0
     val recordingId: Long = 0L,
     val recordedMs: Long = 0L,
     val paused: Boolean = false,
@@ -38,19 +37,16 @@ internal data class LectureState(
     val transcribingId: Long = 0L,
     val part: Int = 0,
     val parts: Int = 0,
-    // lectures with work waiting behind the current one
     val queuedIds: List<Long> = emptyList(),
     val preparing: Boolean = false,
     // set once when a recording ends normally, so the recorder can open its lecture
     val finishedRecordingId: Long = 0L,
-    // the outcome of the last finished job, shown once
     val message: String? = null,
     val failed: Boolean = false,
 ) {
     val recording: Boolean get() = recordingId != 0L
     val busy: Boolean get() = recording || preparing || transcribingId != 0L || queuedIds.isNotEmpty()
 
-    // recording, transcribing or waiting its turn
     fun isActive(id: Long): Boolean = id != 0L && (id == recordingId || id == transcribingId || id in queuedIds)
 }
 
@@ -66,7 +62,6 @@ internal class LectureService : Service() {
     private val importWorker: ExecutorService = Executors.newSingleThreadExecutor { Thread(it, "murmur-lecture-import") }
     private val imports = mutableSetOf<CancellationSignal>()
     private val cleanupWorker: ExecutorService = Executors.newSingleThreadExecutor { Thread(it, "murmur-lecture-cleanup") }
-    // lecture id to the number of its tasks still queued or running
     private val pending = LinkedHashMap<Long, Int>()
     private val liveFiles = java.util.concurrent.ConcurrentHashMap.newKeySet<File>()
     private val speechClient = TranscriptionClient()
@@ -149,7 +144,6 @@ internal class LectureService : Service() {
             val id = history.addLecture(file, title)
             val job = Job(id, endpoint, cleanup)
             try {
-                // pieces of at least a minute, cut at the first pause and never longer than two
                 recorder = PcmRecorder.start(this, cacheDir, settings.noiseSuppressionEnabled,
                     maxSeconds = 28_800, savedFile = file,
                     onChunk = { piece, offsetMs -> livePiece(job, piece, offsetMs) }, chunkMinSeconds = 60, chunkMaxSeconds = 120,
@@ -400,7 +394,6 @@ internal class LectureService : Service() {
         }
     }
 
-    // keep the first detected language for the rest of the lecture
     private fun transcribePart(job: Job, chunk: File): String {
         var detected: String? = null
         val endpoint = job.endpoint
@@ -657,7 +650,6 @@ internal class LectureService : Service() {
             Intent(context, LectureService::class.java).setAction(ACTION_IMPORT).setData(uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).putExtra(EXTRA_TITLE, title),
         ).let { }
-        // language replaces the recognition language for this run only
         fun retry(context: Context, id: Long, language: String? = null) = context.startForegroundService(
             Intent(context, LectureService::class.java).setAction(ACTION_RETRY).putExtra(EXTRA_ID, id)
                 .apply { if (language != null) putExtra(EXTRA_LANGUAGE, language) },

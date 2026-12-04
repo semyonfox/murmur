@@ -57,8 +57,6 @@ function App() {
   );
   const [onboardingPreview, setOnboardingPreview] =
     useState<OnboardingPreviewStep | null>(null);
-  // Track if this is a returning user who just needs to grant permissions
-  // (vs a new user who needs full onboarding including model selection)
   const [isReturningUser, setIsReturningUser] = useState(false);
   const [currentSection, setCurrentSection] =
     useState<SidebarSection>("dictation");
@@ -88,7 +86,6 @@ function App() {
     return () => document.documentElement.removeAttribute(attribute);
   }, [isShowingOnboarding]);
 
-  // Reset the scroll position whenever the active section changes.
   useLayoutEffect(() => {
     settingsScrollRef.current?.scrollTo({ top: 0 });
     if (!document.activeElement?.closest("nav")) headingRef.current?.focus();
@@ -107,12 +104,10 @@ function App() {
     checkOnboardingStatus();
   }, []);
 
-  // Initialize RTL direction when language changes
   useEffect(() => {
     initializeRTL(i18n.language);
   }, [i18n.language]);
 
-  // Initialize Enigo, shortcuts, and refresh audio devices when main app loads
   useEffect(() => {
     if (onboardingStep === "done" && !hasCompletedPostOnboardingInit.current) {
       hasCompletedPostOnboardingInit.current = true;
@@ -127,10 +122,8 @@ function App() {
     }
   }, [onboardingStep, refreshAudioDevices, refreshOutputDevices]);
 
-  // Handle keyboard shortcuts for debug mode toggle
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      // Check for Ctrl+Shift+D (Windows/Linux) or Cmd+Shift+D (macOS)
       const isDebugShortcut =
         event.shiftKey &&
         event.key.toLowerCase() === "d" &&
@@ -143,10 +136,8 @@ function App() {
       }
     };
 
-    // Add event listener when component mounts
     document.addEventListener("keydown", handleKeyDown);
 
-    // Cleanup event listener when component unmounts
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
@@ -293,7 +284,6 @@ function App() {
       const currentPlatform = platform();
 
       if (hasCompletedOnboarding) {
-        // Returning user - check if they need to grant permissions first
         setIsReturningUser(true);
 
         if (currentPlatform === "macos") {
@@ -333,7 +323,6 @@ function App() {
 
         setOnboardingStep("done");
       } else {
-        // New user - start full onboarding
         setIsReturningUser(false);
         setOnboardingStep("accessibility");
       }
@@ -386,7 +375,6 @@ function App() {
     />
   );
 
-  // Still checking onboarding status
   if (onboardingStep === null) {
     return (
       <main role="status">
@@ -443,13 +431,11 @@ function App() {
         >
           {t("murmur.app.skip", { defaultValue: "Skip to settings" })}
         </a>
-        {/* Main content area that takes remaining space */}
         <div className="flex-1 flex min-h-0 overflow-hidden max-sm:flex-col">
           <Sidebar
             activeSection={currentSection}
             onSectionChange={setCurrentSection}
           />
-          {/* Scrollable content area */}
           <div className="flex-1 flex min-w-0 flex-col overflow-hidden">
             <main
               id="main-content"
@@ -481,7 +467,6 @@ function App() {
             </main>
           </div>
         </div>
-        {/* Fixed footer at bottom */}
         <Footer onOpenModels={() => setCurrentSection("models")} />
       </div>
     );

@@ -16,8 +16,6 @@ internal object LectureExport {
     private const val BIT_RATE = 48_000
     private const val TIMEOUT_US = 10_000L
 
-    // encodes a lecture's 16 kHz mono wav to a local m4a file, which the caller then
-    // copies to wherever the user picked or shares
     fun writeM4a(wav: File, output: File) {
         val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, SAMPLE_RATE, 1).apply {
             setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
@@ -106,7 +104,6 @@ internal object LectureExport {
     private fun timecode(ms: Long): String = String.format(Locale.ROOT, "%02d:%02d:%02d,%03d",
         ms / 3_600_000, ms / 60_000 % 60, ms / 1_000 % 60, ms % 1_000)
 
-    // a file name from the lecture title that every file manager accepts
     fun fileName(title: String, extension: String): String =
         title.replace(Regex("""[\\/:*?"<>|\n\r\t]+"""), " ").trim().take(80).ifBlank { "Lecture" } + ".$extension"
 }

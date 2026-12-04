@@ -23,7 +23,6 @@ export const BaseUrlField: React.FC<BaseUrlFieldProps> = React.memo(
   }) => {
     const [localValue, setLocalValue] = useState(value);
 
-    // Sync with prop changes
     React.useEffect(() => {
       setLocalValue(value);
     }, [value]);

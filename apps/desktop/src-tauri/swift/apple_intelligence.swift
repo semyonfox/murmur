@@ -8,8 +8,6 @@ private struct CleanedTranscript: Sendable {
     let cleanedText: String
 }
 
-// MARK: - Swift implementation for Apple LLM integration
-// This file is compiled via Cargo build script for Apple Silicon targets
 
 private typealias ResponsePointer = UnsafeMutablePointer<AppleLLMResponse>
 

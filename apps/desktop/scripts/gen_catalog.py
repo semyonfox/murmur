@@ -27,7 +27,6 @@ CATALOG_VERSION = 2
 # the per-file `sha256` below, so listing one only affects availability.
 MIRRORS = ["https://blob.handy.computer"]
 
-# ───────────────────────── scoring (one constant each) ──────────────────────
 SPEED_SCALE = 8.0    # speed = 100·(1 − e^(−rtf/8))     grows toward 100
 ACC_SCALE   = 15.0   # accuracy = 100·e^(−wer/15)        decays from 100
 SPEED_FLOOR = 10     # no reference-machine rtf (too heavy to benchmark) → floor, it's slow
@@ -36,7 +35,6 @@ def speed_from_rtf(rtf):
 def acc_from_wer(wer):
     return None if wer is None else round(100 * math.exp(-wer / ACC_SCALE))
 
-# ───────────────────────── curation (CJ owns; editorial, not derivable) ──────
 # slug -> {rank?, rec?, desc?, use_case?, default_quant?, hidden?}.  All optional.
 # desc is hand-written UI copy; models without one use factual generated summaries.
 # rank = editorial sort position (broad ordering). rec = the small "Recommended"
@@ -60,13 +58,11 @@ CURATION = {
     # that produce transcription text.
     "diar_streaming_sortformer_4spk-v2.1": {"hidden": True},
 }
-# temporary capability corrections pending a card re-push (remove once cards fixed)
 OVERRIDES = {
     "granite-4.0-1b-speech": {"timestamps": "none"},
     "granite-speech-4.1-2b": {"timestamps": "none"},
 }
 
-# ───────────────────────── helpers ──────────────────────────────────────────
 ARCH = ["whisper","moonshine-streaming","moonshine","parakeet","canary-qwen","canary","voxtral",
         "granite-speech","granite","qwen3","gigaam","sensevoice","cohere","fun-asr","nemotron","medasr",
         "moss","sortformer"]
@@ -241,10 +237,10 @@ def build(repo):
         # stays repo+filename; the pin only scopes acquisition.
         "revision": info.sha,
         "slug": s,
-        "name": gg.get("general.name") or pretty(s),         # friendly name (from GGUF)
+        "name": gg.get("general.name") or pretty(s),
         "architecture": gg.get("general.architecture"),
         "family": family(s, info.tags),
-        "parameters": gg.get("general.size_label"),          # "0.6B" / "1.7B" / "62M"
+        "parameters": gg.get("general.size_label"),
         "description": cur.get("desc") or auto_desc(langs, caps),
         "base_model": cd.get("base_model"),
         "license": cd.get("license"),
@@ -284,7 +280,6 @@ def main():
         "models": models,
     }
     text = json.dumps(catalog, indent=2, ensure_ascii=False)
-    # print each `languages` array on a single line for readability
     text = re.sub(r'"languages": \[(.*?)\]',
                   lambda m: '"languages": [' + ", ".join(re.findall(r'"[^"]*"', m.group(1))) + ']',
                   text, flags=re.S)

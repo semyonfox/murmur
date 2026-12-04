@@ -86,12 +86,10 @@ pub struct FrontendKeyEvent {
 }
 
 impl HandyKeysState {
-    /// Create a new HandyKeysState
     pub fn new(app: AppHandle) -> Result<Self, String> {
         let (cmd_tx, cmd_rx) = mpsc::channel::<ManagerCommand>();
         let (ready_tx, ready_rx) = mpsc::channel();
 
-        // Start the manager thread
         let app_clone = app.clone();
         let thread_handle = thread::spawn(move || {
             Self::manager_thread(cmd_rx, app_clone, ready_tx);
@@ -151,7 +149,6 @@ impl HandyKeysState {
         let mut hotkey_to_binding: HashMap<HotkeyId, (String, String)> = HashMap::new(); // (binding_id, hotkey_string)
 
         loop {
-            // Check for hotkey events (non-blocking)
             while let Some(event) = manager.try_recv() {
                 if let Some((binding_id, hotkey_string)) = hotkey_to_binding.get(&event.id) {
                     debug!(
@@ -163,7 +160,6 @@ impl HandyKeysState {
                 }
             }
 
-            // Check for commands (non-blocking with timeout)
             match cmd_rx.recv_timeout(std::time::Duration::from_millis(10)) {
                 Ok(cmd) => match cmd {
                     ManagerCommand::Register {
@@ -210,7 +206,6 @@ impl HandyKeysState {
         info!("handy-keys manager thread stopped");
     }
 
-    /// Register a hotkey
     fn do_register(
         manager: &HotkeyManager,
         binding_to_hotkey: &mut HashMap<String, HotkeyId>,
@@ -236,7 +231,6 @@ impl HandyKeysState {
         Ok(())
     }
 
-    /// Unregister a hotkey
     fn do_unregister(
         manager: &HotkeyManager,
         binding_to_hotkey: &mut HashMap<String, HotkeyId>,
@@ -253,7 +247,6 @@ impl HandyKeysState {
         Ok(())
     }
 
-    /// Register a shortcut binding
     pub fn register(&self, binding: &ShortcutBinding) -> Result<(), String> {
         let (tx, rx) = mpsc::channel();
         self.command_sender
@@ -270,7 +263,6 @@ impl HandyKeysState {
             .map_err(|_| "Failed to receive register response")?
     }
 
-    /// Unregister a shortcut binding
     pub fn unregister(&self, binding: &ShortcutBinding) -> Result<(), String> {
         let (tx, rx) = mpsc::channel();
         self.command_sender
@@ -286,13 +278,11 @@ impl HandyKeysState {
             .map_err(|_| "Failed to receive unregister response")?
     }
 
-    /// Start recording mode for a specific binding
     pub fn start_recording(&self, app: &AppHandle, binding_id: String) -> Result<(), String> {
         if self.is_recording.load(Ordering::SeqCst) {
             return Err("Already recording".into());
         }
 
-        // Create a new keyboard listener for recording
         let listener = KeyboardListener::new()
             .map_err(|e| format!("Failed to create keyboard listener: {}", e))?;
 
@@ -314,7 +304,6 @@ impl HandyKeysState {
         self.is_recording.store(true, Ordering::SeqCst);
         self.recording_running.store(true, Ordering::SeqCst);
 
-        // Start a thread to emit key events to the frontend
         let app_clone = app.clone();
         let recording_running = Arc::clone(&self.recording_running);
         thread::spawn(move || {
@@ -338,7 +327,6 @@ impl HandyKeysState {
             };
 
             if let Some(key_event) = event {
-                // Convert to frontend-friendly format
                 let frontend_event = FrontendKeyEvent {
                     modifiers: modifiers_to_strings(key_event.modifiers),
                     key: key_event.key.map(|k| k.to_string().to_lowercase()),
@@ -349,7 +337,6 @@ impl HandyKeysState {
                         .unwrap_or_default(),
                 };
 
-                // Emit to frontend
                 if let Err(e) = app.emit("handy-keys-event", &frontend_event) {
                     error!("Failed to emit key event: {}", e);
                 }
@@ -361,7 +348,6 @@ impl HandyKeysState {
         debug!("Recording loop ended");
     }
 
-    /// Stop recording mode
     pub fn stop_recording(&self) -> Result<(), String> {
         self.is_recording.store(false, Ordering::SeqCst);
         self.recording_running.store(false, Ordering::SeqCst);
@@ -397,7 +383,6 @@ impl Drop for HandyKeysState {
             let _ = sender.send(ManagerCommand::Shutdown);
         }
 
-        // Wait for the manager thread to finish
         if let Ok(mut handle) = self.thread_handle.lock() {
             if let Some(h) = handle.take() {
                 let _ = h.join();
@@ -406,7 +391,6 @@ impl Drop for HandyKeysState {
     }
 }
 
-/// Convert handy-keys Modifiers to a list of strings
 fn modifiers_to_strings(modifiers: handy_keys::Modifiers) -> Vec<String> {
     let mut result = Vec::new();
 
@@ -448,7 +432,6 @@ pub fn validate_shortcut(raw: &str) -> Result<(), String> {
         .map_err(|e| format!("Invalid shortcut for HandyKeys: {}", e))
 }
 
-/// Initialize handy-keys shortcuts
 pub fn init_shortcuts(app: &AppHandle) -> Result<(), String> {
     let state = HandyKeysState::new(app.clone())?;
 
@@ -524,7 +507,6 @@ pub fn unregister_cancel_shortcut(app: &AppHandle) {
     }
 }
 
-/// Register a shortcut
 pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
     let state = app
         .try_state::<HandyKeysState>()
@@ -532,7 +514,6 @@ pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<()
     state.register(&binding)
 }
 
-/// Unregister a shortcut
 pub fn unregister_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
     let state = app
         .try_state::<HandyKeysState>()
@@ -540,7 +521,6 @@ pub fn unregister_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<
     state.unregister(&binding)
 }
 
-/// Start key recording mode
 #[tauri::command]
 #[specta::specta]
 pub fn start_handy_keys_recording(app: AppHandle, binding_id: String) -> Result<(), String> {
@@ -574,7 +554,6 @@ pub fn start_handy_keys_recording(app: AppHandle, binding_id: String) -> Result<
     result
 }
 
-/// Stop key recording mode
 #[tauri::command]
 #[specta::specta]
 pub fn stop_handy_keys_recording(app: AppHandle) -> Result<(), String> {

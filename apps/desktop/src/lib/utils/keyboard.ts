@@ -1,6 +1,3 @@
-/**
- * Keyboard utility functions for handling keyboard events
- */
 
 export type OSType = "macos" | "windows" | "linux" | "unknown";
 
@@ -23,13 +20,11 @@ export const getKeyName = (
   e: KeyboardEvent,
   osType: OSType = "unknown",
 ): string => {
-  // Handle special cases first
   if (e.code) {
     const code = e.code;
 
-    // Handle function keys (F1-F24)
     if (code.match(/^F\d+$/)) {
-      return code.toLowerCase(); // F1, F2, ..., F14, F15, etc.
+      return code.toLowerCase();
     }
 
     // Handle regular letter keys (KeyA -> a)
@@ -37,17 +32,14 @@ export const getKeyName = (
       return code.replace("Key", "").toLowerCase();
     }
 
-    // Handle digit keys (Digit0 -> 0)
     if (code.match(/^Digit\d$/)) {
       return code.replace("Digit", "");
     }
 
-    // Handle numpad digit keys (Numpad0 -> numpad 0)
     if (code.match(/^Numpad\d$/)) {
       return code.replace("Numpad", "numpad ").toLowerCase();
     }
 
-    // Handle modifier keys - OS-specific naming
     const getModifierName = (baseModifier: string): string => {
       switch (baseModifier) {
         case "shift":
@@ -108,7 +100,6 @@ export const getKeyName = (
       return modifierMap[code];
     }
 
-    // Handle punctuation and special characters
     const punctuationMap: Record<string, string> = {
       Semicolon: ";",
       Equal: "=",
@@ -131,11 +122,9 @@ export const getKeyName = (
     return code.toLowerCase();
   }
 
-  // Fallback to e.key if e.code is not available
   if (e.key) {
     const key = e.key;
 
-    // Handle special key names with OS-specific formatting
     const keyMap: Record<string, string> = {
       Control: osType === "macos" ? "ctrl" : "ctrl",
       Alt: osType === "macos" ? "option" : "alt",
@@ -160,22 +149,14 @@ export const getKeyName = (
     return key.toLowerCase();
   }
 
-  // Last resort fallback
   return `unknown-${e.keyCode || e.which || 0}`;
 };
 
-/**
- * Capitalize a key name for display (e.g. "space" -> "Space", "f1" -> "F1")
- */
 const capitalizeKey = (key: string): string => {
-  // fn key: keep lowercase
   if (key === "fn") return "fn";
-  // Function keys: f1 -> F1
   if (/^f\d+$/.test(key)) return key.toUpperCase();
-  // Single char: a -> A
   if (key.length === 1) return key.toUpperCase();
   if (COMPOUND_KEY_DISPLAY[key]) return COMPOUND_KEY_DISPLAY[key];
-  // Multi-word: capitalize first letter of each word
   return key.replace(/\b\w/g, (c) => c.toUpperCase());
 };
 
@@ -213,15 +194,10 @@ export const formatKeyCombination = (
   return combination.split("+").map(formatKeyPart).join(" + ");
 };
 
-/**
- * Normalize modifier keys to handle left/right variants
- */
 export const normalizeKey = (key: string): string => {
-  // Handle left/right variants of modifier keys
   if (key.startsWith("left ") || key.startsWith("right ")) {
     const parts = key.split(" ");
     if (parts.length === 2) {
-      // Return just the modifier name without left/right prefix
       return parts[1];
     }
   }

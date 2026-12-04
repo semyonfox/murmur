@@ -309,7 +309,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 break;
             }
             "" => {
-                // Empty input, continue
             }
             _ => {
                 println!(

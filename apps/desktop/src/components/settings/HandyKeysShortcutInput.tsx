@@ -56,18 +56,15 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
 
   const bindings = getSetting("bindings") || {};
 
-  // Handle cancellation
   const cancelRecording = useCallback(async () => {
     if (!isRecording || canceling.current) return;
     canceling.current = true;
 
-    // Stop listening for backend events
     if (unlistenRef.current) {
       unlistenRef.current();
       unlistenRef.current = null;
     }
 
-    // Stop backend recording
     await commands.stopHandyKeysRecording().catch(console.error);
 
     setIsRecording(false);
@@ -78,14 +75,12 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
     setOriginalBinding("");
   }, [isRecording, originalBinding, shortcutId, updateBinding, t]);
 
-  // Set up event listener for handy-keys events
   useEffect(() => {
     if (!isRecording) return;
 
     let cleanup = false;
 
     const setupListener = async () => {
-      // Listen for key events from backend
       const commitAndStop = async (keysToCommit: string) => {
         try {
           await updateBinding(shortcutId, keysToCommit);
@@ -97,7 +92,6 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
             }),
           );
 
-          // Reset to original binding on error
           if (originalBinding) {
             try {
               await updateBinding(shortcutId, originalBinding);
@@ -108,7 +102,6 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
           }
         }
 
-        // Stop recording
         if (unlistenRef.current) {
           unlistenRef.current();
           unlistenRef.current = null;
@@ -159,8 +152,6 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
             !keyedShortcutRef.current &&
             modifierOnlyShortcutRef.current
           ) {
-            // Every modifier released without a main key ever going down —
-            // commit as a modifier-only shortcut
             await commitAndStop(modifierOnlyShortcutRef.current);
           }
         },
@@ -189,7 +180,6 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
     t,
   ]);
 
-  // Handle click outside
   useEffect(() => {
     if (!isRecording) return;
 
@@ -220,11 +210,9 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
     };
   }, [isRecording, cancelRecording]);
 
-  // Start recording a new shortcut
   const startRecording = async () => {
     if (isRecording) return;
 
-    // Store the original binding to restore if canceled
     setOriginalBinding(bindings[shortcutId]?.current_binding || "");
 
     // Start backend recording. The backend refuses while macOS Secure Input
@@ -264,13 +252,11 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
     }
   };
 
-  // Format the current shortcut keys being recorded
   const formatCurrentKeys = (): string => {
     if (!currentKeys) return t("settings.general.shortcut.pressKeys");
     return formatKeyCombination(currentKeys, osType);
   };
 
-  // If still loading, show loading state
   useEffect(() => {
     const editing = isRecording;
     if (wasEditing.current && !editing) triggerRef.current?.focus();
@@ -292,7 +278,6 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
     );
   }
 
-  // If no bindings are loaded, show empty state
   if (Object.keys(bindings).length === 0) {
     return (
       <SettingContainer
@@ -324,7 +309,6 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
     );
   }
 
-  // Get translated name and description for the binding
   const translatedName = t(
     `settings.general.shortcut.bindings.${shortcutId}.name`,
     binding.name,

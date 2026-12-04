@@ -76,7 +76,6 @@ export const usePostProcessProviderState = (): PostProcessProviderState => {
   const keyUpdateInFlight = useRef(false);
   const keyStatusRequestVersion = useRef<Record<string, number>>({});
 
-  // Use settings directly as single source of truth
   const baseUrl = selectedProvider?.base_url ?? "";
   const apiKey = "";
   const keyStatusId =
@@ -147,7 +146,6 @@ export const usePostProcessProviderState = (): PostProcessProviderState => {
 
       if (providerId === selectedProviderId) return;
 
-      // Check Apple Intelligence availability before selecting
       if (providerId === APPLE_PROVIDER_ID) {
         const available = await commands.checkAppleIntelligenceAvailable();
         if (!available) {
@@ -289,12 +287,10 @@ export const usePostProcessProviderState = (): PostProcessProviderState => {
       options.push({ value: trimmed, label: trimmed });
     };
 
-    // Add available models from API
     for (const candidate of availableModelsRaw) {
       upsert(candidate);
     }
 
-    // Ensure current model is in the list
     upsert(model);
 
     return options;

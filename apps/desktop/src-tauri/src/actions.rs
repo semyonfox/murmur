@@ -41,8 +41,7 @@ struct RecordingErrorEvent {
     detail: Option<String>,
 }
 
-/// Drop guard that finishes the transcription pipeline, including immediate
-/// model unloading on early exits.
+/// finishes the pipeline even when transcription exits early
 struct FinishGuard(AppHandle, Arc<TranscriptionManager>);
 impl Drop for FinishGuard {
     fn drop(&mut self) {
@@ -57,18 +56,15 @@ impl Drop for FinishGuard {
     }
 }
 
-// Shortcut Action Trait
 pub trait ShortcutAction: Send + Sync {
     fn start(&self, app: &AppHandle, binding_id: &str, shortcut_str: &str);
     fn stop(&self, app: &AppHandle, binding_id: &str, shortcut_str: &str);
 }
 
-// Transcribe Action
 struct TranscribeAction {
     settings_by_binding: Mutex<HashMap<String, AppSettings>>,
 }
 
-/// Field name for structured output JSON schema
 const TRANSCRIPTION_FIELD: &str = "transcription";
 const MAX_CLEANUP_VOCABULARY_TERMS: usize = 100;
 const MAX_CLEANUP_VOCABULARY_TERM_BYTES: usize = 256;
@@ -464,12 +460,9 @@ async fn maybe_convert_chinese_variant(
         effective_language
     );
 
-    // Use OpenCC to convert based on selected language
     let config = if is_simplified {
-        // Convert Traditional Chinese to Simplified Chinese
         BuiltinConfig::Tw2sp
     } else {
-        // Convert Simplified Chinese to Traditional Chinese
         BuiltinConfig::S2tw
     };
 
@@ -616,11 +609,9 @@ impl ShortcutAction for TranscribeAction {
 
         let settings = get_settings(app);
 
-        // Load model in the background
         let tm = app.state::<Arc<TranscriptionManager>>();
         let rm = app.state::<Arc<AudioRecordingManager>>();
 
-        // Load ASR model and VAD model in parallel
         let kickoff_started = Instant::now();
         if settings.stt_source == SttSource::Local {
             tm.initiate_model_load();
@@ -638,7 +629,6 @@ impl ShortcutAction for TranscribeAction {
         set_tray_state(app, TrayIconState::Recording);
         let tray_elapsed = tray_started.elapsed();
 
-        // Get the microphone mode to determine audio feedback timing
         let plan_started = Instant::now();
         let is_always_on = settings.always_on_microphone;
         let selected_model_info = app
@@ -676,7 +666,7 @@ impl ShortcutAction for TranscribeAction {
         match settings.overlay_style {
             OverlayStyle::Live if model_supports_streaming => utils::show_streaming_overlay(app),
             OverlayStyle::Live | OverlayStyle::Minimal => show_recording_overlay(app),
-            OverlayStyle::None => {} // show_overlay_state no-ops on None anyway
+            OverlayStyle::None => {}
         }
         // Everything above runs before capture can begin, so each span here is
         // added keypress->capture latency.
@@ -833,7 +823,6 @@ impl ShortcutAction for TranscribeAction {
         app.state::<Arc<AudioRecordingManager>>()
             .invalidate_recording_readiness();
 
-        // Unregister the cancel shortcut when transcription stops
         shortcut::unregister_cancel_shortcut(app);
 
         let stop_time = Instant::now();
@@ -924,7 +913,6 @@ impl ShortcutAction for TranscribeAction {
                         set_tray_state(&ah, TrayIconState::Idle);
                         return;
                     }
-                    // Save WAV concurrently with transcription
                     let sample_count = samples.len();
                     let file_name = format!(
                         "murmur-{}-{}-{}.wav",
@@ -1206,7 +1194,6 @@ impl ShortcutAction for TranscribeAction {
     }
 }
 
-// Cancel Action
 struct CancelAction;
 
 impl ShortcutAction for CancelAction {
@@ -1219,13 +1206,12 @@ impl ShortcutAction for CancelAction {
     }
 }
 
-// Test Action
 struct TestAction;
 
 impl ShortcutAction for TestAction {
     fn start(&self, app: &AppHandle, binding_id: &str, shortcut_str: &str) {
         log::info!(
-            "Shortcut ID '{}': Started - {} (App: {})", // Changed "Pressed" to "Started" for consistency
+            "Shortcut ID '{}': Started - {} (App: {})",
             binding_id,
             shortcut_str,
             app.package_info().name
@@ -1234,7 +1220,7 @@ impl ShortcutAction for TestAction {
 
     fn stop(&self, app: &AppHandle, binding_id: &str, shortcut_str: &str) {
         log::info!(
-            "Shortcut ID '{}': Stopped - {} (App: {})", // Changed "Released" to "Stopped" for consistency
+            "Shortcut ID '{}': Stopped - {} (App: {})",
             binding_id,
             shortcut_str,
             app.package_info().name
@@ -1242,7 +1228,6 @@ impl ShortcutAction for TestAction {
     }
 }
 
-// Static Action Map
 pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::new(|| {
     let mut map = HashMap::new();
     map.insert(

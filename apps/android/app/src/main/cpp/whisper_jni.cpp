@@ -62,7 +62,6 @@ Java_dev_local_murmur_LocalWhisper_nativeTranscribe(
     return bytes;
 }
 
-// the language whisper settled on in its last run, which is what auto detection picked
 extern "C" JNIEXPORT jstring JNICALL
 Java_dev_local_murmur_LocalWhisper_nativeDetectedLanguage(JNIEnv *env, jobject, jlong context_ptr) {
     auto *context = reinterpret_cast<whisper_context *>(context_ptr);

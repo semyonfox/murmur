@@ -5,7 +5,6 @@ import ts from "typescript";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Configuration
 const LOCALES_DIR = path.join(__dirname, "..", "src", "i18n", "locales");
 const REFERENCE_LANG = "en";
 
@@ -27,7 +26,6 @@ function getLanguages(): string[] {
 
 const LANGUAGES = getLanguages();
 
-// Colors for terminal output
 const colors: Record<string, string> = {
   reset: "\x1b[0m",
   red: "\x1b[31m",
@@ -151,7 +149,6 @@ function findMissingSourceKeys(referenceKeys: Set<string>): string[] {
 function validateTranslations(): void {
   console.log(colorize("\n🌍 Translation Consistency Check\n", "blue"));
 
-  // Load reference file
   console.log(`Loading reference language: ${REFERENCE_LANG}`);
   const referenceData = loadTranslationFile(REFERENCE_LANG);
 
@@ -162,7 +159,6 @@ function validateTranslations(): void {
     process.exit(1);
   }
 
-  // Get all key paths from reference
   const referenceKeyPaths = getAllKeyPaths(referenceData);
   console.log(`Reference has ${referenceKeyPaths.length} keys\n`);
 
@@ -176,11 +172,9 @@ function validateTranslations(): void {
     for (const key of missingSourceKeys) console.error(`  ${key}`);
   }
 
-  // Track validation results
   let hasErrors = missingSourceKeys.length > 0;
   const results: Record<string, ValidationResult> = {};
 
-  // Validate each language
   for (const lang of LANGUAGES) {
     const langData = loadTranslationFile(lang);
 
@@ -190,12 +184,10 @@ function validateTranslations(): void {
       continue;
     }
 
-    // Find missing keys
     const missing = referenceKeyPaths.filter(
       (keyPath) => !hasKeyPath(langData, keyPath),
     );
 
-    // Find extra keys (keys in language but not in reference)
     const langKeyPaths = getAllKeyPaths(langData);
     const extra = langKeyPaths.filter(
       (keyPath) => !hasKeyPath(referenceData, keyPath),
@@ -212,7 +204,6 @@ function validateTranslations(): void {
     }
   }
 
-  // Print results
   console.log(colorize("Results:", "blue"));
   console.log("─".repeat(60));
 
@@ -266,7 +257,6 @@ function validateTranslations(): void {
 
   console.log("─".repeat(60));
 
-  // Summary
   const validCount = Object.values(results).filter((r) => r.valid).length;
   const totalCount = LANGUAGES.length;
 
@@ -289,5 +279,4 @@ function validateTranslations(): void {
   }
 }
 
-// Run validation
 validateTranslations();

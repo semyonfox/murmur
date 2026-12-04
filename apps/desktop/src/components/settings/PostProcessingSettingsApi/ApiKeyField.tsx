@@ -23,7 +23,6 @@ export const ApiKeyField: React.FC<ApiKeyFieldProps> = React.memo(
   }) => {
     const [localValue, setLocalValue] = useState(value);
 
-    // Sync with prop changes
     React.useEffect(() => {
       setLocalValue(value);
     }, [value]);

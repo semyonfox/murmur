@@ -50,7 +50,6 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
 
   const displayModelId = pendingModelId || currentModel;
 
-  // Check model status when currentModel changes
   useEffect(() => {
     const checkStatus = async () => {
       if (currentModel) {
@@ -73,7 +72,6 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
   }, [currentModel]);
 
   useEffect(() => {
-    // Listen for model loading lifecycle events
     const modelStateUnlisten = listen<ModelStateEvent>(
       "model-state-changed",
       (event) => {
@@ -125,7 +123,6 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
       },
     );
 
-    // Click outside to close dropdown
     const handleClickOutside = (event: MouseEvent) => {
       if (
         dropdownRef.current &&
@@ -238,7 +235,6 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
     }
   };
 
-  // Derive display status from model status + store state
   const getDisplayStatus = (): ModelStatus => {
     if (Object.keys(verifyingModels).length > 0) return "verifying";
     if (Object.keys(extractingModels).length > 0) return "extracting";
@@ -250,7 +246,6 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
 
   return (
     <>
-      {/* Model Status and Switcher */}
       <div
         className="relative"
         ref={dropdownRef}
@@ -272,7 +267,6 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
           }
         />
 
-        {/* Model Dropdown */}
         {!openModels && (
           <ModelDropdown
             open={showModelDropdown}
@@ -283,7 +277,6 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
         )}
       </div>
 
-      {/* Download Progress Bar for Models */}
       <DownloadProgressDisplay
         downloadProgress={downloadProgress}
         downloadStats={downloadStats}

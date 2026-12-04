@@ -103,7 +103,6 @@ pub fn switch_active_model(app: &AppHandle, model_id: &str) -> Result<(), String
         .try_start_loading()
         .ok_or_else(|| "Model load already in progress".to_string())?;
 
-    // Check if model exists and is available
     let model_info = model_manager
         .get_model_info(model_id)
         .ok_or_else(|| format!("Model not found: {}", model_id))?;
@@ -189,7 +188,6 @@ pub async fn get_transcription_model_status(
 pub async fn is_model_loading(
     transcription_manager: State<'_, Arc<TranscriptionManager>>,
 ) -> Result<bool, String> {
-    // Check if transcription manager has a loaded model
     let current_model = transcription_manager.get_current_model();
     Ok(current_model.is_none())
 }

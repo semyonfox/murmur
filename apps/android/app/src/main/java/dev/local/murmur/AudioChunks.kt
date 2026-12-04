@@ -45,9 +45,7 @@ internal fun splitAtPauses(samples: FloatArray, maxSamples: Int, searchSamples: 
 // does not shift the timestamps of the pieces after it
 internal class AudioPiece(val pcm: ByteArray, val offsetBytes: Long)
 
-// frames quieter than this are a pause wherever they fall, on a 16 bit scale
 private const val QUIET_LEVEL = 60
-// a piece needs this much sound above the pause level to be worth transcribing
 private const val SPEECH_FRAMES = 10
 // how long a level must last to count as the speaker's, so a slammed door or a
 // bumped phone does not make ordinary speech look like a pause
@@ -69,7 +67,6 @@ internal class PauseChunker(
     private var size = 0
     private var cutBytes = 0L
     private val frameLevels = ArrayList<Int>()
-    // frame levels of the current piece in quarter-octave buckets
     private val histogram = IntArray(LEVEL_BUCKETS)
     private var quietRun = 0
 
@@ -94,7 +91,6 @@ internal class PauseChunker(
         return pieces
     }
 
-    // the remainder after the last cut, or null when it holds no speech
     fun finish(): AudioPiece? {
         val partialOffset = frameLevels.size * FRAME_BYTES
         val partialBytes = size - partialOffset
@@ -103,7 +99,6 @@ internal class PauseChunker(
         return AudioPiece(data.copyOf(size), cutBytes)
     }
 
-    // the loudest level the piece has held for half a second in total
     private fun speechLevel(): Int {
         var frames = 0
         for (bucket in LEVEL_BUCKETS - 1 downTo 1) {
@@ -192,7 +187,6 @@ internal class ChunkedTranscription(
         }
     }
 
-    // runs on the single worker after every queued part
     fun finish(fullRecording: File): String {
         val replies = parts.map { (_, task) ->
             try {

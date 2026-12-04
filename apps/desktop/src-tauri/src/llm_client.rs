@@ -350,7 +350,6 @@ fn completion_content(
     }
 }
 
-/// Build headers for API requests based on provider type
 fn build_headers(provider: &PostProcessProvider, api_key: &str) -> Result<HeaderMap, String> {
     let mut headers = HeaderMap::new();
 
@@ -607,7 +606,6 @@ pub async fn send_chat_completion_with_schema(
 }
 
 /// Fetch available models from an OpenAI-compatible API
-/// Returns a list of model IDs
 pub async fn fetch_models(
     provider: &PostProcessProvider,
     api_key: String,
