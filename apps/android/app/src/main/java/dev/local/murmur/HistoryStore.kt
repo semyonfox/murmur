@@ -115,24 +115,40 @@ internal class HistoryStore(private val context: Context) : SQLiteOpenHelper(con
 
     private fun insertLecture(file: File, title: String, status: String, timestamp: Long, durationMs: Long): Long {
         require(file.canonicalFile.parentFile == lectureDirectory.canonicalFile) { "Invalid lecture location" }
+        val stored = lectureStatus(status)?.stored
+            ?: throw IllegalArgumentException("Unknown lecture status.")
         return writableDatabase.insertOrThrow("lectures", null, ContentValues().apply {
             put("timestamp", timestamp)
             put("title", title.take(100))
             put("file_name", file.name)
             put("duration_ms", durationMs)
-            put("status", status)
+            put("status", stored)
         })
     }
 
     fun updateLecture(id: Long, raw: String, finalText: String, durationMs: Long, status: String) {
-        require(status in setOf("recording", "processing", "done", "failed"))
+        val next = lectureStatus(status)
+            ?: throw IllegalArgumentException("Unknown lecture status.")
+        val allowed = next.predecessors()
+        check(allowed.isNotEmpty()) { "Cannot move a lecture to ${next.stored}." }
+        val placeholders = allowed.joinToString(",") { "?" }
+        val args = Array(allowed.size + 1) { index ->
+            if (index == 0) id.toString() else allowed[index - 1].stored
+        }
         val updated = writableDatabase.update("lectures", ContentValues().apply {
             put("raw_text", raw)
             put("final_text", finalText)
             put("duration_ms", durationMs.coerceAtLeast(0))
-            put("status", status)
-        }, "id = ?", arrayOf(id.toString()))
-        check(updated == 1) { "Lecture was deleted." }
+            put("status", next.stored)
+        }, "id = ? AND status IN ($placeholders)", args)
+        if (updated == 1) return
+        val current = storedLecture(id) ?: error("Lecture was deleted.")
+        // a matching status with identical text changes nothing, so SQLite
+        // reports zero rows. an illegal status still throws from moveTo.
+        val from = lectureStatus(current.status)
+            ?: error("Cannot move a lecture from ${current.status} to ${next.stored}.")
+        from.moveTo(next)
+        return
     }
 
     fun lecture(id: Long): LectureRecord? = storedLecture(id, retentionCutoff())
