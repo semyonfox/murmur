@@ -10,6 +10,7 @@ use chrono::Local;
 use rodio::{Decoder, Source};
 use std::{
     fs::File,
+    io::Seek,
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU64, Ordering},
@@ -303,7 +304,29 @@ pub async fn retry_lecture_transcription(
     result
 }
 
+fn check_wav_length(source: &Path) -> Result<(), String> {
+    let Ok(reader) = hound::WavReader::open(source) else {
+        return Ok(());
+    };
+    // rodio ends quietly at a truncated file. bits / 8 undercounts padded samples, so complete files pass
+    let declared = u64::from(reader.len()) * u64::from(reader.spec().bits_per_sample.div_ceil(8));
+    let mut data = reader.into_inner();
+    let start = data
+        .stream_position()
+        .map_err(|error| format!("Could not read audio: {error}"))?;
+    let size = data
+        .get_ref()
+        .metadata()
+        .map_err(|error| format!("Could not read audio: {error}"))?
+        .len();
+    if size < start + declared {
+        return Err("Audio file is an incomplete WAV".into());
+    }
+    Ok(())
+}
+
 fn convert_audio(source: &Path, destination: &Path) -> Result<(), String> {
+    check_wav_length(source)?;
     let file = File::open(source).map_err(|error| format!("Could not open audio: {error}"))?;
     let decoder =
         Decoder::try_from(file).map_err(|error| format!("Unsupported audio file: {error}"))?;
@@ -499,13 +522,9 @@ fn part_timestamp(offset_samples: usize) -> String {
 mod tests {
     use super::*;
 
-    #[test]
-    fn imported_stereo_wav_becomes_mono_16khz() {
-        let directory = tempfile::tempdir().unwrap();
-        let input = directory.path().join("input.wav");
-        let output = directory.path().join("output.wav");
+    fn write_stereo_wav(path: &Path) {
         let mut writer = hound::WavWriter::create(
-            &input,
+            path,
             hound::WavSpec {
                 channels: 2,
                 sample_rate: 16_000,
@@ -519,6 +538,14 @@ mod tests {
             writer.write_sample(0i16).unwrap();
         }
         writer.finalize().unwrap();
+    }
+
+    #[test]
+    fn imported_stereo_wav_becomes_mono_16khz() {
+        let directory = tempfile::tempdir().unwrap();
+        let input = directory.path().join("input.wav");
+        let output = directory.path().join("output.wav");
+        write_stereo_wav(&input);
         convert_audio(&input, &output).unwrap();
         let mut reader = hound::WavReader::open(output).unwrap();
         assert_eq!(reader.spec().channels, 1);
@@ -529,6 +556,25 @@ mod tests {
             .iter()
             .take(100)
             .all(|sample| (*sample - 8_000).abs() < 10));
+    }
+
+    #[test]
+    fn truncated_wav_fails_before_creating_output() {
+        let directory = tempfile::tempdir().unwrap();
+        let input = directory.path().join("input.wav");
+        let output = directory.path().join("output.wav");
+        write_stereo_wav(&input);
+        let file = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&input)
+            .unwrap();
+        file.set_len(file.metadata().unwrap().len() - 32_000)
+            .unwrap();
+        drop(file);
+
+        let result = convert_audio(&input, &output);
+        assert_eq!(result, Err("Audio file is an incomplete WAV".into()));
+        assert!(!output.exists());
     }
 
     #[test]
