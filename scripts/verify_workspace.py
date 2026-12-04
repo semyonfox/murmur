@@ -12,6 +12,8 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+AUDIO = {".wav", ".flac", ".m4a", ".mp3", ".ogg", ".opus", ".webm", ".aac"}
+SOUND_RESOURCES = Path("apps/desktop/src-tauri/resources")
 
 
 def git(directory: Path, *args: str) -> str:
@@ -42,6 +44,11 @@ def verify() -> dict:
             "license_files": entry["license_files"],
             "clean": True,
         })
+    # recordings and credentials must never be tracked, even via git add -f past .gitignore
+    for name in git(ROOT, "ls-files").splitlines():
+        path = Path(name)
+        assert not (path.suffix.lower() in AUDIO and path.parent != SOUND_RESOURCES), f"tracked recording: {name}"
+        assert not (path.name.startswith(".env") and path.name != ".env.example"), f"tracked env file: {name}"
     docs = [ROOT / "README.md", ROOT / "AGENTS.md", *sorted((ROOT / "docs").rglob("*.md")), ROOT / "evals" / "README.md"]
     local_links = 0
     pinned_links = 0
