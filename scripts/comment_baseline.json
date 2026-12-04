@@ -7,6 +7,7 @@
   "apps/android/app/src/main/java/dev/local/murmur/AnonymousTelemetry.kt": 1,
   "apps/android/app/src/main/java/dev/local/murmur/AppSettings.kt": 1,
   "apps/android/app/src/main/java/dev/local/murmur/AudioChunks.kt": 18,
+  "apps/android/app/src/main/java/dev/local/murmur/BubbleDictation.kt": 1,
   "apps/android/app/src/main/java/dev/local/murmur/CleanupClient.kt": 9,
   "apps/android/app/src/main/java/dev/local/murmur/CrashReporting.kt": 8,
   "apps/android/app/src/main/java/dev/local/murmur/Diagnostics.kt": 11,
