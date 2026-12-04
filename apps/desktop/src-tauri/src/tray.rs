@@ -154,7 +154,7 @@ pub fn get_current_theme(app: &AppHandle) -> AppTheme {
             match main_window.theme().unwrap_or(Theme::Dark) {
                 Theme::Light => AppTheme::Light,
                 Theme::Dark => AppTheme::Dark,
-                _ => AppTheme::Dark, // Default fallback
+                _ => AppTheme::Dark,
             }
         } else {
             AppTheme::Dark
@@ -162,8 +162,6 @@ pub fn get_current_theme(app: &AppHandle) -> AppTheme {
     }
 }
 
-/// Reads the Windows taskbar theme from the registry.
-///
 /// Returns None if the value is missing (older Windows 10 builds default to a
 /// dark taskbar there, but falling back to the window theme is safer than
 /// guessing).
@@ -183,8 +181,6 @@ fn windows_taskbar_theme() -> Option<AppTheme> {
     })
 }
 
-/// Gets the appropriate icon path for the given theme and state.
-///
 /// `warning` overlays a badge on the idle icon while keyboard shortcuts are
 /// blocked (macOS Secure Input); recording/transcribing states keep their
 /// normal icons so in-flight activity stays recognizable.
@@ -485,7 +481,6 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
     #[cfg(not(target_os = "macos"))]
     let (settings_accelerator, quit_accelerator) = (Some("Ctrl+,"), Some("Ctrl+Q"));
 
-    // Create common menu items
     let version_label = version_label();
     let version_i = MenuItem::with_id(app, "version", &version_label, false, None::<&str>)?;
     let settings_i = MenuItem::with_id(

@@ -3,7 +3,6 @@ import { useSettingsStore } from "../stores/settingsStore";
 import type { AppSettings as Settings, AudioDevice } from "@/bindings";
 
 interface UseSettingsReturn {
-  // State
   settings: Settings | null;
   isLoading: boolean;
   isUpdating: (key: string) => boolean;
@@ -13,7 +12,6 @@ interface UseSettingsReturn {
   postProcessModelOptions: Record<string, string[]>;
   updateChecksLocked: boolean | null;
 
-  // Actions
   updateSetting: <K extends keyof Settings>(
     key: K,
     value: Settings[K],
@@ -23,14 +21,11 @@ interface UseSettingsReturn {
   refreshAudioDevices: () => Promise<void>;
   refreshOutputDevices: () => Promise<void>;
 
-  // Binding-specific actions
   updateBinding: (id: string, binding: string) => Promise<void>;
   resetBinding: (id: string) => Promise<void>;
 
-  // Convenience getters
   getSetting: <K extends keyof Settings>(key: K) => Settings[K] | undefined;
 
-  // Post-processing helpers
   setPostProcessProvider: (providerId: string) => Promise<void>;
   updatePostProcessBaseUrl: (
     providerId: string,
@@ -47,7 +42,6 @@ interface UseSettingsReturn {
 export const useSettings = (): UseSettingsReturn => {
   const store = useSettingsStore();
 
-  // Initialize on first mount
   useEffect(() => {
     if (store.isLoading) {
       store.initialize();

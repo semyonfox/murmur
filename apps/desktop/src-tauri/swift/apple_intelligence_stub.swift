@@ -1,8 +1,6 @@
 import Foundation
 
-// Stub implementation when FoundationModels is not available
-// This file is compiled via Cargo build script when the build environment
-// does not support Apple Intelligence (e.g. older Xcode/SDK).
+// build.rs uses this stub with SDKs that lack FoundationModels
 
 private typealias ResponsePointer = UnsafeMutablePointer<AppleLLMResponse>
 

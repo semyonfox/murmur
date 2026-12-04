@@ -144,7 +144,6 @@ export const HistorySettings: React.FC = () => {
     loadPage();
   }, [loadPage]);
 
-  // Infinite scroll via IntersectionObserver
   useEffect(() => {
     if (loading || loadError) return;
 
@@ -168,7 +167,6 @@ export const HistorySettings: React.FC = () => {
     return () => observer.disconnect();
   }, [loading, loadError, hasMore, loadPage]);
 
-  // Listen for new entries added from the transcription pipeline
   useEffect(() => {
     const unlisten = events.historyUpdatePayload.listen((event) => {
       const payload: HistoryUpdatePayload = event.payload;
@@ -190,7 +188,6 @@ export const HistorySettings: React.FC = () => {
   }, []);
 
   const toggleSaved = async (id: number) => {
-    // Optimistic update
     setEntries((prev) =>
       prev.map((e) => (e.id === id ? { ...e, saved: !e.saved } : e)),
     );
@@ -203,7 +200,6 @@ export const HistorySettings: React.FC = () => {
               "Could not change whether this dictation is kept. Try again.",
           }),
         );
-        // Revert on failure
         setEntries((prev) =>
           prev.map((e) => (e.id === id ? { ...e, saved: !e.saved } : e)),
         );
@@ -216,7 +212,6 @@ export const HistorySettings: React.FC = () => {
             "Could not change whether this dictation is kept. Try again.",
         }),
       );
-      // Revert on failure
       setEntries((prev) =>
         prev.map((e) => (e.id === id ? { ...e, saved: !e.saved } : e)),
       );
@@ -369,7 +364,6 @@ export const HistorySettings: React.FC = () => {
             })}
           </div>
         </AudioPlayerGroup>
-        {/* Sentinel for infinite scroll */}
         <div ref={sentinelRef} className="h-1" />
       </>
     );

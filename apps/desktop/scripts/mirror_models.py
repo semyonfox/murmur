@@ -191,7 +191,7 @@ def main():
     args = ap.parse_args()
 
     catalog = json.load(open(args.catalog))
-    jobs = []  # (model, file entry, object key) for every file this run covers
+    jobs = []
     for m in catalog["models"]:
         if args.only and args.only not in m["id"]:
             continue
@@ -216,7 +216,7 @@ def main():
 
     def drain(limit):
         while len(in_flight) > limit:
-            in_flight.popleft().result()  # re-raises upload errors here
+            in_flight.popleft().result()
 
     tally = {"skip": 0, "copy": 0, "upload": 0, "mismatch": 0}
     upload_bytes = 0

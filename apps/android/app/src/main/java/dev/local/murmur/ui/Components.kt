@@ -74,7 +74,6 @@ internal class Messenger(val host: SnackbarHostState, private val scope: Corouti
 
 internal val LocalSnackbar = staticCompositionLocalOf<Messenger> { error("no snackbar host") }
 
-// top-level tabs get a collapsing large title, pushed screens a compact bar with back
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ScreenScaffold(
@@ -88,8 +87,6 @@ internal fun ScreenScaffold(
     // tabs scroll underneath the floating dock, so their list and button keep clear of it
     val dockSpace = if (onBack == null) WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + DockClearance
         else 0.dp
-    // the large collapsing bar left a third of the first screen empty, tabs now
-    // use the standard bar with a bigger title so content starts near the top
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val dock = LocalDock.current
     if (onBack == null && dock != null) {

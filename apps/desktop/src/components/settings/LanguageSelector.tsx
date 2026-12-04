@@ -27,9 +27,7 @@ const pickerLanguage = (languageCode: string): string =>
     ? languageCode
     : recognitionLanguage(languageCode);
 
-// Mirrors the matching logic of `effective_language` in
-// src-tauri/src/managers/model.rs. The Rust function is authoritative for the
-// *concrete* code the engine receives (e.g. `nb`); this resolves the canonical
+// ADR-0003
 // picker intent (e.g. `no`) so model switches preserve the user's language.
 const effectiveLanguage = (
   intent: string,
@@ -134,7 +132,6 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter" && filteredLanguages.length > 0) {
-      // Select first filtered language on Enter
       handleLanguageSelect(filteredLanguages[0].value);
     } else if (event.key === "Escape") {
       setIsOpen(false);
@@ -187,7 +184,6 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
             inert={!menuOpen}
             className="dropdown-panel absolute top-full left-0 right-0 mt-1 bg-raised border border-line/48 rounded shadow-raised z-50 max-h-60 overflow-hidden"
           >
-            {/* Search input */}
             <div className="p-2 border-b border-line/48">
               <input
                 ref={searchInputRef}

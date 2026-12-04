@@ -33,7 +33,6 @@ interface ModelsStore {
   initialized: boolean;
   isRescanning: boolean;
 
-  // Actions
   initialize: () => Promise<void>;
   loadModels: () => Promise<void>;
   loadCurrentModel: () => Promise<void>;
@@ -48,7 +47,6 @@ interface ModelsStore {
   isModelExtracting: (modelId: string) => boolean;
   getDownloadProgress: (modelId: string) => DownloadProgress | undefined;
 
-  // Internal setters
   setModels: (models: ModelInfo[]) => void;
   setCurrentModel: (modelId: string) => void;
   setError: (error: string | null) => void;
@@ -69,7 +67,6 @@ export const useModelStore = create<ModelsStore>()(
     initialized: false,
     isRescanning: false,
 
-    // Internal setters
     setModels: (models) => set({ models }),
     setCurrentModel: (currentModel) => set({ currentModel }),
     setError: (error) => set({ error }),
@@ -81,7 +78,6 @@ export const useModelStore = create<ModelsStore>()(
         if (result.status === "ok") {
           set({ models: result.data, error: null });
 
-          // Sync downloading state from backend
           set(
             produce((state) => {
               const backendDownloading: Record<string, true> = {};
@@ -91,7 +87,6 @@ export const useModelStore = create<ModelsStore>()(
                   backendDownloading[m.id] = true;
                 });
 
-              // Merge: keep frontend state if downloading, add backend state
               Object.keys(backendDownloading).forEach((id) => {
                 state.downloadingModels[id] = true;
               });
@@ -260,10 +255,8 @@ export const useModelStore = create<ModelsStore>()(
 
       const { loadModels, loadCurrentModel } = get();
 
-      // Load initial data
       await Promise.all([loadModels(), loadCurrentModel()]);
 
-      // Set up event listeners
       listen<DownloadProgress>("model-download-progress", (event) => {
         const progress = event.payload;
         set(
@@ -272,7 +265,6 @@ export const useModelStore = create<ModelsStore>()(
           }),
         );
 
-        // Update download stats for speed calculation
         const now = Date.now();
         set(
           produce((state) => {

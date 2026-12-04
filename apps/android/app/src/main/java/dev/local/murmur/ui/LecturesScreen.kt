@@ -57,7 +57,6 @@ import dev.local.murmur.R
 import java.text.DateFormat
 import java.util.Date
 
-// the record and import entry points are shared with home
 internal class LectureActions(val record: () -> Unit, val import: () -> Unit)
 
 @Composable
@@ -189,7 +188,6 @@ internal fun LecturesScreen(
 internal fun transcribingLabel(state: LectureState): String =
     if (state.parts > 0) "Transcribing part ${minOf(state.part + 1, state.parts)} of ${state.parts}" else "Finishing the last parts…"
 
-// a one line summary of background lecture work, or null when there is none
 internal fun lectureStatus(state: LectureState): String? {
     val waiting = state.queuedIds.count { it != state.recordingId }
     return listOfNotNull(

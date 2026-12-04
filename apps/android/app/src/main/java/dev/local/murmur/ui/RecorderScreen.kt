@@ -228,7 +228,6 @@ private fun StatusPill(recording: Boolean, paused: Boolean, red: androidx.compos
     }
 }
 
-// the big control morphs between a circle and a rounded square like the system recorder
 @Composable
 private fun PauseButton(
     paused: Boolean,

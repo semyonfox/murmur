@@ -146,7 +146,6 @@ internal fun MurmurApp(model: AppModel, openLecture: Long?, onOpenLectureHandled
         else navigator.select(Route.Tab.LECTURES)
         onOpenLectureHandled()
     }
-    // lectures finish while others record or wait, so outcomes show as they arrive
     LaunchedEffect(lecture.message) {
         val message = lecture.message ?: return@LaunchedEffect
         if (lecture.failed) haptics.performHapticFeedback(HapticFeedbackType.Reject)
@@ -188,7 +187,6 @@ internal fun MurmurApp(model: AppModel, openLecture: Long?, onOpenLectureHandled
                         backdrop.record { this@drawWithContent.drawContent() }
                         drawLayer(backdrop)
                     }
-                    // pushed pages have no dock, so they stop at the navigation bar
                     .then(if (onTab) Modifier else Modifier.navigationBarsPadding()),
             ) {
                 AnimatedContent(

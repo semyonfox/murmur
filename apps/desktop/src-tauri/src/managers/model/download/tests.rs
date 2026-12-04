@@ -9,7 +9,6 @@ use tempfile::TempDir;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
-// ── SHA256 verification tests ─────────────────────────────────────────────
 
 /// Helper: write `data` to a temp file and return (TempDir, path).
 /// TempDir must be kept alive for the duration of the test.

@@ -2,7 +2,6 @@ use rubato::audioadapter_buffers::direct::InterleavedSlice;
 use rubato::{Fft, FixedSync, Indexing, Resampler, WindowFunction};
 use std::time::Duration;
 
-// Make this a constant you can tweak
 const RESAMPLER_CHUNK_SIZE: usize = 1024;
 
 pub struct FrameResampler {
@@ -68,10 +67,7 @@ impl FrameResampler {
             src = &src[take..];
 
             if self.in_buf.len() == self.chunk_in {
-                // let start = std::time::Instant::now();
                 if let Ok(out) = self.resample(self.chunk_in) {
-                    // let duration = start.elapsed();
-                    // log::debug!("Resampler took: {:?}", duration);
                     self.out_count += out.len();
                     self.emit_frames(&out, &mut emit);
                 }
@@ -88,9 +84,7 @@ impl FrameResampler {
                     self.out_count += out.len();
                     self.emit_frames(&out, &mut emit);
                 }
-                // Drop the consumed input: a full in_buf would satisfy the
-                // next push()'s chunk check immediately, re-processing this
-                // padded tail into the following recording.
+                // clear the consumed input so the next recording cannot replay the padded tail
                 self.in_buf.clear();
             }
 
@@ -115,7 +109,6 @@ impl FrameResampler {
             }
         }
 
-        // Emit any remaining pending frame (padded with zeros)
         if !self.pending.is_empty() {
             self.pending.resize(self.frame_samples, 0.0);
             emit(&self.pending);
@@ -173,7 +166,6 @@ impl FrameResampler {
 mod tests {
     use super::*;
 
-    /// Generate a 1kHz sine wave at the given sample rate and duration.
     fn sine_wave(sample_rate: usize, freq: f64, duration_secs: f64) -> Vec<f32> {
         let n = (sample_rate as f64 * duration_secs) as usize;
         (0..n)
@@ -193,7 +185,6 @@ mod tests {
     fn reset_clears_in_buf_and_pending() {
         let mut r = FrameResampler::new(48000, 16000, Duration::from_millis(30));
 
-        // Push less than one chunk (1024 samples) to leave data in in_buf
         let partial = vec![0.5f32; 500];
         let _ = collect_output(&mut r, &partial);
 
@@ -215,15 +206,12 @@ mod tests {
     fn reset_clears_fft_overlap_buffers() {
         let mut r = FrameResampler::new(48000, 16000, Duration::from_millis(30));
 
-        // Push a loud 1kHz sine wave through the resampler (simulates recording 1)
-        let sine = sine_wave(48000, 1000.0, 0.5); // 500ms of audio
+        let sine = sine_wave(48000, 1000.0, 0.5);
         let _ = collect_output(&mut r, &sine);
         r.finish(|_| {});
 
-        // Reset (simulates new recording starting)
         r.reset();
 
-        // Push silence (simulates recording 2 starting with no speech)
         let silence = vec![0.0f32; 4096];
         let out = collect_output(&mut r, &silence);
 
@@ -241,23 +229,19 @@ mod tests {
     fn reset_between_recordings_no_crosstalk() {
         let mut r = FrameResampler::new(48000, 16000, Duration::from_millis(30));
 
-        // Recording 1: ascending ramp (distinctive pattern)
-        let ramp: Vec<f32> = (0..48000).map(|i| i as f32 / 48000.0).collect(); // 1 second
+        let ramp: Vec<f32> = (0..48000).map(|i| i as f32 / 48000.0).collect();
         let out1 = collect_output(&mut r, &ramp);
         r.finish(|_| {});
         assert!(!out1.is_empty(), "Recording 1 should produce output");
 
-        // Reset between recordings
         r.reset();
 
-        // Recording 2: constant DC signal of -0.5
-        let dc = vec![-0.5f32; 48000]; // 1 second
+        let dc = vec![-0.5f32; 48000];
         let out2 = collect_output(&mut r, &dc);
 
         // After the resampler settles (skip first frame which may have transient),
         // all samples should be near -0.5, not contaminated by the ascending ramp.
         if out2.len() > 480 {
-            // Skip first frame (480 samples at 16kHz/30ms), check the rest
             let tail = &out2[480..];
             for (i, &s) in tail.iter().enumerate() {
                 assert!(
@@ -276,13 +260,11 @@ mod tests {
         // Reset should still clear the pending frame buffer.
         let mut r = FrameResampler::new(16000, 16000, Duration::from_millis(30));
 
-        // Push partial frame (less than 480 samples) to leave data in pending
         let partial = vec![1.0f32; 200];
         let _ = collect_output(&mut r, &partial);
 
         r.reset();
 
-        // Push silence
         let silence = vec![0.0f32; 960];
         let out = collect_output(&mut r, &silence);
 
@@ -343,7 +325,6 @@ mod tests {
         // 48kHz -> 16kHz, 30ms frames (480 output samples per frame).
         let mut rs = FrameResampler::new(48000, 16000, Duration::from_millis(30));
 
-        // Leave a partial chunk buffered, then end the session.
         rs.push(&[0.5f32; 100], |_| {});
         rs.finish(|_| {});
 

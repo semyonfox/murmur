@@ -139,13 +139,7 @@ export const SELECTABLE_LANGUAGES: Language[] = LANGUAGES.filter(
   (language) => language.value !== CHINESE_LANGUAGE_CODE,
 );
 
-// Collapse a language tag to the canonical recognition intent Handy exposes in
-// the UI. BCP-47 region/script subtags are dropped ("en-US" → "en",
-// "zh-Hant" → "zh"), and model-specific base-code equivalents are mapped to a
-// stable intent. Norwegian Bokmål (`nb`) maps to Norwegian (`no`), while
-// Nynorsk (`nn`) remains distinct; Filipino (`fil`) maps to Tagalog (`tl`). The
-// backend performs the same equivalence match but returns the model's real code
-// so the engine always receives exactly what it advertises.
+// ADR-0003
 export const recognitionLanguage = (languageCode: string): string => {
   const separatorIndex = languageCode.indexOf("-");
   const baseCode =

@@ -204,7 +204,6 @@ internal object LocalWhisper {
     }
     private const val IDLE_RELEASE_MS = 120_000L
 
-    // one thread per fast core of this phone, read once
     private val threads: Int by lazy {
         val cores = Runtime.getRuntime().availableProcessors()
         fun read(file: String) = (0 until cores).mapNotNull { core ->
@@ -260,7 +259,6 @@ internal object LocalWhisper {
         try {
             load(model)
         } catch (error: Exception) {
-            // transcribe loads again and reports the failure to the user
             Diagnostics.warn("speech", "preloading ${model.name} failed", error)
         }
         // a cancelled take never reaches transcribe, so schedule the release here too

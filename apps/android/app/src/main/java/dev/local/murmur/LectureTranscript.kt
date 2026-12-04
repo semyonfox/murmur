@@ -4,7 +4,6 @@ import java.util.Locale
 
 internal data class TranscriptSegment(val startMs: Long?, val text: String)
 
-// lecture text is stored as "[mm:ss] text" lines, one per transcribed part
 internal object LectureTranscript {
     private val STAMP = Regex("""^\[(?:(\d+):)?(\d{1,3}):(\d{2})]\s*""")
 

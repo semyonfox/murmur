@@ -77,14 +77,13 @@ const RecordingOverlay: React.FC = () => {
             );
           }
         } catch {
-          // Keep the previous/default placement if settings can't be read.
         }
         setState(overlayState);
         if (overlayState === "streaming") {
           setPhase("listening");
           setWorkKind("transcribing");
           setElapsed(0);
-          setSession((s) => s + 1); // remount the card fresh for this session
+          setSession((s) => s + 1);
         }
         setIsVisible(true);
       });
@@ -101,8 +100,6 @@ const RecordingOverlay: React.FC = () => {
 
       const unlistenLevel = await listen<number[]>("mic-level", (event) => {
         const newLevels = event.payload as number[];
-        // Exponential smoothing across the 16 buckets, then take the first N
-        // bars for the shared waveform.
         const smoothed = smoothedLevelsRef.current.map((prev, i) => {
           const target = newLevels[i] || 0;
           return prev * 0.7 + target * 0.3;
@@ -146,12 +143,10 @@ const RecordingOverlay: React.FC = () => {
   useLayoutEffect(() => {
     const el = capRef.current;
     if (!el) return;
-    // Fade the top edge only once text actually overflows the cap.
     setOverflowing(el.scrollHeight > el.clientHeight + 1);
     if (pinnedRef.current) el.scrollTop = el.scrollHeight;
   }, [streamText]);
 
-  // Each fresh streaming session starts pinned to the bottom, fade cleared.
   useEffect(() => {
     pinnedRef.current = true;
     setOverflowing(false);
@@ -159,7 +154,6 @@ const RecordingOverlay: React.FC = () => {
 
   if (!isVisible) return null;
 
-  // Re-pin when the user is within ~a line of the bottom; unpin otherwise.
   const handleStreamScroll = () => {
     const el = capRef.current;
     if (!el) return;
@@ -169,7 +163,6 @@ const RecordingOverlay: React.FC = () => {
   const fmtTime = (s: number) =>
     `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-  // ---- Shared building blocks (one visual language for every overlay form) ----
   const waveform = (
     <div className={`swave ${captureReady ? "ready" : "arming"}`}>
       {levels.map((v, i) => (
@@ -227,7 +220,6 @@ const RecordingOverlay: React.FC = () => {
     </div>
   );
 
-  // ---- Live overlay: a pill that sculpts open into a panel ----
   if (state === "streaming") {
     const hasText =
       streamText.committed.length > 0 || streamText.tentative.length > 0;

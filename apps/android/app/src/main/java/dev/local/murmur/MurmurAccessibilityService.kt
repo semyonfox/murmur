@@ -58,7 +58,6 @@ class MurmurAccessibilityService : AccessibilityService() {
     private var capture: PcmRecorder? = null
     private var onDeviceSession: OnDeviceSpeechSession? = null
     private var liveSpeech: MlKitSpeech.LiveSession? = null
-    // which recogniser produced the current dictation, for the latency line in diagnostics
     private var engine = ""
     // the sentry trace for the current dictation, null when the build has no dsn
     @Volatile private var trace: DictationTrace? = null

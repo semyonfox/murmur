@@ -124,7 +124,6 @@ class CleanupClientTest {
         }
     }
 
-    // the benchmark measures this exact prompt, and the desktop has the same check
     @Test fun systemPromptMatchesTheBenchmarkedDesktopPrompt() {
         val benchmark = java.io.File("../../../evals/benchmark-prompt.txt").readText()
         assertEquals(benchmark.trim(), cleanupSystemPrompt(2, null).trim())

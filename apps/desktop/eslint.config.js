@@ -16,11 +16,10 @@ export default [
             i18next,
         },
         rules: {
-            // Catch text in JSX that should be translated
             "i18next/no-literal-string": [
                 "error",
                 {
-                    markupOnly: true, // Only check JSX content, not all strings
+                    markupOnly: true,
                     ignoreAttribute: [
                         "className",
                         "style",
@@ -30,7 +29,7 @@ export default [
                         "key",
                         "data-*",
                         "aria-*",
-                    ], // Ignore common non-translatable attributes
+                    ],
                 },
             ],
         },

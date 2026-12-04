@@ -20,14 +20,10 @@ import {
 } from "@/lib/constants/languages.ts";
 import type { ModelInfo } from "@/bindings";
 
-// check if model supports a language based on its supported_languages list
 const modelSupportsLanguage = (model: ModelInfo, langCode: string): boolean => {
   return supportsLanguageCode(model.supported_languages, langCode);
 };
 
-// Legacy models are the blob (Url-sourced) .bin/ONNX downloads, superseded by
-// the catalog GGUFs. They stay runnable when already on disk, but we no longer
-// advertise the download.
 const isLegacyModel = (model: ModelInfo): boolean =>
   typeof model.source === "object" && "Url" in model.source;
 
@@ -63,7 +59,6 @@ export const LocalModels: React.FC = () => {
   } = useModelStore();
   const longLoad = useDelayedFlag(loading, 3000);
 
-  // click outside handler for language dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -78,7 +73,6 @@ export const LocalModels: React.FC = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // focus search input when dropdown opens
   useEffect(() => {
     if (languageDropdownOpen && languageSearchInputRef.current) {
       languageSearchInputRef.current.focus();
@@ -96,14 +90,12 @@ export const LocalModels: React.FC = () => {
     languageTriggerRef.current?.focus();
   };
 
-  // filtered languages for dropdown (exclude "auto")
   const filteredLanguages = useMemo(() => {
     return MODEL_CAPABILITY_LANGUAGES.filter((lang) =>
       lang.label.toLowerCase().includes(languageSearch.toLowerCase()),
     );
   }, [languageSearch]);
 
-  // Get selected language label
   const selectedLanguageLabel = useMemo(() => {
     if (languageFilter === "all") {
       return t("settings.models.filters.allLanguages");
@@ -191,7 +183,6 @@ export const LocalModels: React.FC = () => {
     }
   };
 
-  // Filter models by search query (name + description), language filter, and toggles
   const filteredModels = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return models.filter((model: ModelInfo) => {
@@ -211,7 +202,6 @@ export const LocalModels: React.FC = () => {
     });
   }, [models, languageFilter, filterStreaming, filterTranslation, searchQuery]);
 
-  // Split filtered models into downloaded (including custom) and available sections
   const { downloadedModels, availableModels } = useMemo(() => {
     const downloaded: ModelInfo[] = [];
     const available: ModelInfo[] = [];
@@ -272,7 +262,6 @@ export const LocalModels: React.FC = () => {
 
   return (
     <div className="w-full space-y-4">
-      {/* Search bar — filter the catalog by name or description */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text/40 pointer-events-none" />
         <input
@@ -293,7 +282,6 @@ export const LocalModels: React.FC = () => {
               {t("settings.models.yourModels")}
             </h2>
             <div className="flex items-center gap-2">
-              {/* Rescan local sources for models added outside Handy */}
               <button
                 type="button"
                 onClick={() => rescanLocalModels()}
@@ -307,7 +295,6 @@ export const LocalModels: React.FC = () => {
                 />
               </button>
 
-              {/* Vertical divider separating action from filters */}
               <div className="h-4 w-px bg-mid-gray/30 mx-0.5" />
               <button
                 type="button"
@@ -337,7 +324,6 @@ export const LocalModels: React.FC = () => {
               >
                 <Languages className="w-3.5 h-3.5" />
               </button>
-              {/* Language filter dropdown */}
               <div className="relative" ref={languageDropdownRef}>
                 <button
                   type="button"
@@ -443,7 +429,6 @@ export const LocalModels: React.FC = () => {
           ))}
         </div>
 
-        {/* Available Models Section */}
         {/* the catalog is long, so it stays folded until asked for or searched */}
         {availableModels.length > 0 &&
           !showAvailable &&

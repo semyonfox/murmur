@@ -170,7 +170,6 @@ fn stage_transcribe_runtime_libs() {
     println!("cargo:rerun-if-env-changed=DEP_TRANSCRIBE_CPP_RUNTIME_DIR");
     println!("cargo:rerun-if-env-changed=DEP_TRANSCRIBE_CPP_MODULE_DIR");
 
-    // Present only in a shared posture. A static build has nothing to ship.
     let Some(runtime_dir) = std::env::var_os("DEP_TRANSCRIBE_CPP_RUNTIME_DIR") else {
         return;
     };

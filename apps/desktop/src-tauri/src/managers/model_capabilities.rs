@@ -117,8 +117,6 @@ impl CapabilityProbe {
         }
     }
 
-    /// Build a probe from parsed GGUF metadata.
-    ///
     /// Streaming for the parakeet family is *inferred* by transcribe-cpp's
     /// native loader from encoder hparams rather than a flat bool, so when the
     /// explicit `stt.capability.streaming` key is absent we leave it `None`

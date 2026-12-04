@@ -13,7 +13,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-// tonal palette from the murmur green, used when the phone has no wallpaper colours
 private val LightColors = lightColorScheme(
     primary = Color(0xFF2D6A57),
     onPrimary = Color(0xFFFFFFFF),

@@ -4,7 +4,6 @@ use std::process::Command;
 /// Checks if the MacBook is in clamshell mode (lid closed with external display)
 ///
 /// This queries the macOS IORegistry for the AppleClamshellState key.
-/// Returns true if the lid is closed, false if open.
 #[cfg(target_os = "macos")]
 pub fn is_clamshell() -> Result<bool, String> {
     let output = Command::new("ioreg")

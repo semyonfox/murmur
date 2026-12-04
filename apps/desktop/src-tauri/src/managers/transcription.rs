@@ -319,7 +319,6 @@ impl TranscriptionManager {
             active_engine_lease: Arc::new(AtomicU64::new(0)),
         };
 
-        // Start the idle watcher
         {
             let app_handle_cloned = app_handle.clone();
             let manager_cloned = manager.clone();
@@ -327,9 +326,8 @@ impl TranscriptionManager {
             let handle = thread::spawn(move || {
                 debug!("Idle watcher thread started");
                 while !shutdown_signal.load(Ordering::Relaxed) {
-                    thread::sleep(Duration::from_secs(10)); // Check every 10 seconds
+                    thread::sleep(Duration::from_secs(10));
 
-                    // Check shutdown signal again after sleep
                     if shutdown_signal.load(Ordering::Relaxed) {
                         break;
                     }
@@ -444,7 +442,6 @@ impl TranscriptionManager {
             *current_model = None;
         }
 
-        // Emit unloaded event
         let _ = self.app_handle.emit(
             "model-state-changed",
             ModelStateEvent {
@@ -470,7 +467,6 @@ impl TranscriptionManager {
             .as_millis() as u64
     }
 
-    /// Reset the idle timer to now.
     fn touch_activity(&self) {
         self.last_activity.store(Self::now_ms(), Ordering::Relaxed);
     }
@@ -507,7 +503,6 @@ impl TranscriptionManager {
         let load_start = std::time::Instant::now();
         debug!("Starting to load model: {}", model_id);
 
-        // Emit loading started event
         let _ = self.app_handle.emit(
             "model-state-changed",
             ModelStateEvent {
@@ -573,7 +568,6 @@ impl TranscriptionManager {
             *current_model = None;
         }
 
-        // Create appropriate engine based on model type
 
         let loaded_engine = match model_info.engine_type {
             EngineType::TranscribeCpp => {
@@ -738,7 +732,6 @@ impl TranscriptionManager {
             }
         };
 
-        // Update the current engine and model ID
         {
             let mut engine = self.lock_engine();
             *engine = Some(loaded_engine);
@@ -751,7 +744,6 @@ impl TranscriptionManager {
         // Reset idle timer so the watcher doesn't immediately unload a just-loaded model
         self.touch_activity();
 
-        // Emit loading completed event
         let _ = self.app_handle.emit(
             "model-state-changed",
             ModelStateEvent {
@@ -1216,7 +1208,6 @@ impl TranscriptionManager {
             ));
         }
 
-        // Update last activity timestamp
         self.touch_activity();
 
         let st = std::time::Instant::now();
@@ -1230,7 +1221,6 @@ impl TranscriptionManager {
             return Ok(Recognition::default());
         }
 
-        // Check if model is loaded, if not try to load it
         {
             // If the model is loading, wait for it to complete.
             let mut is_loading = self.is_loading.lock().unwrap();
@@ -1244,7 +1234,6 @@ impl TranscriptionManager {
             }
         }
 
-        // Get current settings for configuration
         let settings = get_settings(&self.app_handle);
 
         // Validate selected language against the model's supported languages.

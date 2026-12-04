@@ -72,7 +72,6 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
     );
   }
 
-  // Horizontal layout (default)
   const horizontalContainerClasses = grouped
     ? "flex items-center justify-between gap-2 min-h-12 px-4 p-2 max-sm:flex-col max-sm:items-stretch"
     : "flex items-center justify-between gap-2 min-h-12 px-4 p-2 rounded-lg border border-line/12 max-sm:flex-col max-sm:items-stretch";

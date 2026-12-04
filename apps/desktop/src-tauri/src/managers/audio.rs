@@ -49,8 +49,7 @@ fn set_mute(mute: bool) {
                 };
             }
 
-            // Initialize the COM library for this thread.
-            // If already initialized (e.g., by another library like Tauri), this does nothing.
+            // COM may already be initialised by another library on this thread
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
 
             let all_devices: IMMDeviceEnumerator =
@@ -199,7 +198,6 @@ fn resume_media(players: &[String]) {
 
 const WHISPER_SAMPLE_RATE: usize = 16000;
 
-/* ──────────────────────────────────────────────────────────────── */
 
 #[derive(Clone, Debug)]
 pub enum RecordingState {
@@ -271,7 +269,6 @@ struct MicrophoneResolution {
     unavailable_selected_microphone: Option<String>,
 }
 
-/* ──────────────────────────────────────────────────────────────── */
 
 fn create_audio_recorder(
     backend: VadBackend,
@@ -349,7 +346,6 @@ fn create_audio_recorder(
     Ok(recorder)
 }
 
-/* ──────────────────────────────────────────────────────────────── */
 
 /// One recording session's first-sample notification. Waiting on this never
 /// blocks the shortcut coordinator: callers hand it to a dedicated worker.
@@ -677,7 +673,6 @@ impl AudioRecordingManager {
         let mut resolution = self.resolve_microphone_device(&settings);
         let resolve_elapsed = resolve_started.elapsed();
 
-        // Ensure VAD is loaded if it wasn't for whatever reason
         let vad_started = Instant::now();
         self.preload_vad()?;
         let vad_elapsed = vad_started.elapsed();
@@ -731,7 +726,6 @@ impl AudioRecordingManager {
         self.restore_other_audio();
 
         if let Some(rec) = self.recorder.lock().unwrap().as_mut() {
-            // If still recording, stop first.
             if *self.is_recording.lock().unwrap() {
                 let _ = rec.stop();
                 *self.is_recording.lock().unwrap() = false;
@@ -1069,7 +1063,6 @@ impl AudioRecordingManager {
                 *self.is_recording.lock().unwrap() = false;
                 self.set_state(&mut self.state.lock().unwrap(), RecordingState::Idle);
 
-                // In on-demand mode, close the mic (lazily if the setting is enabled)
                 if matches!(*self.mode.lock().unwrap(), MicrophoneMode::OnDemand) {
                     if get_settings(&self.app_handle).lazy_stream_close {
                         self.schedule_lazy_close();
@@ -1083,7 +1076,6 @@ impl AudioRecordingManager {
                     return None;
                 }
 
-                // Pad if very short
                 let s_len = samples.len();
                 // debug!("Got {} samples", s_len);
                 if s_len < WHISPER_SAMPLE_RATE && s_len > 0 {
@@ -1158,14 +1150,13 @@ impl AudioRecordingManager {
                 drop(state);
 
                 if let Some(rec) = self.recorder.lock().unwrap().as_ref() {
-                    let _ = rec.stop(); // Discard the result
+                    let _ = rec.stop();
                 }
 
                 *self.is_recording.lock().unwrap() = false;
                 // a lazy or always-on stream stays open, so restore here too
                 self.restore_other_audio();
 
-                // In on-demand mode, close the mic (lazily if the setting is enabled)
                 if matches!(*self.mode.lock().unwrap(), MicrophoneMode::OnDemand) {
                     if get_settings(&self.app_handle).lazy_stream_close {
                         self.schedule_lazy_close();

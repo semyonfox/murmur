@@ -59,11 +59,9 @@ private val DockHeight = 64.dp
 private val CompactHeight = 56.dp
 private val DockMargin = 12.dp
 
-// how much room a tab leaves above the navigation bar so nothing hides under the dock
 internal val DockClearance = DockHeight + DockMargin
 
 // shrinks the dock to icons after 20 dp of scrolling down and brings it back after
-// 20 dp up or near the top of a list, matching the old view based dock
 @Stable
 internal class DockState(private val thresholdPx: Float) {
     var expanded by mutableStateOf(true)

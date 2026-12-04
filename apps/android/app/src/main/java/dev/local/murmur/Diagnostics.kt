@@ -64,7 +64,6 @@ internal object Diagnostics {
         CrashReporting.error(tag, message, error)
     }
 
-    // header plus the rotated and current log in one file the share sheet can send
     fun export(context: Context): File {
         val out = File(File(context.cacheDir, "diagnostics").apply { mkdirs() }, "murmur-log.txt")
         writer.submit {
@@ -165,7 +164,6 @@ internal object Diagnostics {
         ApplicationExitInfo.REASON_SIGNALED -> "killed by signal"
         ApplicationExitInfo.REASON_OTHER -> "killed by the system"
         ApplicationExitInfo.REASON_FREEZER -> "killed while frozen"
-        // user swipes, updates and normal exits are expected
         else -> null
     }
 
@@ -176,7 +174,6 @@ internal object Diagnostics {
     }
 }
 
-// one place that turns a failure into the short text the bubble and lecture screen show
 internal fun describeFailure(error: Throwable, fallback: String): String = when (error) {
     is HttpStatusException -> when (error.statusCode) {
         401, 403 -> "Key was rejected (HTTP ${error.statusCode})"

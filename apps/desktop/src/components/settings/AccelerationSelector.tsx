@@ -62,7 +62,6 @@ export const AccelerationSelector: FC<AccelerationSelectorProps> = ({
 
   useEffect(() => {
     commands.getAvailableAccelerators().then((available) => {
-      // Build combined transcribe.cpp options: Auto, [GPU devices...], CPU
       const opts: DropdownOption[] = [];
       if (available.transcribe.includes("auto")) {
         opts.push({
@@ -89,7 +88,6 @@ export const AccelerationSelector: FC<AccelerationSelectorProps> = ({
       }
       setTranscribeOptions(opts);
 
-      // ORT options (unchanged)
       const ortVals = available.ort.includes("auto")
         ? available.ort
         : ["auto", ...available.ort];

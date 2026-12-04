@@ -100,7 +100,6 @@ internal object LectureAudio {
         }
     }
 
-    // the middle of the quietest 20 ms in the last ten seconds of a full window
     private fun quietestCut(window: ByteArray): Int {
         var cut = window.size
         var quietest = Long.MAX_VALUE
@@ -187,7 +186,6 @@ internal object LectureAudio {
                         copy.get(remaining.coerceIn(0, TimeUnit.SECONDS.toNanos(1)), TimeUnit.NANOSECONDS)
                         break
                     } catch (_: TimeoutException) {
-                        // recheck cancellation and the deadline after each wait
                     } catch (error: ExecutionException) {
                         throw error.cause ?: error
                     }

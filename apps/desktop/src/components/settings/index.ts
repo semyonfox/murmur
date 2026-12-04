@@ -1,4 +1,3 @@
-// Settings section components
 export { DictationSettings } from "./dictation/DictationSettings";
 export { DictionarySettings } from "./dictionary/DictionarySettings";
 export { TextInsertionSettings } from "./insertion/TextInsertionSettings";
@@ -12,7 +11,6 @@ export { AboutSettings } from "./about/AboutSettings";
 export { CleanupSettings } from "./cleanup/CleanupSettings";
 export { ModelsSettings } from "./models/ModelsSettings";
 
-// Individual setting components
 export { MicrophoneSelector } from "./MicrophoneSelector";
 export { ChannelSelector } from "./ChannelSelector";
 export { ClamshellMicrophoneSelector } from "./ClamshellMicrophoneSelector";

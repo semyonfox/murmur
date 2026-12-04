@@ -73,7 +73,6 @@ class AudioChunksTest {
         val pieces = feed(chunker, audio)
 
         assertEquals(1, pieces.size)
-        // the pause at 8 s is too early, the one from 14.5 s to 15.1 s is taken
         assertTrue("cut at ${seconds(pieces[0])} s", seconds(pieces[0]) in 14.5..15.1)
         val tail = chunker.finish()!!
         assertEquals(audio.size, pieces[0].pcm.size + tail.pcm.size)
@@ -209,7 +208,6 @@ class AudioChunksTest {
         val chunker = PauseChunker(minSeconds = 3)
         val pieces = feed(chunker, pcm(speech to 4.0, pause to 8.0, speech to 3.0))
 
-        // only the first four seconds went out, the thinking pause was never sent
         assertEquals(1, pieces.size)
         assertTrue(seconds(pieces[0]) in 4.0..4.5)
         val tail = chunker.finish()!!

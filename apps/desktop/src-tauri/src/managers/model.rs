@@ -72,13 +72,13 @@ pub struct ModelInfo {
     pub engine_type: EngineType,
     pub accuracy_score: f32,        // 0.0 to 1.0, higher is more accurate
     pub speed_score: f32,           // 0.0 to 1.0, higher is faster
-    pub supports_translation: bool, // Whether the model supports translating to English
-    pub is_recommended: bool,       // Whether this is the recommended model for new users
-    pub supported_languages: Vec<String>, // Languages this model can transcribe
-    pub supports_language_selection: bool, // Whether the user can explicitly pick a language
-    pub is_custom: bool,            // Whether this is a user-provided custom model
-    pub supports_streaming: bool, // Whether this model supports live streaming preview (transcribe-cpp)
-    pub supports_language_detection: bool, // Whether the model can auto-detect language (gates the "Auto" option)
+    pub supports_translation: bool,
+    pub is_recommended: bool,
+    pub supported_languages: Vec<String>,
+    pub supports_language_selection: bool,
+    pub is_custom: bool,
+    pub supports_streaming: bool,
+    pub supports_language_detection: bool,
 }
 
 const CHINESE_LANGUAGE_CODE: &str = "zh";
@@ -537,7 +537,6 @@ pub struct ModelManager {
 
 impl ModelManager {
     pub fn new(app_handle: &AppHandle) -> Result<Self> {
-        // Create models directory in app data
         let models_dir = crate::portable::app_data_dir(app_handle)
             .map_err(|e| anyhow::anyhow!("Failed to get app data dir: {}", e))?
             .join("models");
@@ -595,7 +594,6 @@ impl ModelManager {
             },
         );
 
-        // Add downloadable models
         available_models.insert(
             "medium".to_string(),
             ModelInfo {
@@ -725,14 +723,13 @@ impl ModelManager {
             },
         );
 
-        // Add NVIDIA Parakeet models (directory-based)
         available_models.insert(
             "parakeet-tdt-0.6b-v2".to_string(),
             ModelInfo {
                 id: "parakeet-tdt-0.6b-v2".to_string(),
                 name: "Parakeet V2".to_string(),
                 description: "English only. The best model for English speakers.".to_string(),
-                filename: "parakeet-tdt-0.6b-v2-int8".to_string(), // Directory name
+                filename: "parakeet-tdt-0.6b-v2-int8".to_string(),
                 source: ModelSource::Url {
                     url: "https://blob.handy.computer/parakeet-v2-int8.tar.gz".to_string(),
                     sha256: Some(
@@ -774,7 +771,7 @@ impl ModelManager {
                 id: "parakeet-tdt-0.6b-v3".to_string(),
                 name: "Parakeet V3".to_string(),
                 description: "Fast and accurate. Supports 25 European languages.".to_string(),
-                filename: "parakeet-tdt-0.6b-v3-int8".to_string(), // Directory name
+                filename: "parakeet-tdt-0.6b-v3-int8".to_string(),
                 source: ModelSource::Url {
                     url: "https://blob.handy.computer/parakeet-v3-int8.tar.gz".to_string(),
                     sha256: Some(
@@ -931,7 +928,6 @@ impl ModelManager {
             },
         );
 
-        // SenseVoice supported languages
         let sense_voice_languages: Vec<String> = vec!["zh", "en", "yue", "ja", "ko"]
             .into_iter()
             .map(String::from)
@@ -970,7 +966,6 @@ impl ModelManager {
             },
         );
 
-        // GigaAM v3 supported languages
         let gigaam_languages: Vec<String> = vec!["ru"].into_iter().map(String::from).collect();
 
         available_models.insert(
@@ -1005,7 +1000,6 @@ impl ModelManager {
             },
         );
 
-        // Canary 180m Flash supported languages (4 languages)
         let canary_flash_languages: Vec<String> = vec!["en", "de", "es", "fr"]
             .into_iter()
             .map(String::from)
@@ -1045,7 +1039,6 @@ impl ModelManager {
             },
         );
 
-        // Canary 1B v2 supported languages (25 EU languages)
         let canary_1b_languages: Vec<String> = vec![
             "bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv",
             "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk",
@@ -1083,7 +1076,6 @@ impl ModelManager {
                 supports_language_selection: true,
                 is_custom: false,
                 supports_streaming: false,
-                // Canary (NeMo) requires an explicit source language — no auto-detect.
                 supports_language_detection: false,
             },
         );
@@ -1133,13 +1125,11 @@ impl ModelManager {
         // find. Additive — see `seed_catalog_models`.
         Self::seed_catalog_models(&mut available_models);
 
-        // Auto-discover custom transcribe-cpp models (.bin / .gguf) in the models directory
         if let Err(e) = Self::discover_custom_transcribe_models(&models_dir, &mut available_models)
         {
             warn!("Failed to discover custom models: {}", e);
         }
 
-        // Auto-discover transcribe-cpp GGUF models already in the shared HF cache.
         Self::discover_hf_cache_models(&mut available_models);
 
         let manager = Self {
@@ -1157,10 +1147,8 @@ impl ModelManager {
         // Migrate GigaAM from single-file to directory format
         manager.migrate_gigaam_to_directory()?;
 
-        // Check which models are already downloaded
         manager.update_download_status()?;
 
-        // Auto-select a model if none is currently selected
         manager.auto_select_model_if_needed()?;
 
         Ok(manager)
@@ -1311,8 +1299,7 @@ impl ModelManager {
     }
 
     fn migrate_bundled_models(&self) -> Result<()> {
-        // Check for bundled models and copy them to user directory
-        let bundled_models = ["ggml-small.bin"]; // Add other bundled models here if any
+        let bundled_models = ["ggml-small.bin"];
 
         for filename in &bundled_models {
             let bundled_path = self.app_handle.path().resolve(
@@ -1407,7 +1394,6 @@ impl ModelManager {
                 continue;
             }
             if model.is_directory {
-                // For directory-based models, check if the directory exists
                 let model_path = self.models_dir.join(&model.filename);
                 let partial_path = self.models_dir.join(format!("{}.partial", &model.filename));
                 let extracting_path = self
@@ -1427,20 +1413,17 @@ impl ModelManager {
 
                 model.is_downloaded = model_path.exists() && model_path.is_dir();
 
-                // Get partial file size if it exists (for the .tar.gz being downloaded)
                 if partial_path.exists() {
                     model.partial_size = partial_path.metadata().map(|m| m.len()).unwrap_or(0);
                 } else {
                     model.partial_size = 0;
                 }
             } else {
-                // For file-based models (existing logic)
                 let model_path = self.models_dir.join(&model.filename);
                 let partial_path = self.models_dir.join(format!("{}.partial", &model.filename));
 
                 model.is_downloaded = model_path.exists();
 
-                // Get partial file size if it exists
                 if partial_path.exists() {
                     model.partial_size = partial_path.metadata().map(|m| m.len()).unwrap_or(0);
                 } else {
@@ -1557,7 +1540,6 @@ impl ModelManager {
                     available_model.id, available_model.name
                 );
 
-                // Update settings with the selected model
                 let mut updated_settings = settings;
                 updated_settings.selected_model = available_model.id.clone();
                 write_settings(&self.app_handle, updated_settings);
@@ -1580,14 +1562,12 @@ impl ModelManager {
             return Ok(());
         }
 
-        // Collect filenames of predefined transcribe-cpp file-based models to skip
         let predefined_filenames: HashSet<String> = available_models
             .values()
             .filter(|m| matches!(m.engine_type, EngineType::TranscribeCpp) && !m.is_directory)
             .map(|m| m.filename.clone())
             .collect();
 
-        // Scan models directory for .bin / .gguf files
         for entry in fs::read_dir(models_dir)? {
             let entry = match entry {
                 Ok(e) => e,
@@ -1599,7 +1579,6 @@ impl ModelManager {
 
             let path = entry.path();
 
-            // Skip directories; the .bin / .gguf extension filter is below.
             if !path.is_file() {
                 continue;
             }
@@ -1609,7 +1588,6 @@ impl ModelManager {
                 None => continue,
             };
 
-            // Skip hidden files
             if filename.starts_with('.') {
                 continue;
             }
@@ -1627,7 +1605,6 @@ impl ModelManager {
                 continue;
             };
 
-            // Skip predefined model files
             if predefined_filenames.contains(&filename) {
                 continue;
             }
@@ -1659,7 +1636,6 @@ impl ModelManager {
                 continue;
             }
 
-            // Generate display name: replace - and _ with space, capitalize words
             let fallback_display_name = model_id
                 .replace(['-', '_'], " ")
                 .split_whitespace()
@@ -1673,7 +1649,6 @@ impl ModelManager {
                 .collect::<Vec<_>>()
                 .join(" ");
 
-            // Get file size in MB
             let size_mb = match path.metadata() {
                 Ok(meta) => meta.len() / (1024 * 1024),
                 Err(e) => {
@@ -1708,7 +1683,7 @@ impl ModelManager {
                     filename,
                     source: ModelSource::Local, // already on disk; nothing to download
                     size_mb,
-                    is_downloaded: true, // Already present on disk
+                    is_downloaded: true,
                     is_downloading: false,
                     partial_size: 0,
                     is_directory: false,
@@ -2210,9 +2185,7 @@ impl ModelManager {
             .models_dir
             .join(format!("{}.partial", &model_info.filename));
 
-        // Don't download if complete version already exists
         if model_path.exists() {
-            // Clean up any partial file that might exist
             if partial_path.exists() {
                 let _ = fs::remove_file(&partial_path);
             }
@@ -2237,21 +2210,17 @@ impl ModelManager {
             HttpDownloadOutcome::Cancelled => {
                 info!("Download cancelled for: {}", model_id);
                 // Keep partial file for resume functionality.
-                // Guard handles is_downloading + cancel_flags cleanup on drop.
                 return Ok(());
             }
             HttpDownloadOutcome::Completed => {}
         }
 
-        // Handle directory-based models (extract tar.gz) vs file-based models
         if model_info.is_directory {
-            // Track that this model is being extracted
             {
                 let mut extracting = self.extracting_models.lock().unwrap();
                 extracting.insert(model_id.to_string());
             }
 
-            // Emit extraction started event
             let _ = self.app_handle.emit("model-extraction-started", model_id);
             info!("Extracting archive for directory-based model: {}", model_id);
 
@@ -2261,28 +2230,22 @@ impl ModelManager {
                 .join(format!("{}.extracting", &model_info.filename));
             let final_model_dir = self.models_dir.join(&model_info.filename);
 
-            // Clean up any previous incomplete extraction
             if temp_extract_dir.exists() {
                 let _ = fs::remove_dir_all(&temp_extract_dir);
             }
 
-            // Create temporary extraction directory
             fs::create_dir_all(&temp_extract_dir)?;
 
-            // Open the downloaded tar.gz file
             let tar_gz = File::open(&partial_path)?;
             let tar = GzDecoder::new(tar_gz);
             let mut archive = Archive::new(tar);
 
-            // Extract to the temporary directory first
             archive.unpack(&temp_extract_dir).map_err(|e| {
                 let error_msg = format!("Failed to extract archive: {}", e);
-                // Clean up failed extraction
                 let _ = fs::remove_dir_all(&temp_extract_dir);
                 // Delete the corrupt partial file so the next download attempt starts fresh
                 // instead of resuming from a broken archive (issue #858).
                 let _ = fs::remove_file(&partial_path);
-                // Remove from extracting set
                 {
                     let mut extracting = self.extracting_models.lock().unwrap();
                     extracting.remove(model_id);
@@ -2297,23 +2260,19 @@ impl ModelManager {
                 anyhow::anyhow!(error_msg)
             })?;
 
-            // Find the actual extracted directory (archive might have a nested structure)
             let extracted_dirs: Vec<_> = fs::read_dir(&temp_extract_dir)?
                 .filter_map(|entry| entry.ok())
                 .filter(|entry| entry.file_type().map(|ft| ft.is_dir()).unwrap_or(false))
                 .collect();
 
             if extracted_dirs.len() == 1 {
-                // Single directory extracted, move it to the final location
                 let source_dir = extracted_dirs[0].path();
                 if final_model_dir.exists() {
                     fs::remove_dir_all(&final_model_dir)?;
                 }
                 fs::rename(&source_dir, &final_model_dir)?;
-                // Clean up temp directory
                 let _ = fs::remove_dir_all(&temp_extract_dir);
             } else {
-                // Multiple items or no directories, rename the temp directory itself
                 if final_model_dir.exists() {
                     fs::remove_dir_all(&final_model_dir)?;
                 }
@@ -2321,18 +2280,14 @@ impl ModelManager {
             }
 
             info!("Successfully extracted archive for model: {}", model_id);
-            // Remove from extracting set
             {
                 let mut extracting = self.extracting_models.lock().unwrap();
                 extracting.remove(model_id);
             }
-            // Emit extraction completed event
             let _ = self.app_handle.emit("model-extraction-completed", model_id);
 
-            // Remove the downloaded tar.gz file
             let _ = fs::remove_file(&partial_path);
         } else {
-            // Move partial file to final location for file-based models
             fs::rename(&partial_path, &model_path)?;
         }
 
@@ -2434,7 +2389,6 @@ impl ModelManager {
         let mut deleted_something = false;
 
         if model_info.is_directory {
-            // Delete complete model directory if it exists
             if model_path.exists() && model_path.is_dir() {
                 info!("Deleting model directory at: {:?}", model_path);
                 fs::remove_dir_all(&model_path)?;
@@ -2442,7 +2396,6 @@ impl ModelManager {
                 deleted_something = true;
             }
         } else {
-            // Delete complete model file if it exists
             if model_path.exists() {
                 info!("Deleting model file at: {:?}", model_path);
                 fs::remove_file(&model_path)?;
@@ -2451,7 +2404,6 @@ impl ModelManager {
             }
         }
 
-        // Delete partial file if it exists (same for both types)
         if partial_path.exists() {
             info!("Deleting partial file at: {:?}", partial_path);
             fs::remove_file(&partial_path)?;
@@ -2476,12 +2428,10 @@ impl ModelManager {
             models.remove(model_id);
             debug!("ModelManager: removed custom model from available models");
         } else {
-            // Update download status (marks predefined models as not downloaded)
             self.update_download_status()?;
             debug!("ModelManager: download status updated");
         }
 
-        // Emit event to notify UI
         let _ = self.app_handle.emit("model-deleted", model_id);
 
         Ok(())
@@ -2706,7 +2656,7 @@ mod tests {
         out.extend_from_slice(&(kvs.len() as u64).to_le_bytes());
         for (key, value) in kvs {
             push_gguf_str(&mut out, key);
-            out.extend_from_slice(&8u32.to_le_bytes()); // GGUF string value type.
+            out.extend_from_slice(&8u32.to_le_bytes());
             push_gguf_str(&mut out, value);
         }
         out
@@ -2717,14 +2667,12 @@ mod tests {
         let temp_dir = TempDir::new().unwrap();
         let models_dir = temp_dir.path().to_path_buf();
 
-        // Create test .bin files
         let mut custom_file = File::create(models_dir.join("my-custom-model.bin")).unwrap();
         custom_file.write_all(b"fake model data").unwrap();
 
         let mut another_file = File::create(models_dir.join("whisper_medical_v2.bin")).unwrap();
         another_file.write_all(b"another fake model").unwrap();
 
-        // Custom GGUF model (also supported by transcribe-cpp)
         let mut gguf_file = File::create(models_dir.join("my-gguf-model.gguf")).unwrap();
         gguf_file
             .write_all(&build_test_gguf_string_metadata(&[(
@@ -2733,14 +2681,12 @@ mod tests {
             )]))
             .unwrap();
 
-        // Create files that should be ignored
-        File::create(models_dir.join(".hidden-model.bin")).unwrap(); // Hidden file
-        File::create(models_dir.join("readme.txt")).unwrap(); // Non-model file
-        File::create(models_dir.join("ggml-small.bin")).unwrap(); // Predefined filename
-        File::create(models_dir.join("download.bin.partial")).unwrap(); // Partial download
-        fs::create_dir(models_dir.join("some-directory.bin")).unwrap(); // Directory
+        File::create(models_dir.join(".hidden-model.bin")).unwrap();
+        File::create(models_dir.join("readme.txt")).unwrap();
+        File::create(models_dir.join("ggml-small.bin")).unwrap();
+        File::create(models_dir.join("download.bin.partial")).unwrap();
+        fs::create_dir(models_dir.join("some-directory.bin")).unwrap();
 
-        // Set up available_models with a predefined Whisper model
         let mut models = HashMap::new();
         models.insert(
             "small".to_string(),
@@ -2773,18 +2719,15 @@ mod tests {
             },
         );
 
-        // Discover custom models
         ModelManager::discover_custom_transcribe_models(&models_dir, &mut models).unwrap();
 
-        // Should have discovered 2 custom models (my-custom-model and whisper_medical_v2)
         assert!(models.contains_key("my-custom-model"));
         assert!(models.contains_key("whisper_medical_v2"));
 
-        // Verify custom model properties
         let custom = models.get("my-custom-model").unwrap();
         assert_eq!(custom.name, "My Custom Model");
         assert_eq!(custom.filename, "my-custom-model.bin");
-        assert!(matches!(custom.source, ModelSource::Local)); // Custom models have no remote source
+        assert!(matches!(custom.source, ModelSource::Local));
         assert!(custom.is_downloaded);
         assert!(custom.is_custom);
         assert!(ModelManager::disappears_when_missing(custom));
@@ -2792,11 +2735,9 @@ mod tests {
         assert_eq!(custom.speed_score, 0.0);
         assert!(custom.supported_languages.is_empty());
 
-        // Verify underscore handling
         let medical = models.get("whisper_medical_v2").unwrap();
         assert_eq!(medical.name, "Whisper Medical V2");
 
-        // Verify .gguf models are discovered too (extension stripped for the id)
         assert!(models.contains_key("my-gguf-model"));
         let gguf = models.get("my-gguf-model").unwrap();
         assert_eq!(gguf.filename, "my-gguf-model.gguf");
@@ -2804,7 +2745,6 @@ mod tests {
         assert!(gguf.is_custom);
         assert!(matches!(gguf.engine_type, EngineType::TranscribeCpp));
 
-        // Should NOT have discovered hidden, non-model, predefined, partial, or directories
         assert!(!models.contains_key(".hidden-model"));
         assert!(!models.contains_key("readme"));
         assert!(!models.contains_key("download.bin"));
@@ -2821,7 +2761,6 @@ mod tests {
 
         ModelManager::discover_custom_transcribe_models(&models_dir, &mut models).unwrap();
 
-        // No new models should be added
         assert_eq!(models.len(), count_before);
     }
 
@@ -2832,7 +2771,6 @@ mod tests {
         let mut models = HashMap::new();
         let count_before = models.len();
 
-        // Should not error, just return Ok
         let result = ModelManager::discover_custom_transcribe_models(&models_dir, &mut models);
         assert!(result.is_ok());
         assert_eq!(models.len(), count_before);
@@ -2971,11 +2909,11 @@ mod tests {
         out.extend_from_slice(&2u64.to_le_bytes()); // kv_count
                                                     // general.architecture : string
         push_gguf_str(&mut out, "general.architecture");
-        out.extend_from_slice(&8u32.to_le_bytes()); // STRING
+        out.extend_from_slice(&8u32.to_le_bytes());
         push_gguf_str(&mut out, arch);
         // general.languages : array<string>
         push_gguf_str(&mut out, "general.languages");
-        out.extend_from_slice(&9u32.to_le_bytes()); // ARRAY
+        out.extend_from_slice(&9u32.to_le_bytes());
         out.extend_from_slice(&8u32.to_le_bytes()); // elem STRING
         out.extend_from_slice(&(languages.len() as u64).to_le_bytes());
         for l in languages {

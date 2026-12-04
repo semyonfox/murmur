@@ -28,7 +28,6 @@ interface SettingsStore {
   apiKeysVersion: number;
   bumpApiKeysVersion: () => void;
 
-  // Actions
   initialize: () => Promise<void>;
   loadDefaultSettings: () => Promise<void>;
   loadUpdateChecksLocked: () => Promise<void>;
@@ -64,7 +63,6 @@ interface SettingsStore {
   fetchPostProcessModels: (providerId: string) => Promise<string[]>;
   setPostProcessModelOptions: (providerId: string, models: string[]) => void;
 
-  // Internal state setters
   setSettings: (settings: Settings | null) => void;
   setDefaultSettings: (defaultSettings: Settings | null) => void;
   setLoading: (loading: boolean) => void;
@@ -74,8 +72,6 @@ interface SettingsStore {
   setCustomSounds: (sounds: { start: boolean; stop: boolean }) => void;
 }
 
-// Note: Default settings are now fetched from Rust via commands.getDefaultSettings()
-// This ensures platform-specific defaults (like overlay_position, shortcuts, paste_method) work correctly
 
 const DEFAULT_AUDIO_DEVICE: AudioDevice = {
   index: "default",
@@ -229,7 +225,6 @@ export const useSettingsStore = create<SettingsStore>()(
     bumpApiKeysVersion: () =>
       set((state) => ({ apiKeysVersion: state.apiKeysVersion + 1 })),
 
-    // Internal setters
     setSettings: (settings) => set({ settings }),
     setDefaultSettings: (defaultSettings) => set({ defaultSettings }),
     setLoading: (isLoading) => set({ isLoading }),
@@ -241,11 +236,9 @@ export const useSettingsStore = create<SettingsStore>()(
     setOutputDevices: (outputDevices) => set({ outputDevices }),
     setCustomSounds: (customSounds) => set({ customSounds }),
 
-    // Getters
     getSetting: (key) => get().settings?.[key],
     isUpdatingKey: (key) => get().isUpdating[key] || false,
 
-    // Load settings from store
     refreshSettings: async () => {
       try {
         const result = await commands.getAppSettings();
@@ -270,7 +263,6 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Load audio devices
     refreshAudioDevices: async () => {
       try {
         const result = await commands.getAvailableMicrophones();
@@ -291,7 +283,6 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Load output devices
     refreshOutputDevices: async () => {
       try {
         const result = await commands.getAvailableOutputDevices();
@@ -312,7 +303,6 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Play a test sound
     playTestSound: async (soundType: "start" | "stop") => {
       try {
         await commands.playTestSound(soundType);
@@ -330,7 +320,6 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Update a specific setting
     updateSetting: async <K extends keyof Settings>(
       key: K,
       value: Settings[K],
@@ -362,7 +351,6 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Reset a setting to its default value
     resetSetting: async (key) => {
       const { defaultSettings } = get();
       if (defaultSettings) {
@@ -373,7 +361,6 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Update a specific binding
     updateBinding: async (id, binding) => {
       const { settings, setUpdating } = get();
       const updateKey = `binding_${id}`;
@@ -382,7 +369,6 @@ export const useSettingsStore = create<SettingsStore>()(
       setUpdating(updateKey, true);
 
       try {
-        // Optimistic update
         set((state) => ({
           settings: state.settings
             ? {
@@ -400,12 +386,10 @@ export const useSettingsStore = create<SettingsStore>()(
 
         const result = await commands.changeBinding(id, binding);
 
-        // Check if the command executed successfully
         if (result.status === "error") {
           throw new Error(result.error);
         }
 
-        // Check if the binding change was successful
         if (!result.data.success) {
           throw new Error(result.data.error || "Failed to update binding");
         }
@@ -430,14 +414,12 @@ export const useSettingsStore = create<SettingsStore>()(
           }));
         }
 
-        // Re-throw to let the caller know it failed
         throw error;
       } finally {
         setUpdating(updateKey, false);
       }
     },
 
-    // Reset a specific binding
     resetBinding: async (id) => {
       const { setUpdating, refreshSettings } = get();
       const updateKey = `binding_${id}`;
@@ -495,7 +477,6 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Generic updater for post-processing provider settings
     updatePostProcessSetting: async (
       settingType: "base_url" | "api_key" | "model",
       providerId: string,
@@ -607,7 +588,6 @@ export const useSettingsStore = create<SettingsStore>()(
         },
       })),
 
-    // Load default settings from Rust
     loadDefaultSettings: async () => {
       try {
         const result = await commands.getDefaultSettings();
@@ -621,8 +601,6 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Check whether update checks are locked by system configuration
-    // (e.g. HANDY_DISABLE_UPDATER, set by the Nix package)
     loadUpdateChecksLocked: async () => {
       try {
         const locked = await commands.isUpdateChecksLocked();

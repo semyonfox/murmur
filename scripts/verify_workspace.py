@@ -11,6 +11,7 @@ import subprocess
 import sys
 from urllib.parse import unquote, urlsplit
 
+import check_comments
 import check_file_size
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +54,8 @@ def verify() -> dict:
         assert not (path.name.startswith(".env") and path.name != ".env.example"), f"tracked env file: {name}"
     oversized = check_file_size.check_tree()
     assert not oversized, "files over the token limit:\n" + "\n".join(oversized)
+    comment_errors = check_comments.check()
+    assert not comment_errors, "comment baseline differs:\n" + "\n".join(comment_errors)
     docs = [ROOT / "README.md", ROOT / "AGENTS.md", *sorted((ROOT / "docs").rglob("*.md")), ROOT / "evals" / "README.md"]
     local_links = 0
     pinned_links = 0

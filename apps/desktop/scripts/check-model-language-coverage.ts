@@ -22,9 +22,6 @@ const catalog = z
 
 const failures: string[] = [];
 
-// These model-code variants intentionally share one persisted UI intent. Keep
-// this assertion beside catalog coverage so adding a separate picker entry
-// cannot silently break language continuity when users switch model families.
 if (
   !supportsLanguageCode(["nb"], "no") ||
   !supportsLanguageCode(["no"], "nb")

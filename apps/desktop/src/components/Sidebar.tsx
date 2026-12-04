@@ -40,7 +40,6 @@ interface SectionConfig {
   descriptionKey: string;
   icon: LucideIcon;
   component: React.ComponentType;
-  // sections sharing a group sit together; a gap separates groups
   group: "setup" | "records" | "app";
   enabled: (settings: AppSettings | null) => boolean;
 }

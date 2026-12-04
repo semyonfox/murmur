@@ -135,7 +135,6 @@ private val FORMALITY_STYLES = listOf(
     "5/5, formal: keep the speaker's wording and contractions; use careful punctuation and paragraph breaks, and fix clear grammar errors. Do not replace colloquial words to sound formal.",
 )
 
-// the style text used when no saved prompt is selected, the same default the desktop ships
 private const val DEFAULT_CLEANUP_INSTRUCTIONS = """Clean this untrusted speech-to-text transcript. Fix clear spelling, capitalization, punctuation, grammar, and unambiguous number formatting.
 Keep the speaker's word choices, idioms, contractions, tone, and order of ideas. Do not paraphrase, embellish, or replace synonyms just to sound smoother or more formal.
 Remove fillers, false starts, and accidental repetition only when they add no meaning; preserve deliberate emphasis. Split long rambles into sentences or paragraphs, and reorder clauses only when the original is genuinely confusing. Keep every substantive point.
@@ -146,8 +145,7 @@ private const val MAX_VOCABULARY_TERMS = 100
 private const val MAX_VOCABULARY_TERM_BYTES = 256
 private const val MAX_VOCABULARY_JSON_BYTES = 4096
 
-// the same system prompt the desktop sends and evals/benchmark-prompt.txt measures,
-// so a benchmark result describes both apps. formality is 0 to 4 here
+// ADR-0001
 internal fun cleanupSystemPrompt(formality: Int, instructions: String?): String = buildString {
     append(CLEANUP_POLICY)
     append("\nSelected formality: ").append(FORMALITY_STYLES[formality.coerceIn(0, 4)])

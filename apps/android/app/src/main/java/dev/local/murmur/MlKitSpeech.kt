@@ -82,7 +82,6 @@ internal object MlKitSpeech {
         }
     }
 
-    // true once prewarm found no usable mode for this language
     fun isUnsupported(language: String) = unsupported == localeFor(language)
 
     // finds a usable mode, downloads the system model if the phone offers one, then loads it
