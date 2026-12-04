@@ -10,6 +10,7 @@ use chrono::Local;
 use rodio::{Decoder, Source};
 use std::{
     fs::File,
+    io::Seek,
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU64, Ordering},
@@ -303,7 +304,32 @@ pub async fn retry_lecture_transcription(
     result
 }
 
+fn check_wav_length(source: &Path) -> Result<(), String> {
+    let Ok(reader) = hound::WavReader::open(source) else {
+        return Ok(());
+    };
+    // rodio ends quietly at a truncated file. bits / 8 undercounts padded samples, so complete files pass. streamed wavs declare u32::MAX
+    let declared = u64::from(reader.len()) * u64::from(reader.spec().bits_per_sample.div_ceil(8));
+    if declared == u64::from(u32::MAX) {
+        return Ok(());
+    }
+    let mut data = reader.into_inner();
+    let start = data
+        .stream_position()
+        .map_err(|error| format!("Could not read audio: {error}"))?;
+    let size = data
+        .get_ref()
+        .metadata()
+        .map_err(|error| format!("Could not read audio: {error}"))?
+        .len();
+    if size < start + declared {
+        return Err("Audio file is an incomplete WAV".into());
+    }
+    Ok(())
+}
+
 fn convert_audio(source: &Path, destination: &Path) -> Result<(), String> {
+    check_wav_length(source)?;
     let file = File::open(source).map_err(|error| format!("Could not open audio: {error}"))?;
     let decoder =
         Decoder::try_from(file).map_err(|error| format!("Unsupported audio file: {error}"))?;
@@ -496,52 +522,4 @@ fn part_timestamp(offset_samples: usize) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn imported_stereo_wav_becomes_mono_16khz() {
-        let directory = tempfile::tempdir().unwrap();
-        let input = directory.path().join("input.wav");
-        let output = directory.path().join("output.wav");
-        let mut writer = hound::WavWriter::create(
-            &input,
-            hound::WavSpec {
-                channels: 2,
-                sample_rate: 16_000,
-                bits_per_sample: 16,
-                sample_format: hound::SampleFormat::Int,
-            },
-        )
-        .unwrap();
-        for _ in 0..16_000 {
-            writer.write_sample(16_000i16).unwrap();
-            writer.write_sample(0i16).unwrap();
-        }
-        writer.finalize().unwrap();
-        convert_audio(&input, &output).unwrap();
-        let mut reader = hound::WavReader::open(output).unwrap();
-        assert_eq!(reader.spec().channels, 1);
-        assert_eq!(reader.spec().sample_rate, 16_000);
-        let samples: Vec<i16> = reader.samples().map(Result::unwrap).collect();
-        assert!((samples.len() as i64 - 16_000).abs() <= 320);
-        assert!(samples
-            .iter()
-            .take(100)
-            .all(|sample| (*sample - 8_000).abs() < 10));
-    }
-
-    #[test]
-    fn endpoint_chunk_has_valid_wav_header() {
-        let bytes = crate::cloud_stt::encode_wav(&vec![0.0; CHUNK_SAMPLES]).unwrap();
-        assert!(bytes.len() < 25_000_000);
-        let reader = hound::WavReader::new(std::io::Cursor::new(bytes)).unwrap();
-        assert_eq!(reader.duration() as usize, CHUNK_SAMPLES);
-    }
-
-    #[test]
-    fn part_timestamps_follow_the_audio_offset() {
-        assert_eq!(part_timestamp(0), "[00:00] ");
-        assert_eq!(part_timestamp(16_000 * 117 + 8_000), "[01:57] ");
-    }
-}
+mod tests;

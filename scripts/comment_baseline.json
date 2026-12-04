@@ -69,7 +69,7 @@
   "apps/desktop/src-tauri/src/clipboard.rs": 86,
   "apps/desktop/src-tauri/src/cloud_stt.rs": 18,
   "apps/desktop/src-tauri/src/commands/audio.rs": 18,
-  "apps/desktop/src-tauri/src/commands/lectures.rs": 3,
+  "apps/desktop/src-tauri/src/commands/lectures.rs": 4,
   "apps/desktop/src-tauri/src/commands/mod.rs": 11,
   "apps/desktop/src-tauri/src/commands/models.rs": 21,
   "apps/desktop/src-tauri/src/commands/openrouter_usage.rs": 1,
