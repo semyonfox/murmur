@@ -21,6 +21,7 @@ For example, the Linux additions include `libasound2-dev`, `libdbus-1-dev`, `lib
 From the project root:
 
 ```sh
+git config core.hooksPath .githooks
 cd apps/desktop
 pnpm install --ignore-scripts
 pnpm tauri dev

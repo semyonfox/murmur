@@ -21,10 +21,13 @@ Speech recognition and cleanup are separate choices. Local recognition with clou
 Use Node.js 24+, pnpm, stable Rust and the native prerequisites listed in the [desktop guide](apps/desktop/README.md). With those dependencies installed, run from the repository root:
 
 ```sh
+git config core.hooksPath .githooks
 cd apps/desktop
 pnpm install --ignore-scripts
 pnpm tauri dev
 ```
+
+The first line turns on the repository's pre-commit hook. It blocks staged files over 5,000 tokens (bytes / 4) and explains how to split them. Lockfiles, generated files, binaries and vendored code are skipped. Files already over the limit are listed in [large_files_baseline.txt](scripts/large_files_baseline.txt), which may only lose entries.
 
 `pnpm tauri dev` starts the frontend and native host. `pnpm run dev` starts only the browser UI. `pnpm run build` checks TypeScript and creates the frontend production bundle; it does not build a native application.
 
@@ -72,7 +75,7 @@ python3 scripts/fetch_references.py
 python3 scripts/verify_workspace.py --write-report
 ```
 
-Fetching preserves the locked revisions and refuses to overwrite modified reference checkouts. Verification checks reference revisions, clean trees, source paths, document links, JSON fixtures and calculator tests. It does not run the desktop or upstream applications. Its latest saved report is [verification.json](research/verification.json).
+Fetching preserves the locked revisions and refuses to overwrite modified reference checkouts. Verification checks the file size baseline, reference revisions, clean trees, source paths, document links, JSON fixtures and calculator tests. It does not run the desktop or upstream applications. Its latest saved report is [verification.json](research/verification.json).
 
 [product.example.json](config/product.example.json) contains proposed product settings and separate stage policies. It does not configure the desktop. The [cleanup fixtures](evals/README.md) contain 35 synthetic cases; the [benchmark](docs/cleanup-benchmark.md) records 230 OpenRouter requests across five models and two prompt versions.
 
