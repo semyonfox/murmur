@@ -7,9 +7,7 @@ use crate::managers::{
 };
 use crate::settings::SttSource;
 use chrono::Local;
-use rodio::{Decoder, Source};
 use std::{
-    fs::File,
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU64, Ordering},
@@ -17,6 +15,10 @@ use std::{
     },
 };
 use tauri::{AppHandle, Emitter, State};
+
+mod audio_import;
+
+use audio_import::convert_audio;
 
 #[derive(Clone, serde::Serialize, specta::Type)]
 #[serde(tag = "state", rename_all = "snake_case")]
@@ -303,75 +305,6 @@ pub async fn retry_lecture_transcription(
     result
 }
 
-fn convert_audio(source: &Path, destination: &Path) -> Result<(), String> {
-    let file = File::open(source).map_err(|error| format!("Could not open audio: {error}"))?;
-    let decoder =
-        Decoder::try_from(file).map_err(|error| format!("Unsupported audio file: {error}"))?;
-    let channels = decoder.channels() as usize;
-    let sample_rate = decoder.sample_rate() as usize;
-    if channels == 0 || sample_rate == 0 {
-        return Err("Invalid audio format".into());
-    }
-    let mut writer = hound::WavWriter::create(
-        destination,
-        hound::WavSpec {
-            channels: 1,
-            sample_rate: 16_000,
-            bits_per_sample: 16,
-            sample_format: hound::SampleFormat::Int,
-        },
-    )
-    .map_err(|error| format!("Could not create recording: {error}"))?;
-    let mut resampler = crate::audio_toolkit::audio::FrameResampler::new(
-        sample_rate,
-        16_000,
-        std::time::Duration::from_millis(20),
-    );
-    let mut frame = Vec::with_capacity(channels);
-    let mut mono_batch = Vec::with_capacity(4096);
-    let mut write_error = None;
-    let mut written = 0usize;
-    let mut write = |samples: &[f32]| {
-        for sample in samples {
-            if write_error.is_none() {
-                if let Err(error) =
-                    writer.write_sample((sample.clamp(-1.0, 1.0) * i16::MAX as f32) as i16)
-                {
-                    write_error = Some(error.to_string());
-                }
-                written += 1;
-            }
-        }
-    };
-    for sample in decoder {
-        frame.push(sample);
-        if frame.len() == channels {
-            let mono = frame.iter().sum::<f32>() / channels as f32;
-            mono_batch.push(mono);
-            if mono_batch.len() == 4096 {
-                resampler.push(&mono_batch, &mut write);
-                mono_batch.clear();
-            }
-            frame.clear();
-        }
-    }
-    if !mono_batch.is_empty() {
-        resampler.push(&mono_batch, &mut write);
-    }
-    resampler.finish(&mut write);
-    drop(write);
-    writer
-        .finalize()
-        .map_err(|error| format!("Could not finish recording: {error}"))?;
-    if let Some(error) = write_error {
-        return Err(format!("Could not save audio: {error}"));
-    }
-    if written == 0 {
-        return Err("Audio file is empty".into());
-    }
-    Ok(())
-}
-
 async fn transcribe_long_audio(
     app: &AppHandle,
     history: &HistoryManager,
@@ -499,13 +432,9 @@ fn part_timestamp(offset_samples: usize) -> String {
 mod tests {
     use super::*;
 
-    #[test]
-    fn imported_stereo_wav_becomes_mono_16khz() {
-        let directory = tempfile::tempdir().unwrap();
-        let input = directory.path().join("input.wav");
-        let output = directory.path().join("output.wav");
+    fn write_stereo_wav(path: &Path) {
         let mut writer = hound::WavWriter::create(
-            &input,
+            path,
             hound::WavSpec {
                 channels: 2,
                 sample_rate: 16_000,
@@ -519,6 +448,14 @@ mod tests {
             writer.write_sample(0i16).unwrap();
         }
         writer.finalize().unwrap();
+    }
+
+    #[test]
+    fn imported_stereo_wav_becomes_mono_16khz() {
+        let directory = tempfile::tempdir().unwrap();
+        let input = directory.path().join("input.wav");
+        let output = directory.path().join("output.wav");
+        write_stereo_wav(&input);
         convert_audio(&input, &output).unwrap();
         let mut reader = hound::WavReader::open(output).unwrap();
         assert_eq!(reader.spec().channels, 1);
@@ -529,6 +466,38 @@ mod tests {
             .iter()
             .take(100)
             .all(|sample| (*sample - 8_000).abs() < 10));
+    }
+
+    #[test]
+    fn truncated_wav_is_rejected_after_decoding_complete_packets() {
+        let directory = tempfile::tempdir().unwrap();
+        let input = directory.path().join("input.wav");
+        let output = directory.path().join("output.wav");
+        write_stereo_wav(&input);
+        let file = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&input)
+            .unwrap();
+        file.set_len(file.metadata().unwrap().len() - 32_000)
+            .unwrap();
+
+        let error = convert_audio(&input, &output).unwrap_err();
+        assert!(error.starts_with("Could not read audio:"), "{error}");
+    }
+
+    #[test]
+    fn streamed_wav_can_end_without_a_declared_length() {
+        let directory = tempfile::tempdir().unwrap();
+        let input = directory.path().join("input.wav");
+        let output = directory.path().join("output.wav");
+        write_stereo_wav(&input);
+        let mut wav = std::fs::read(&input).unwrap();
+        wav[4..8].copy_from_slice(&u32::MAX.to_le_bytes());
+        wav[40..44].copy_from_slice(&u32::MAX.to_le_bytes());
+        std::fs::write(&input, wav).unwrap();
+
+        convert_audio(&input, &output).unwrap();
+        assert_eq!(hound::WavReader::open(output).unwrap().duration(), 16_000);
     }
 
     #[test]

@@ -55,6 +55,7 @@ vad-rs = { git = "https://github.com/cjpais/vad-rs", default-features = false }
 earshot = "2.0.0"
 enigo = "0.6.1"
 rodio = { git = "https://github.com/cjpais/rodio.git" }
+symphonia = { version = "0.6.1", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "stream", "gzip", "brotli", "deflate"] }
 keyring = { version = "=3.6.3", default-features = false, features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 futures-util = "0.3"
