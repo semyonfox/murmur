@@ -69,8 +69,9 @@ class MurmurAccessibilityService : AccessibilityService() {
     private var recordingStartedAt = 0L
     private var recordingEndedAt = 0L
     private var stoppedAt = 0L
-    @Volatile private var session = 0L
-    private var mode = Mode.IDLE
+    private val bubbleDictation = BubbleDictation()
+    private val session: Long get() = bubbleDictation.session
+    private val mode: BubblePhase get() = bubbleDictation.phase
     private var message = ""
     private var destroyed = false
     private var readyReceiverRegistered = false
@@ -78,17 +79,14 @@ class MurmurAccessibilityService : AccessibilityService() {
     private val refreshBubble = Runnable { syncBubble() }
     private val refreshTimer = object : Runnable {
         override fun run() {
-            if (mode == Mode.RECORDING) {
+            if (mode == BubblePhase.RECORDING) {
                 renderBubble()
                 mainHandler.postDelayed(this, 1_000)
             }
         }
     }
     private val clearMessage = Runnable {
-        if (mode == Mode.MESSAGE) {
-            mode = Mode.IDLE
-            syncBubble()
-        }
+        if (bubbleDictation.moveTo(session, BubblePhase.IDLE)) syncBubble()
     }
     private val readyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -143,7 +141,6 @@ class MurmurAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         destroyed = true
-        session++
         cancelCurrentWork()
         mainHandler.removeCallbacksAndMessages(null)
         if (readyReceiverRegistered) unregisterReceiver(readyReceiver)
@@ -155,16 +152,16 @@ class MurmurAccessibilityService : AccessibilityService() {
 
     private fun syncBubble() {
         if (destroyed || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !bubbleAllowed()) {
-            if (!destroyed && (capture != null || onDeviceSession != null || liveSpeech != null || request != null || cleanupRequest != null)) cancelCurrentWork(false)
+            if (!destroyed && bubbleDictation.active) cancelCurrentWork(false)
             hideBubble()
             return
         }
         if (activeEditorIsSensitive()) {
-            if (capture != null || onDeviceSession != null || liveSpeech != null || request != null || cleanupRequest != null) cancelCurrentWork(false)
+            if (bubbleDictation.active) cancelCurrentWork(false)
             hideBubble()
             return
         }
-        if (mode == Mode.IDLE && focusedEditable() == null) {
+        if (mode == BubblePhase.IDLE && focusedEditable() == null) {
             hideBubble()
             return
         }
@@ -214,10 +211,10 @@ class MurmurAccessibilityService : AccessibilityService() {
 
     private fun onBubblePressed() {
         when (mode) {
-            Mode.RECORDING -> stopRecording()
-            Mode.STOPPING -> Unit
-            Mode.TRANSCRIBING, Mode.CLEANING -> cancelCurrentWork()
-            Mode.IDLE, Mode.MESSAGE -> startRecording()
+            BubblePhase.RECORDING -> stopRecording()
+            BubblePhase.STOPPING -> Unit
+            BubblePhase.TRANSCRIBING, BubblePhase.CLEANING -> cancelCurrentWork()
+            BubblePhase.IDLE, BubblePhase.MESSAGE -> startRecording()
         }
     }
 
@@ -226,6 +223,8 @@ class MurmurAccessibilityService : AccessibilityService() {
             hideBubble()
             return
         }
+        val recordingSession = bubbleDictation.start() ?: return
+        mainHandler.removeCallbacks(clearMessage)
         restoreReady()
         val target = focusedEditable() ?: run {
             showMessage("Tap a text field first")
@@ -241,7 +240,7 @@ class MurmurAccessibilityService : AccessibilityService() {
             return
         }
         if (settings.useOnDeviceRecognition) {
-            startOnDevice(target, cleanup)
+            startOnDevice(recordingSession, target, cleanup)
             return
         }
         val endpoint = try {
@@ -259,7 +258,6 @@ class MurmurAccessibilityService : AccessibilityService() {
             showMessage("Add your OpenRouter key")
             return
         }
-        val recordingSession = ++session
         engine = endpoint.localModel?.name ?: endpoint.uri.host.orEmpty()
         beginTrace(recordingSession)
         val chunks = ChunkedTranscription(worker, TranscriptionClient(), endpoint)
@@ -267,12 +265,10 @@ class MurmurAccessibilityService : AccessibilityService() {
             capture = PcmRecorder.start(this, cacheDir, settings.noiseSuppressionEnabled, chunkMinSeconds = chunks.minChunkSeconds, onChunk = { piece, _ ->
                 if (recordingSession == session && chunked === chunks) chunks.add(piece) else piece.delete()
             }) { result ->
-                capture = null
-                mainHandler.removeCallbacks(refreshTimer)
                 val file = result.getOrNull()
-                if (recordingSession != session || destroyed || !bubbleAllowed()) {
+                val next = if (file == null) BubblePhase.MESSAGE else BubblePhase.TRANSCRIBING
+                if (!acceptCaptureResult(recordingSession, next)) {
                     chunks.cancel()
-                    if (chunked === chunks) chunked = null
                     file?.delete()
                     return@start
                 }
@@ -281,13 +277,12 @@ class MurmurAccessibilityService : AccessibilityService() {
                     chunked = null
                     Diagnostics.warn("bubble", "recording failed", result.exceptionOrNull())
                     endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "recording failed")
-                    showMessage(result.exceptionOrNull()?.message ?: "Recording failed")
+                    renderMessage(result.exceptionOrNull()?.message ?: "Recording failed")
                     return@start
                 }
                 beginTranscription(cleanup, file, recordingSession, target, chunks)
             }
             chunked = chunks
-            mode = Mode.RECORDING
             recordingStartedAt = SystemClock.elapsedRealtime()
             stoppedAt = 0L
             mainHandler.removeCallbacks(refreshTimer)
@@ -306,8 +301,7 @@ class MurmurAccessibilityService : AccessibilityService() {
     }
 
     private fun stopRecording() {
-        if (mode != Mode.RECORDING) return
-        mode = Mode.STOPPING
+        if (!bubbleDictation.moveTo(session, BubblePhase.STOPPING)) return
         stoppedAt = SystemClock.elapsedRealtime()
         trace?.phase("transcribe")
         mainHandler.removeCallbacks(refreshTimer)
@@ -318,14 +312,13 @@ class MurmurAccessibilityService : AccessibilityService() {
         } else capture?.stop()
     }
 
-    private fun startOnDevice(target: FocusTarget, cleanup: CleanupEndpoint?) {
+    private fun startOnDevice(recordingSession: Long, target: FocusTarget, cleanup: CleanupEndpoint?) {
         if (Build.VERSION.SDK_INT >= MlKitSpeech.MIN_SDK) MlKitSpeech.startLive(settings.speechLanguage)?.let { speech ->
-            startMlKit(target, cleanup, speech)
+            startMlKit(recordingSession, target, cleanup, speech)
             return
         }
         // the ml kit model may still be downloading or warming, so the next dictation can use it
         MlKitSpeech.prewarm(settings.speechLanguage)
-        val recordingSession = ++session
         engine = "speech service"
         beginTrace(recordingSession)
         recordingStartedAt = SystemClock.elapsedRealtime()
@@ -333,28 +326,26 @@ class MurmurAccessibilityService : AccessibilityService() {
         stoppedAt = 0L
         try {
             val recognizer = OnDeviceSpeechSession(this, settings.speechLanguage, onResult = { raw ->
+                if (!acceptCaptureResult(recordingSession, BubblePhase.TRANSCRIBING)) return@OnDeviceSpeechSession
                 onDeviceSession = null
-                if (recordingSession != session || destroyed) return@OnDeviceSpeechSession
-                mainHandler.removeCallbacks(refreshTimer)
-                mode = Mode.TRANSCRIBING
                 renderBubble()
                 val durationMs = (recordingEndedAt.takeIf { it > 0L } ?: SystemClock.elapsedRealtime()) - recordingStartedAt
                 requestTask = worker.submit {
                     processTranscript(raw, cleanup, recordingSession, target, durationMs, null)
                 }
             }, onError = { code ->
+                if (!acceptCaptureResult(recordingSession, BubblePhase.MESSAGE)) return@OnDeviceSpeechSession
                 onDeviceSession = null
                 Diagnostics.warn("bubble", "on-device recognition failed with code $code")
                 val noSpeech = code == OnDeviceSpeechSession.NO_SPEECH || code == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT
                 if (noSpeech) endTrace(recordingSession, SpanStatus.NOT_FOUND, "no speech")
                 else endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "recognition failed $code")
-                if (recordingSession == session) showMessage(if (noSpeech) "No speech heard" else "On-device recognition failed")
+                renderMessage(if (noSpeech) "No speech heard" else "On-device recognition failed")
             }, onSpeechEnd = {
-                if (recordingEndedAt == 0L) recordingEndedAt = SystemClock.elapsedRealtime()
+                if (recordingSession == session && recordingEndedAt == 0L) recordingEndedAt = SystemClock.elapsedRealtime()
             })
             onDeviceSession = recognizer
             recognizer.start()
-            mode = Mode.RECORDING
             mainHandler.post(refreshTimer)
             syncBubble()
             prepareWhileRecording(null, cleanup)
@@ -369,20 +360,17 @@ class MurmurAccessibilityService : AccessibilityService() {
 
     // ml kit transcribes while murmur records, so stopping only waits for the last words
     @RequiresApi(MlKitSpeech.MIN_SDK)
-    private fun startMlKit(target: FocusTarget, cleanup: CleanupEndpoint?, speech: MlKitSpeech.LiveSession) {
-        val recordingSession = ++session
+    private fun startMlKit(recordingSession: Long, target: FocusTarget, cleanup: CleanupEndpoint?, speech: MlKitSpeech.LiveSession) {
         engine = speech.label
         beginTrace(recordingSession)
         try {
             capture = PcmRecorder.start(this, cacheDir, settings.noiseSuppressionEnabled, onPcm = speech::feed) { result ->
-                capture = null
-                mainHandler.removeCallbacks(refreshTimer)
                 val file = result.getOrNull()
                 val durationMs = file?.let { ((it.length() - 44).coerceAtLeast(0) * 1000 / 32_000) } ?: 0L
                 file?.delete()
-                if (recordingSession != session || destroyed || !bubbleAllowed()) {
+                val next = if (file == null) BubblePhase.MESSAGE else BubblePhase.TRANSCRIBING
+                if (!acceptCaptureResult(recordingSession, next)) {
                     speech.cancel()
-                    if (liveSpeech === speech) liveSpeech = null
                     return@start
                 }
                 if (file == null) {
@@ -390,10 +378,9 @@ class MurmurAccessibilityService : AccessibilityService() {
                     liveSpeech = null
                     Diagnostics.warn("bubble", "recording failed", result.exceptionOrNull())
                     endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "recording failed")
-                    showMessage(result.exceptionOrNull()?.message ?: "Recording failed")
+                    renderMessage(result.exceptionOrNull()?.message ?: "Recording failed")
                     return@start
                 }
-                mode = Mode.TRANSCRIBING
                 renderBubble()
                 requestTask = worker.submit {
                     val raw = try {
@@ -419,7 +406,6 @@ class MurmurAccessibilityService : AccessibilityService() {
                 }
             }
             liveSpeech = speech
-            mode = Mode.RECORDING
             recordingStartedAt = SystemClock.elapsedRealtime()
             stoppedAt = 0L
             mainHandler.removeCallbacks(refreshTimer)
@@ -439,11 +425,25 @@ class MurmurAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun acceptCaptureResult(recordingSession: Long, next: BubblePhase): Boolean {
+        if (recordingSession != session || destroyed) return false
+        if (!bubbleAllowed() || activeEditorIsSensitive()) {
+            syncBubble()
+            return false
+        }
+        if (!bubbleDictation.moveTo(recordingSession, next)) return false
+        capture = null
+        mainHandler.removeCallbacks(refreshTimer)
+        return true
+    }
+
     private fun prepareWhileRecording(endpoint: TranscriptionEndpoint?, cleanup: CleanupEndpoint?) {
-        val model = endpoint?.localModel
-        if (model != null) worker.submit { LocalWhisper.preload(model) }
-        endpoint?.uri?.takeIf { model == null }?.let(TranscriptionClient::warmUp)
-        cleanup?.uri?.let(CleanupClient::warmUp)
+        runCatching {
+            val model = endpoint?.localModel
+            if (model != null) worker.submit { LocalWhisper.preload(model) }
+            endpoint?.uri?.takeIf { model == null }?.let(TranscriptionClient::warmUp)
+            cleanup?.uri?.let(CleanupClient::warmUp)
+        }.onFailure { Diagnostics.warn("bubble", "could not prepare dictation", it) }
     }
 
     private fun beginTranscription(
@@ -457,7 +457,6 @@ class MurmurAccessibilityService : AccessibilityService() {
         val endpoint = chunks.endpoint
         request = client
         requestFile = file
-        mode = Mode.TRANSCRIBING
         renderBubble()
         requestTask = worker.submit {
             try {
@@ -511,10 +510,7 @@ class MurmurAccessibilityService : AccessibilityService() {
             dictation?.tag("cleanup_model", cleanup.model)
         }
         if (cleaner != null) mainHandler.post {
-            if (recordingSession == session) {
-                mode = Mode.CLEANING
-                renderBubble()
-            }
+            if (bubbleDictation.moveTo(recordingSession, BubblePhase.CLEANING)) renderBubble()
         }
         var cleanupFailure: String? = null
         val prepared = settings.prepareTranscript(raw)
@@ -526,7 +522,8 @@ class MurmurAccessibilityService : AccessibilityService() {
         dictation?.data("final_chars", transcript.length)
         if (cleanup != null) dictation?.tag("cleanup", if (cleaned == null) "failed" else "ok")
         mainHandler.post {
-            if (recordingSession != session || destroyed || (client != null && request !== client)) return@post
+            if (destroyed || (client != null && request !== client)) return@post
+            if (!bubbleDictation.moveTo(recordingSession, BubblePhase.MESSAGE)) return@post
             if (historyId != null) runCatching { history.updateDictation(historyId, transcript) }
                 .onFailure { Diagnostics.error("bubble", "could not update the dictation in history", it) }
             settings.updateLatestTranscript(historyId, raw, transcript)
@@ -544,7 +541,7 @@ class MurmurAccessibilityService : AccessibilityService() {
                     "$readyMs ms after stopping, ${if (inserted) "inserted" else "field changed"}")
             }
             dictation?.finish(SpanStatus.OK, if (inserted) "inserted" else "field changed")
-            showMessage((if (inserted) "Sent to field · saved" else "Saved in Murmur · field changed") + suffix)
+            renderMessage((if (inserted) "Sent to field · saved" else "Saved in Murmur · field changed") + suffix)
         }
     }
 
@@ -578,7 +575,7 @@ class MurmurAccessibilityService : AccessibilityService() {
     }
 
     private fun cancelCurrentWork(updateBubble: Boolean = true) {
-        session++
+        bubbleDictation.cancel()
         trace?.finish(SpanStatus.CANCELLED, "cancelled")
         trace = null
         capture?.cancel()
@@ -600,13 +597,15 @@ class MurmurAccessibilityService : AccessibilityService() {
         requestFile = null
         mainHandler.removeCallbacks(refreshTimer)
         mainHandler.removeCallbacks(clearMessage)
-        mode = Mode.IDLE
         if (updateBubble) syncBubble()
     }
 
     private fun showMessage(text: String) {
+        if (bubbleDictation.moveTo(session, BubblePhase.MESSAGE)) renderMessage(text)
+    }
+
+    private fun renderMessage(text: String) {
         message = text
-        mode = Mode.MESSAGE
         syncBubble()
         mainHandler.removeCallbacks(clearMessage)
         mainHandler.postDelayed(clearMessage, 3_000)
@@ -793,28 +792,28 @@ class MurmurAccessibilityService : AccessibilityService() {
         val title: String?
         val icon: Int
         when (mode) {
-            Mode.IDLE -> {
+            BubblePhase.IDLE -> {
                 title = null
                 icon = R.drawable.ic_murmur_bubble
             }
-            Mode.RECORDING -> {
+            BubblePhase.RECORDING -> {
                 val elapsed = ((SystemClock.elapsedRealtime() - recordingStartedAt) / 1_000).coerceAtLeast(0)
                 title = "%d:%02d  Done".format(elapsed / 60, elapsed % 60)
                 icon = R.drawable.ic_murmur_bubble_recording
             }
-            Mode.STOPPING -> {
+            BubblePhase.STOPPING -> {
                 title = "Finishing…"
                 icon = R.drawable.ic_murmur_bubble_transcribing
             }
-            Mode.TRANSCRIBING -> {
+            BubblePhase.TRANSCRIBING -> {
                 title = "Transcribing…"
                 icon = R.drawable.ic_murmur_bubble_transcribing
             }
-            Mode.CLEANING -> {
+            BubblePhase.CLEANING -> {
                 title = "Cleaning…"
                 icon = R.drawable.ic_murmur_bubble_transcribing
             }
-            Mode.MESSAGE -> {
+            BubblePhase.MESSAGE -> {
                 title = message
                 icon = R.drawable.ic_murmur_bubble
             }
@@ -834,14 +833,14 @@ class MurmurAccessibilityService : AccessibilityService() {
             bubbleIcon?.layoutParams = params
         }
         bubble?.alpha = settings.bubbleOpacityPercent / 100f
-        cancelButton?.visibility = if (mode == Mode.RECORDING || mode == Mode.STOPPING || mode == Mode.TRANSCRIBING || mode == Mode.CLEANING) View.VISIBLE else View.GONE
+        cancelButton?.visibility = if (bubbleDictation.active) View.VISIBLE else View.GONE
         bubble?.contentDescription = when (mode) {
-            Mode.RECORDING -> "Murmur listening. Tap to finish dictation."
-            Mode.TRANSCRIBING -> "Murmur transcribing. Tap to cancel."
-            Mode.CLEANING -> "Murmur cleaning. Tap to cancel."
-            Mode.STOPPING -> "Murmur finishing recording."
-            Mode.MESSAGE -> "Murmur. $message"
-            Mode.IDLE -> "Murmur. Tap to speak."
+            BubblePhase.RECORDING -> "Murmur listening. Tap to finish dictation."
+            BubblePhase.TRANSCRIBING -> "Murmur transcribing. Tap to cancel."
+            BubblePhase.CLEANING -> "Murmur cleaning. Tap to cancel."
+            BubblePhase.STOPPING -> "Murmur finishing recording."
+            BubblePhase.MESSAGE -> "Murmur. $message"
+            BubblePhase.IDLE -> "Murmur. Tap to speak."
         }
         bubble?.post { updateBubblePlacement() }
     }
@@ -850,5 +849,4 @@ class MurmurAccessibilityService : AccessibilityService() {
 
     private data class EditorIdentity(val packageName: String?, val fieldId: Int, val inputType: Int)
     private data class FocusTarget(val node: AccessibilityNodeInfo, val editor: EditorIdentity)
-    private enum class Mode { IDLE, RECORDING, STOPPING, TRANSCRIBING, CLEANING, MESSAGE }
 }
