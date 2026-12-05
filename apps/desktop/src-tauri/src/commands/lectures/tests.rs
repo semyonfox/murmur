@@ -94,22 +94,29 @@ fn ogg_page(flags: u8, serial: u8) -> Vec<u8> {
 }
 
 #[test]
-fn chained_ogg_fails_before_creating_output() {
+fn ogg_with_several_streams_fails_before_creating_output() {
     let directory = tempfile::tempdir().unwrap();
     let input = directory.path().join("input.ogg");
     let output = directory.path().join("output.wav");
-    let bytes: Vec<u8> = [(2, 1), (0, 1), (4, 1), (2, 2), (0, 2), (4, 2)]
-        .into_iter()
-        .flat_map(|(flags, serial)| ogg_page(flags, serial))
-        .collect();
-    std::fs::write(&input, bytes).unwrap();
+    let chained = [(2, 1), (0, 1), (4, 1), (2, 2), (0, 2), (4, 2)];
+    let multiplexed = [(2, 1), (2, 2), (0, 1), (0, 2), (4, 1), (4, 2)];
+    for pages in [chained, multiplexed] {
+        let bytes: Vec<u8> = pages
+            .into_iter()
+            .flat_map(|(flags, serial)| ogg_page(flags, serial))
+            .collect();
+        std::fs::write(&input, bytes).unwrap();
 
-    let result = convert_audio(&input, &output);
-    assert_eq!(
-        result,
-        Err("Audio file is a chained Ogg with several streams. Export it as one stream and import it again".into())
-    );
-    assert!(!output.exists());
+        let result = convert_audio(&input, &output);
+        assert_eq!(
+            result,
+            Err(
+                "Audio file has several Ogg streams. Export it as one stream and import it again"
+                    .into()
+            )
+        );
+        assert!(!output.exists());
+    }
 }
 
 #[test]

@@ -328,19 +328,20 @@ fn check_wav_length(source: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn check_ogg_chain(source: &Path) -> Result<(), String> {
+fn check_ogg_streams(source: &Path) -> Result<(), String> {
     let file = File::open(source).map_err(|error| format!("Could not open audio: {error}"))?;
     let mut reader = BufReader::new(file);
     let mut header = [0u8; 27];
     let mut lacing = [0u8; 255];
-    let mut started = false;
-    // rodio ends quietly at the first chain boundary. a beginning page after any other page starts a new stream
+    let mut streams = 0;
+    // rodio stops at a chain boundary and mixes multiplexed tracks. every stream opens with a beginning page
     while reader.read_exact(&mut header).is_ok() && header.starts_with(b"OggS") {
-        let beginning = header[5] & 0x02 != 0;
-        if beginning && started {
-            return Err("Audio file is a chained Ogg with several streams. Export it as one stream and import it again".into());
+        if header[5] & 0x02 != 0 {
+            streams += 1;
+            if streams > 1 {
+                return Err("Audio file has several Ogg streams. Export it as one stream and import it again".into());
+            }
         }
-        started |= !beginning;
         let lacing = &mut lacing[..usize::from(header[26])];
         if reader.read_exact(lacing).is_err() {
             break;
@@ -355,7 +356,7 @@ fn check_ogg_chain(source: &Path) -> Result<(), String> {
 
 fn convert_audio(source: &Path, destination: &Path) -> Result<(), String> {
     check_wav_length(source)?;
-    check_ogg_chain(source)?;
+    check_ogg_streams(source)?;
     let file = File::open(source).map_err(|error| format!("Could not open audio: {error}"))?;
     let decoder =
         Decoder::try_from(file).map_err(|error| format!("Unsupported audio file: {error}"))?;
