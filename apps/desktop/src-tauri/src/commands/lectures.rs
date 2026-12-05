@@ -304,14 +304,14 @@ pub async fn retry_lecture_transcription(
     result
 }
 
-fn check_wav_length(source: &Path) -> Result<(), String> {
+fn check_wav_length(source: &Path) -> Result<bool, String> {
     let Ok(reader) = hound::WavReader::open(source) else {
-        return Ok(());
+        return Ok(false);
     };
     // rodio ends quietly at a truncated file. bits / 8 undercounts padded samples, so complete files pass. streamed wavs declare u32::MAX
     let declared = u64::from(reader.len()) * u64::from(reader.spec().bits_per_sample.div_ceil(8));
     if declared == u64::from(u32::MAX) {
-        return Ok(());
+        return Ok(true);
     }
     let mut data = reader.into_inner();
     let start = data
@@ -325,17 +325,27 @@ fn check_wav_length(source: &Path) -> Result<(), String> {
     if size < start + declared {
         return Err("Audio file is an incomplete WAV".into());
     }
-    Ok(())
+    Ok(true)
 }
 
-fn check_ogg_streams(source: &Path) -> Result<(), String> {
+fn check_ogg(source: &Path) -> Result<(), String> {
     let file = File::open(source).map_err(|error| format!("Could not open audio: {error}"))?;
+    let size = file
+        .metadata()
+        .map_err(|error| format!("Could not read audio: {error}"))?
+        .len();
     let mut reader = BufReader::new(file);
     let mut header = [0u8; 27];
     let mut lacing = [0u8; 255];
+    let mut position = 0;
     let mut streams = 0;
-    // rodio stops at a chain boundary and mixes multiplexed tracks. every stream opens with a beginning page
-    while reader.read_exact(&mut header).is_ok() && header.starts_with(b"OggS") {
+    // rodio stops at a chain boundary or a cut page and mixes multiplexed tracks. every stream opens with a beginning page
+    while position < size {
+        match reader.read_exact(&mut header) {
+            Ok(()) if header.starts_with(b"OggS") => {}
+            Err(_) if position > 0 => return Err("Audio file is an incomplete Ogg".into()),
+            _ => return Ok(()),
+        }
         if header[5] & 0x02 != 0 {
             streams += 1;
             if streams > 1 {
@@ -344,19 +354,23 @@ fn check_ogg_streams(source: &Path) -> Result<(), String> {
         }
         let lacing = &mut lacing[..usize::from(header[26])];
         if reader.read_exact(lacing).is_err() {
-            break;
+            return Err("Audio file is an incomplete Ogg".into());
         }
-        let body = lacing.iter().map(|size| i64::from(*size)).sum();
-        if reader.seek_relative(body).is_err() {
-            break;
+        let body: u64 = lacing.iter().map(|size| u64::from(*size)).sum();
+        position += 27 + lacing.len() as u64 + body;
+        if position > size {
+            return Err("Audio file is an incomplete Ogg".into());
         }
+        reader
+            .seek_relative(body as i64)
+            .map_err(|error| format!("Could not read audio: {error}"))?;
     }
     Ok(())
 }
 
 fn convert_audio(source: &Path, destination: &Path) -> Result<(), String> {
-    check_wav_length(source)?;
-    check_ogg_streams(source)?;
+    let wav_checked = check_wav_length(source)?;
+    check_ogg(source)?;
     let file = File::open(source).map_err(|error| format!("Could not open audio: {error}"))?;
     let decoder =
         Decoder::try_from(file).map_err(|error| format!("Unsupported audio file: {error}"))?;
@@ -365,6 +379,13 @@ fn convert_audio(source: &Path, destination: &Path) -> Result<(), String> {
     if channels == 0 || sample_rate == 0 {
         return Err("Invalid audio format".into());
     }
+    // flac, mp3 with a xing header and mp4 keep their declared length when cut. hound already checked wav, whose streamed placeholder would look endless here
+    let declared = if wav_checked {
+        None
+    } else {
+        decoder.total_duration()
+    };
+    let mut frames = 0usize;
     let mut writer = hound::WavWriter::create(
         destination,
         hound::WavSpec {
@@ -399,6 +420,7 @@ fn convert_audio(source: &Path, destination: &Path) -> Result<(), String> {
     for sample in decoder {
         frame.push(sample);
         if frame.len() == channels {
+            frames += 1;
             let mono = frame.iter().sum::<f32>() / channels as f32;
             mono_batch.push(mono);
             if mono_batch.len() == 4096 {
@@ -421,6 +443,11 @@ fn convert_audio(source: &Path, destination: &Path) -> Result<(), String> {
     }
     if written == 0 {
         return Err("Audio file is empty".into());
+    }
+    if declared
+        .is_some_and(|length| frames as f64 / sample_rate as f64 + 1.0 < length.as_secs_f64())
+    {
+        return Err("Audio file ends before its declared length".into());
     }
     Ok(())
 }

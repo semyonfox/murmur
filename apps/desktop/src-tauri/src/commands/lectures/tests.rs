@@ -120,6 +120,60 @@ fn ogg_with_several_streams_fails_before_creating_output() {
 }
 
 #[test]
+fn cut_ogg_fails_before_creating_output() {
+    let directory = tempfile::tempdir().unwrap();
+    let input = directory.path().join("input.ogg");
+    let output = directory.path().join("output.wav");
+    let mut bytes: Vec<u8> = [2, 0, 4]
+        .into_iter()
+        .flat_map(|flags| ogg_page(flags, 1))
+        .collect();
+    bytes.truncate(bytes.len() - 10);
+    std::fs::write(&input, bytes).unwrap();
+
+    let result = convert_audio(&input, &output);
+    assert_eq!(result, Err("Audio file is an incomplete Ogg".into()));
+    assert!(!output.exists());
+}
+
+fn mulaw_wav(declared_seconds: u32, stored_seconds: u32) -> Vec<u8> {
+    let frames = declared_seconds * 16_000;
+    let mut bytes = b"RIFF".to_vec();
+    bytes.extend((4 + 26 + 12 + 8 + frames).to_le_bytes());
+    bytes.extend(b"WAVEfmt ");
+    bytes.extend(18u32.to_le_bytes());
+    bytes.extend([7, 0, 1, 0]);
+    bytes.extend(16_000u32.to_le_bytes());
+    bytes.extend(16_000u32.to_le_bytes());
+    bytes.extend([1, 0, 8, 0, 0, 0]);
+    bytes.extend(b"fact");
+    bytes.extend(4u32.to_le_bytes());
+    bytes.extend(frames.to_le_bytes());
+    bytes.extend(b"data");
+    bytes.extend(frames.to_le_bytes());
+    bytes.resize(bytes.len() + stored_seconds as usize * 16_000, 0x80);
+    bytes
+}
+
+#[test]
+fn audio_shorter_than_its_declared_length_fails() {
+    let directory = tempfile::tempdir().unwrap();
+    let input = directory.path().join("input.wav");
+    let output = directory.path().join("output.wav");
+    std::fs::write(&input, mulaw_wav(3, 3)).unwrap();
+    convert_audio(&input, &output).unwrap();
+    let reader = hound::WavReader::open(&output).unwrap();
+    assert!((reader.duration() as i64 - 48_000).abs() <= 320);
+
+    std::fs::write(&input, mulaw_wav(3, 1)).unwrap();
+    let result = convert_audio(&input, &output);
+    assert_eq!(
+        result,
+        Err("Audio file ends before its declared length".into())
+    );
+}
+
+#[test]
 fn endpoint_chunk_has_valid_wav_header() {
     let bytes = crate::cloud_stt::encode_wav(&vec![0.0; CHUNK_SAMPLES]).unwrap();
     assert!(bytes.len() < 25_000_000);
