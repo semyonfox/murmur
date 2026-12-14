@@ -58,7 +58,7 @@
   "apps/desktop/src-tauri/src/audio_toolkit/audio/visualizer.rs": 11,
   "apps/desktop/src-tauri/src/audio_toolkit/bin/cli.rs": 8,
   "apps/desktop/src-tauri/src/audio_toolkit/lang_id.rs": 39,
-  "apps/desktop/src-tauri/src/audio_toolkit/text.rs": 105,
+  "apps/desktop/src-tauri/src/audio_toolkit/text.rs": 101,
   "apps/desktop/src-tauri/src/audio_toolkit/utils.rs": 2,
   "apps/desktop/src-tauri/src/audio_toolkit/vad/earshot.rs": 8,
   "apps/desktop/src-tauri/src/audio_toolkit/vad/mod.rs": 18,

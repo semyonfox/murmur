@@ -36,7 +36,7 @@ impl SmoothedVad {
             prefill_frames,
             hangover_frames,
             onset_frames,
-            frame_buffer: VecDeque::new(),
+            frame_buffer: VecDeque::with_capacity(prefill_frames + 2),
             hangover_counter: 0,
             onset_counter: 0,
             in_speech: false,
@@ -54,13 +54,24 @@ impl SmoothedVad {
 impl VoiceActivityDetector for SmoothedVad {
     fn push_frame<'a>(&'a mut self, frame: &'a [f32]) -> Result<VadFrame<'a>> {
         // 1. Buffer every incoming frame for possible pre-roll
-        self.frame_buffer.push_back(BufferedFrame {
-            samples: frame.to_vec(),
-            emitted: false,
-            voiced: false,
-        });
-        while self.frame_buffer.len() > self.prefill_frames + 1 {
-            self.frame_buffer.pop_front();
+        let capacity = self.prefill_frames + 1;
+        if self.frame_buffer.len() >= capacity {
+            while self.frame_buffer.len() > capacity {
+                self.frame_buffer.pop_front();
+            }
+            if let Some(mut recycled) = self.frame_buffer.pop_front() {
+                recycled.samples.clear();
+                recycled.samples.extend_from_slice(frame);
+                recycled.emitted = false;
+                recycled.voiced = false;
+                self.frame_buffer.push_back(recycled);
+            }
+        } else {
+            self.frame_buffer.push_back(BufferedFrame {
+                samples: frame.to_vec(),
+                emitted: false,
+                voiced: false,
+            });
         }
 
         // 2. Delegate to the wrapped boolean VAD
@@ -82,7 +93,7 @@ impl VoiceActivityDetector for SmoothedVad {
                     // Collect prefill + current frame
                     self.temp_out.clear();
                     for buffered in self.frame_buffer.iter_mut() {
-                        self.temp_out.extend(buffered.samples.iter());
+                        self.temp_out.extend_from_slice(&buffered.samples);
                         buffered.emitted = true;
                     }
                     Ok(VadFrame::Speech(&self.temp_out))

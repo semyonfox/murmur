@@ -12,3 +12,6 @@ evals/private/
 !apps/desktop/src-tauri/resources/*.wav
 *.flac
 *.m4a
+tools/bench/results/
+tools/bench/*.json
+tools/bench/bench-runner/target/
