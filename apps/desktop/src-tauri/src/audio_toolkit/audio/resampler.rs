@@ -8,6 +8,7 @@ pub struct FrameResampler {
     resampler: Option<Fft<f32>>,
     chunk_in: usize,
     in_buf: Vec<f32>,
+    out_buf: Vec<f32>,
     frame_samples: usize,
     pending: Vec<f32>,
     in_hz: usize,
@@ -40,10 +41,16 @@ impl FrameResampler {
             .expect("Failed to create resampler")
         });
 
+        let out_buf = resampler
+            .as_ref()
+            .map(|r| vec![0.0; r.output_frames_max()])
+            .unwrap_or_default();
+
         Self {
             resampler,
             chunk_in,
             in_buf: Vec::with_capacity(chunk_in),
+            out_buf,
             frame_samples,
             pending: Vec::with_capacity(frame_samples),
             in_hz,
@@ -61,15 +68,25 @@ impl FrameResampler {
         self.in_count += src.len();
 
         while !src.is_empty() {
+            if self.in_buf.is_empty() && src.len() >= self.chunk_in {
+                let chunk = &src[..self.chunk_in];
+                src = &src[self.chunk_in..];
+                if let Ok(out_len) = self.resample_slice(chunk) {
+                    self.out_count += out_len;
+                    self.emit_out_buf(out_len, &mut emit);
+                }
+                continue;
+            }
+
             let space = self.chunk_in - self.in_buf.len();
             let take = space.min(src.len());
             self.in_buf.extend_from_slice(&src[..take]);
             src = &src[take..];
 
             if self.in_buf.len() == self.chunk_in {
-                if let Ok(out) = self.resample(self.chunk_in) {
-                    self.out_count += out.len();
-                    self.emit_frames(&out, &mut emit);
+                if let Ok(out_len) = self.resample(self.chunk_in) {
+                    self.out_count += out_len;
+                    self.emit_out_buf(out_len, &mut emit);
                 }
                 self.in_buf.clear();
             }
@@ -80,9 +97,9 @@ impl FrameResampler {
         if self.resampler.is_some() {
             // Process any remaining input samples (padded internally).
             if !self.in_buf.is_empty() {
-                if let Ok(out) = self.resample(self.in_buf.len()) {
-                    self.out_count += out.len();
-                    self.emit_frames(&out, &mut emit);
+                if let Ok(out_len) = self.resample(self.in_buf.len()) {
+                    self.out_count += out_len;
+                    self.emit_out_buf(out_len, &mut emit);
                 }
                 // clear the consumed input so the next recording cannot replay the padded tail
                 self.in_buf.clear();
@@ -98,10 +115,10 @@ impl FrameResampler {
                 while self.out_count < expected && rounds < 8 {
                     rounds += 1;
                     match self.resample(0) {
-                        Ok(out) => {
-                            let take = (expected - self.out_count).min(out.len());
+                        Ok(out_len) => {
+                            let take = (expected - self.out_count).min(out_len);
                             self.out_count += take;
-                            self.emit_frames(&out[..take], &mut emit);
+                            self.emit_out_buf(take, &mut emit);
                         }
                         Err(_) => break,
                     }
@@ -132,19 +149,51 @@ impl FrameResampler {
 
     // runs the first `frames` samples of in_buf through the resampler. a short
     // input is zero padded, which is how the tail and the delay line get flushed
-    fn resample(&mut self, frames: usize) -> rubato::ResampleResult<Vec<f32>> {
+    fn resample(&mut self, frames: usize) -> rubato::ResampleResult<usize> {
+        let resampler = self.resampler.as_mut().unwrap();
         let input = InterleavedSlice::new(&self.in_buf[..frames], 1, frames)
+            .expect("a mono slice always matches its frame count");
+        let max_out = self.out_buf.len();
+        let mut output = InterleavedSlice::new_mut(&mut self.out_buf[..max_out], 1, max_out)
             .expect("a mono slice always matches its frame count");
         let indexing = Indexing {
             partial_len: (frames < self.chunk_in).then_some(frames),
             ..Indexing::default()
         };
-        let out = self
-            .resampler
-            .as_mut()
-            .unwrap()
-            .process(&input, Some(&indexing))?;
-        Ok(out.take_data())
+        let (_, out_len) = resampler.process_into_buffer(&input, &mut output, Some(&indexing))?;
+        Ok(out_len)
+    }
+
+    fn resample_slice(&mut self, chunk: &[f32]) -> rubato::ResampleResult<usize> {
+        let resampler = self.resampler.as_mut().unwrap();
+        let input = InterleavedSlice::new(chunk, 1, chunk.len())
+            .expect("a mono slice always matches its frame count");
+        let max_out = self.out_buf.len();
+        let mut output = InterleavedSlice::new_mut(&mut self.out_buf[..max_out], 1, max_out)
+            .expect("a mono slice always matches its frame count");
+        let (_, out_len) = resampler.process_into_buffer(&input, &mut output, None)?;
+        Ok(out_len)
+    }
+
+    fn emit_out_buf(&mut self, len: usize, emit: &mut impl FnMut(&[f32])) {
+        let mut start = 0;
+        if !self.pending.is_empty() {
+            let space = self.frame_samples - self.pending.len();
+            let take = space.min(len);
+            self.pending.extend_from_slice(&self.out_buf[..take]);
+            start = take;
+            if self.pending.len() == self.frame_samples {
+                emit(&self.pending);
+                self.pending.clear();
+            }
+        }
+        while start + self.frame_samples <= len {
+            emit(&self.out_buf[start..start + self.frame_samples]);
+            start += self.frame_samples;
+        }
+        if start < len {
+            self.pending.extend_from_slice(&self.out_buf[start..len]);
+        }
     }
 
     fn emit_frames(&mut self, mut data: &[f32], emit: &mut impl FnMut(&[f32])) {
