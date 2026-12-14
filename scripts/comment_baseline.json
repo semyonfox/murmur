@@ -44,7 +44,7 @@
   "apps/desktop/scripts/ci/stage-transcribe-libs.sh": 25,
   "apps/desktop/scripts/gen_catalog.py": 32,
   "apps/desktop/scripts/mirror_models.py": 8,
-  "apps/desktop/scripts/repack-wayland-appimage.sh": 2,
+  "apps/desktop/scripts/repack-wayland-appimage.sh": 3,
   "apps/desktop/src-tauri/Cargo.toml": 34,
   "apps/desktop/src-tauri/build.rs": 135,
   "apps/desktop/src-tauri/nsis/installer.nsi": 177,
