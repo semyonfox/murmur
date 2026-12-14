@@ -36,7 +36,12 @@ if readelf -Ws "$transcribe_lib" | grep -E '[[:space:]]UND[[:space:]]+cblas_' >/
   exit 1
 fi
 
-plugin_path="${MURMUR_APPIMAGE_PLUGIN:-${XDG_CACHE_HOME:-${HOME}/.cache}/tauri/linuxdeploy-plugin-appimage.AppImage}"
+tauri_cache="${XDG_CACHE_HOME:-${HOME}/.cache}/tauri"
+plugin_path="${MURMUR_APPIMAGE_PLUGIN:-$tauri_cache/linuxdeploy-plugin-appimage.AppImage}"
+# newer tauri-cli caches the plugin in a per-arch folder
+if [[ -z "${MURMUR_APPIMAGE_PLUGIN:-}" && ! -x "$plugin_path" ]]; then
+  plugin_path="$tauri_cache/linuxdeploy-plugin-appimage-$(uname -m)/linuxdeploy-plugin-appimage.AppImage"
+fi
 if [[ ! -x "$plugin_path" ]]; then
   echo "Missing Tauri AppImage plugin: $plugin_path" >&2
   exit 1
