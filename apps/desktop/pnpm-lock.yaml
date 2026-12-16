@@ -12,8 +12,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
       '@tauri-apps/api':
-        specifier: ^2.13.0
-        version: 2.13.0
+        specifier: ~2.12.5
+        version: 2.12.5
       '@tauri-apps/plugin-autostart':
         specifier: ~2.7.0
         version: 2.7.0
@@ -21,11 +21,11 @@ importers:
         specifier: ~2.5.0
         version: 2.5.0
       '@tauri-apps/plugin-dialog':
-        specifier: ~2.9.0
-        version: 2.9.0
+        specifier: ~2.8.4
+        version: 2.8.4
       '@tauri-apps/plugin-fs':
-        specifier: ~2.8.0
-        version: 2.8.0
+        specifier: ~2.7.1
+        version: 2.7.1
       '@tauri-apps/plugin-global-shortcut':
         specifier: ~2.4.1
         version: 2.4.1
@@ -519,6 +519,9 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
+  '@tauri-apps/api@2.12.5':
+    resolution: {integrity: sha512-G9QIMt5fzED+aS4QhVK3w1HWLKpLIwH/MnpCr9z1ugGEHnS2ORmqrLkc0uALOjRK4qXJy+4Yiw8LDl/KicC1Hg==}
+
   '@tauri-apps/api@2.13.0':
     resolution: {integrity: sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA==}
 
@@ -604,11 +607,11 @@ packages:
   '@tauri-apps/plugin-clipboard-manager@2.5.0':
     resolution: {integrity: sha512-dibUy1nKURYDXRMvjNk4deAbTZ5jPQ8wCE4nolt5xniryWgXQ4sK2GkFXoXlHbRdPzfZptZj95BRLfalA7m/2Q==}
 
-  '@tauri-apps/plugin-dialog@2.9.0':
-    resolution: {integrity: sha512-2IMHbcnBGurmEEe88uPd3/okUZdL9RgAkQem7N1lNWDnegsnQufHyeu79sIm+A20GeN34jZlxj5KEckAQIWk6w==}
+  '@tauri-apps/plugin-dialog@2.8.4':
+    resolution: {integrity: sha512-+6ZOiXenOaxXwb8qCbBPdT2jX2cFPaVVHGIskrpmJLpmWj+qKRTD6X/z9x7hTdSQn7NedcoXCkWGej4a7dC4lw==}
 
-  '@tauri-apps/plugin-fs@2.8.0':
-    resolution: {integrity: sha512-CapOJxFvXx9hguQ0dOERgoHlpy6RwmEqafXZHWULWCkxYWSLmJOjLt5WZtyirbpMQVDWhYdHQUH4jSUoJ3oOow==}
+  '@tauri-apps/plugin-fs@2.7.1':
+    resolution: {integrity: sha512-4TBVjpi/q8PuNzjpkAc2iBGXMTLjOrAyfTiiOL8ORaJCZJRG3tjzmQ4sqs2CMG75FvLyRkOkERfP7AyY4iBNwQ==}
 
   '@tauri-apps/plugin-global-shortcut@2.4.1':
     resolution: {integrity: sha512-NVCoQ0ShDFncsj9f8iAzhRBTnsJj5sf60vOjcV6emeQHzmEFd6+RXH+fUHHuJAbEYP4mdT2vGlvVOG7tMr/e8g==}
@@ -2151,6 +2154,8 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)
 
+  '@tauri-apps/api@2.12.5': {}
+
   '@tauri-apps/api@2.13.0': {}
 
   '@tauri-apps/cli-darwin-arm64@2.13.0':
@@ -2202,35 +2207,35 @@ snapshots:
 
   '@tauri-apps/plugin-autostart@2.7.0':
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
   '@tauri-apps/plugin-clipboard-manager@2.5.0':
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
-  '@tauri-apps/plugin-dialog@2.9.0':
+  '@tauri-apps/plugin-dialog@2.8.4':
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
-  '@tauri-apps/plugin-fs@2.8.0':
+  '@tauri-apps/plugin-fs@2.7.1':
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
   '@tauri-apps/plugin-global-shortcut@2.4.1':
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
   '@tauri-apps/plugin-opener@2.7.3':
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
   '@tauri-apps/plugin-os@2.4.0':
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
   '@tauri-apps/plugin-process@2.4.0':
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
   '@tauri-apps/plugin-sql@2.7.0':
     dependencies:
@@ -2238,11 +2243,11 @@ snapshots:
 
   '@tauri-apps/plugin-store@2.5.1':
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
   '@tauri-apps/plugin-updater@2.14.1':
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
   '@types/debug@4.1.13':
     dependencies:
@@ -3346,7 +3351,7 @@ snapshots:
 
   tauri-plugin-macos-permissions-api@2.3.0:
     dependencies:
-      '@tauri-apps/api': 2.13.0
+      '@tauri-apps/api': 2.12.5
 
   tinyglobby@0.2.17:
     dependencies:
