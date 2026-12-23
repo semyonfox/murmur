@@ -86,7 +86,7 @@ If the endpoint requires authentication, enter its key in the API key field. Sav
 
 For a launcher that supplies secrets through its environment, set both `MURMUR_STT_API_BASE_URL` to the configured endpoint URL and `MURMUR_STT_API_KEY` to its key. Murmur uses this fallback only when those URLs match and no stored key is available. The settings field reports stored keys only; removing one does not unset a launcher-supplied key. Restart after changing the launch environment. Keep keys out of repository files.
 
-Remote endpoints must use HTTPS. Plain HTTP is accepted only for `localhost` or a loopback IP address. Credentials, query strings and fragments in the URL are rejected, and redirects are disabled. Requests have a 25 MB WAV limit and a 180-second timeout. Provider-specific limits can be lower.
+Remote endpoints must use HTTPS. Plain HTTP is accepted only for `localhost` or a loopback IP address. Credentials, query strings and fragments in the URL are rejected, and redirects are disabled. Requests have a 25 MB WAV limit. Provider-specific limits can be lower.
 
 Endpoint mode sends recordings to the configured service, which may charge for them. Murmur does not automatically switch speech providers. This client has no provider spend cap or billing reconciliation yet.
 
