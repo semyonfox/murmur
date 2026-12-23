@@ -1,6 +1,5 @@
 use std::fmt;
 use std::io::Cursor;
-use std::net::IpAddr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -218,7 +217,7 @@ pub(crate) fn transcription_url(base_url: &str) -> Result<Url> {
             "Speech server URL cannot contain credentials, query parameters, or a fragment"
         ));
     }
-    if url.scheme() == "http" && !is_loopback(&url) {
+    if url.scheme() == "http" && !crate::http_client::is_loopback(&url) {
         return Err(anyhow!("Remote speech server URLs must use HTTPS"));
     }
 
@@ -236,18 +235,6 @@ pub(crate) fn transcription_url(base_url: &str) -> Result<Url> {
     };
     url.set_path(&path);
     Ok(url)
-}
-
-fn is_loopback(url: &Url) -> bool {
-    let Some(host) = url.host_str() else {
-        return false;
-    };
-    host == "localhost"
-        || host
-            .trim_start_matches('[')
-            .trim_end_matches(']')
-            .parse::<IpAddr>()
-            .is_ok_and(|address| address.is_loopback())
 }
 
 fn validate_field<'a>(name: &str, value: &'a str, max_len: usize) -> Result<&'a str> {

@@ -38,6 +38,10 @@ static MIGRATIONS: &[M] = &[
     M::up("ALTER TABLE transcription_history ADD COLUMN cleanup_succeeded BOOLEAN;"),
 ];
 
+/// The columns [`HistoryManager::map_history_entry`] reads.
+const ENTRY_COLUMNS: &str = "id, file_name, timestamp, saved, title, transcription_text, \
+    post_processed_text, post_process_prompt, post_process_requested, cleanup_succeeded";
+
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct PaginatedHistory {
     pub entries: Vec<HistoryEntry>,
@@ -411,11 +415,10 @@ impl HistoryManager {
 
         let encoder = GzEncoder::new(temporary.as_file_mut(), Compression::default());
         let mut archive = tar::Builder::new(encoder);
-        let mut statement = conn.prepare(
-            "SELECT id, file_name, timestamp, saved, title, transcription_text,
-                    post_processed_text, post_process_prompt, post_process_requested, cleanup_succeeded
-             FROM transcription_history ORDER BY id ASC",
-        )?;
+        let mut statement = conn.prepare(&format!(
+            "SELECT {ENTRY_COLUMNS}
+             FROM transcription_history ORDER BY id ASC"
+        ))?;
         let rows = statement.query_map([], Self::map_history_entry)?;
         let mut summary = ArchiveExportSummary::default();
         for row in rows {
@@ -724,24 +727,28 @@ impl HistoryManager {
         cleanup_succeeded: Option<bool>,
     ) -> Result<()> {
         let conn = self.get_connection()?;
-        let entry = conn.query_row(
-            "UPDATE transcription_history
+        let entry = conn
+            .query_row(
+                &format!(
+                    "UPDATE transcription_history
              SET transcription_text = ?1,
                  post_processed_text = ?2,
                  post_process_prompt = ?3,
                  cleanup_succeeded = ?4
              WHERE id = ?5
-             RETURNING id, file_name, timestamp, saved, title, transcription_text,
-                       post_processed_text, post_process_prompt, post_process_requested, cleanup_succeeded",
-            params![
-                transcription_text,
-                post_processed_text,
-                post_process_prompt,
-                cleanup_succeeded,
-                id
-            ],
-            Self::map_history_entry,
-        ).optional()?.ok_or_else(|| anyhow!("History entry {id} not found"))?;
+             RETURNING {ENTRY_COLUMNS}"
+                ),
+                params![
+                    transcription_text,
+                    post_processed_text,
+                    post_process_prompt,
+                    cleanup_succeeded,
+                    id
+                ],
+                Self::map_history_entry,
+            )
+            .optional()?
+            .ok_or_else(|| anyhow!("History entry {id} not found"))?;
 
         if let Err(error) = (HistoryUpdatePayload::Updated { entry }).emit(&self.app_handle) {
             error!("Failed to emit history update: {error}");
@@ -753,16 +760,12 @@ impl HistoryManager {
         let retention_period = crate::settings::get_recording_retention_period(&self.app_handle);
 
         match retention_period {
-            crate::settings::RecordingRetentionPeriod::Never => {
-                Ok(())
-            }
+            crate::settings::RecordingRetentionPeriod::Never => Ok(()),
             crate::settings::RecordingRetentionPeriod::PreserveLimit => {
                 let limit = crate::settings::get_history_limit(&self.app_handle);
                 self.cleanup_by_count(limit)
             }
-            _ => {
-                self.cleanup_by_time(retention_period)
-            }
+            _ => self.cleanup_by_time(retention_period),
         }
     }
 
@@ -879,13 +882,13 @@ impl HistoryManager {
         let mut entries: Vec<HistoryEntry> = match (cursor, limit) {
             (Some(cursor_id), Some(lim)) => {
                 let fetch_count = (lim + 1) as i64;
-                let mut stmt = conn.prepare(
-                    "SELECT id, file_name, timestamp, saved, title, transcription_text, post_processed_text, post_process_prompt, post_process_requested, cleanup_succeeded
+                let mut stmt = conn.prepare(&format!(
+                    "SELECT {ENTRY_COLUMNS}
                      FROM transcription_history
                      WHERE id < ?1
                      ORDER BY id DESC
-                     LIMIT ?2",
-                )?;
+                     LIMIT ?2"
+                ))?;
                 let result = stmt
                     .query_map(params![cursor_id, fetch_count], Self::map_history_entry)?
                     .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -893,23 +896,23 @@ impl HistoryManager {
             }
             (None, Some(lim)) => {
                 let fetch_count = (lim + 1) as i64;
-                let mut stmt = conn.prepare(
-                    "SELECT id, file_name, timestamp, saved, title, transcription_text, post_processed_text, post_process_prompt, post_process_requested, cleanup_succeeded
+                let mut stmt = conn.prepare(&format!(
+                    "SELECT {ENTRY_COLUMNS}
                      FROM transcription_history
                      ORDER BY id DESC
-                     LIMIT ?1",
-                )?;
+                     LIMIT ?1"
+                ))?;
                 let result = stmt
                     .query_map(params![fetch_count], Self::map_history_entry)?
                     .collect::<std::result::Result<Vec<_>, _>>()?;
                 result
             }
             (_, None) => {
-                let mut stmt = conn.prepare(
-                    "SELECT id, file_name, timestamp, saved, title, transcription_text, post_processed_text, post_process_prompt, post_process_requested, cleanup_succeeded
+                let mut stmt = conn.prepare(&format!(
+                    "SELECT {ENTRY_COLUMNS}
                      FROM transcription_history
-                     ORDER BY id DESC",
-                )?;
+                     ORDER BY id DESC"
+                ))?;
                 let result = stmt
                     .query_map([], Self::map_history_entry)?
                     .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -927,22 +930,12 @@ impl HistoryManager {
 
     #[cfg(test)]
     fn get_latest_entry_with_conn(conn: &Connection) -> Result<Option<HistoryEntry>> {
-        let mut stmt = conn.prepare(
-            "SELECT
-                id,
-                file_name,
-                timestamp,
-                saved,
-                title,
-                transcription_text,
-                post_processed_text,
-                post_process_prompt,
-                post_process_requested,
-                cleanup_succeeded
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {ENTRY_COLUMNS}
              FROM transcription_history
              ORDER BY timestamp DESC
-             LIMIT 1",
-        )?;
+             LIMIT 1"
+        ))?;
 
         let entry = stmt.query_row([], Self::map_history_entry).optional()?;
         Ok(entry)
@@ -955,23 +948,13 @@ impl HistoryManager {
     }
 
     fn get_latest_completed_entry_with_conn(conn: &Connection) -> Result<Option<HistoryEntry>> {
-        let mut stmt = conn.prepare(
-            "SELECT
-                id,
-                file_name,
-                timestamp,
-                saved,
-                title,
-                transcription_text,
-                post_processed_text,
-                post_process_prompt,
-                post_process_requested,
-                cleanup_succeeded
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {ENTRY_COLUMNS}
              FROM transcription_history
              WHERE COALESCE(post_processed_text, transcription_text) != ''
                AND title NOT LIKE 'Lecture · %' AND title NOT LIKE 'Import · %'
-             ORDER BY timestamp DESC",
-        )?;
+             ORDER BY timestamp DESC"
+        ))?;
 
         let mut rows = stmt.query_map([], Self::map_history_entry)?;
         let entry = rows.find_map(|entry| match entry {
@@ -1023,21 +1006,11 @@ impl HistoryManager {
 
     pub fn get_entry_by_id(&self, id: i64) -> Result<Option<HistoryEntry>> {
         let conn = self.get_connection()?;
-        let mut stmt = conn.prepare(
-            "SELECT
-                id,
-                file_name,
-                timestamp,
-                saved,
-                title,
-                transcription_text,
-                post_processed_text,
-                post_process_prompt,
-                post_process_requested,
-                cleanup_succeeded
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {ENTRY_COLUMNS}
              FROM transcription_history
-             WHERE id = ?1",
-        )?;
+             WHERE id = ?1"
+        ))?;
 
         let entry = stmt.query_row([id], Self::map_history_entry).optional()?;
 

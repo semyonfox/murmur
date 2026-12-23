@@ -386,16 +386,8 @@ pub(crate) fn validate_provider_url(base_url: &str) -> Result<(), String> {
 pub(crate) fn parse_provider_url(base_url: &str) -> Result<reqwest::Url, String> {
     let url = reqwest::Url::parse(base_url.trim())
         .map_err(|_| "Invalid cleanup provider URL".to_string())?;
-    let is_loopback = url.host_str().is_some_and(|host| {
-        host == "localhost"
-            || host
-                .trim_start_matches('[')
-                .trim_end_matches(']')
-                .parse::<std::net::IpAddr>()
-                .is_ok_and(|address| address.is_loopback())
-    });
     if !matches!(url.scheme(), "http" | "https")
-        || (url.scheme() == "http" && !is_loopback)
+        || (url.scheme() == "http" && !crate::http_client::is_loopback(&url))
         || !url.username().is_empty()
         || url.password().is_some()
         || url.query().is_some()

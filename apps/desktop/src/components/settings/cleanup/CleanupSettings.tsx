@@ -121,6 +121,44 @@ const PostProcessingSettingsPromptsComponent: React.FC = () => {
     (draftName.trim() !== selectedPrompt.name ||
       draftText.trim() !== selectedPrompt.prompt.trim());
 
+  const promptFields = (
+    <>
+      <div className="space-y-2 flex flex-col">
+        <label className="text-sm font-medium">
+          {t("settings.postProcessing.prompts.promptLabel")}
+        </label>
+        <Input
+          type="text"
+          value={draftName}
+          onChange={(e) => setDraftName(e.target.value)}
+          placeholder={t(
+            "settings.postProcessing.prompts.promptLabelPlaceholder",
+          )}
+          variant="compact"
+        />
+      </div>
+
+      <div className="space-y-2 flex flex-col">
+        <label className="text-sm font-medium">
+          {t("settings.postProcessing.prompts.promptInstructions")}
+        </label>
+        <Textarea
+          value={draftText}
+          onChange={(e) => setDraftText(e.target.value)}
+          placeholder={t(
+            "settings.postProcessing.prompts.promptInstructionsPlaceholder",
+          )}
+        />
+        <p className="text-xs text-mid-gray/70">
+          <Trans
+            i18nKey="settings.postProcessing.prompts.promptTip"
+            components={{ code: <code /> }}
+          />
+        </p>
+      </div>
+    </>
+  );
+
   return (
     <SettingContainer
       title={t("settings.postProcessing.prompts.selectedPrompt.title")}
@@ -163,39 +201,7 @@ const PostProcessingSettingsPromptsComponent: React.FC = () => {
 
         {!isCreating && hasPrompts && selectedPrompt && (
           <div className="space-y-3">
-            <div className="space-y-2 flex flex-col">
-              <label className="text-sm font-medium">
-                {t("settings.postProcessing.prompts.promptLabel")}
-              </label>
-              <Input
-                type="text"
-                value={draftName}
-                onChange={(e) => setDraftName(e.target.value)}
-                placeholder={t(
-                  "settings.postProcessing.prompts.promptLabelPlaceholder",
-                )}
-                variant="compact"
-              />
-            </div>
-
-            <div className="space-y-2 flex flex-col">
-              <label className="text-sm font-medium">
-                {t("settings.postProcessing.prompts.promptInstructions")}
-              </label>
-              <Textarea
-                value={draftText}
-                onChange={(e) => setDraftText(e.target.value)}
-                placeholder={t(
-                  "settings.postProcessing.prompts.promptInstructionsPlaceholder",
-                )}
-              />
-              <p className="text-xs text-mid-gray/70">
-                <Trans
-                  i18nKey="settings.postProcessing.prompts.promptTip"
-                  components={{ code: <code /> }}
-                />
-              </p>
-            </div>
+            {promptFields}
 
             <div className="flex gap-2 pt-2">
               <Button
@@ -230,39 +236,7 @@ const PostProcessingSettingsPromptsComponent: React.FC = () => {
 
         {isCreating && (
           <div className="space-y-3">
-            <div className="space-y-2 block flex flex-col">
-              <label className="text-sm font-medium text-text">
-                {t("settings.postProcessing.prompts.promptLabel")}
-              </label>
-              <Input
-                type="text"
-                value={draftName}
-                onChange={(e) => setDraftName(e.target.value)}
-                placeholder={t(
-                  "settings.postProcessing.prompts.promptLabelPlaceholder",
-                )}
-                variant="compact"
-              />
-            </div>
-
-            <div className="space-y-2 flex flex-col">
-              <label className="text-sm font-medium">
-                {t("settings.postProcessing.prompts.promptInstructions")}
-              </label>
-              <Textarea
-                value={draftText}
-                onChange={(e) => setDraftText(e.target.value)}
-                placeholder={t(
-                  "settings.postProcessing.prompts.promptInstructionsPlaceholder",
-                )}
-              />
-              <p className="text-xs text-mid-gray/70">
-                <Trans
-                  i18nKey="settings.postProcessing.prompts.promptTip"
-                  components={{ code: <code /> }}
-                />
-              </p>
-            </div>
+            {promptFields}
 
             <div className="flex gap-2 pt-2">
               <Button
