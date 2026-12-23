@@ -29,7 +29,6 @@ apps/desktop/src-tauri/src/transcription_coordinator.rs
 apps/desktop/src-tauri/src/tray.rs
 apps/desktop/src/components/settings/history/HistorySettings.tsx
 apps/desktop/src/components/settings/models/SttSourceSettings.tsx
-apps/desktop/src/components/settings/stats/StatsSettings.tsx
 apps/desktop/src/i18n/locales/ar/translation.json
 apps/desktop/src/i18n/locales/bg/translation.json
 apps/desktop/src/i18n/locales/ca/translation.json
