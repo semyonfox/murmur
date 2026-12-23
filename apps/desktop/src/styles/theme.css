@@ -1,4 +1,3 @@
-
 :root {
     /* Use the native UI font without routing ordinary spaces through an emoji font. */
     font-family: system-ui, sans-serif;

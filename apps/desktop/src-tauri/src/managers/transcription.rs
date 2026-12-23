@@ -568,7 +568,6 @@ impl TranscriptionManager {
             *current_model = None;
         }
 
-
         let loaded_engine = match model_info.engine_type {
             EngineType::TranscribeCpp => {
                 // The whisper backend is chosen at load time (transcribe-cpp has

@@ -165,8 +165,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         console.error("Auto-play failed:", error);
         setPlaybackError(true);
       });
-    }
-    else if (autoPlay && initialSrc && !prevLoadedSrc.current) {
+    } else if (autoPlay && initialSrc && !prevLoadedSrc.current) {
       audio.play().catch((error) => {
         console.error("Auto-play failed:", error);
         setPlaybackError(true);

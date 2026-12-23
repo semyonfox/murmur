@@ -76,8 +76,7 @@ const RecordingOverlay: React.FC = () => {
               settings.data.overlay_position === "top" ? "top" : "bottom",
             );
           }
-        } catch {
-        }
+        } catch {}
         setState(overlayState);
         if (overlayState === "streaming") {
           setPhase("listening");
