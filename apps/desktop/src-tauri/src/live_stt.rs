@@ -161,7 +161,7 @@ impl LiveStt {
     }
 
     /// End the live dictation once capture has stopped. `None` means nothing
-    /// was sent while recording, so the caller uploads the whole take as before.
+    /// was sent while recording, so the caller uploads the whole take.
     pub fn finish(&self) -> Option<LiveTake> {
         self.active.store(false, Ordering::Release);
         let mut session = self.lock().take()?;

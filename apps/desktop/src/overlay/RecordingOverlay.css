@@ -24,7 +24,7 @@
     );
     /* Neutrals. muted/faint are overlay-specific secondary/tertiary text grays
      (no theme equivalent). */
-    /* same lightness as before, on the app's grey hue so the overlay matches */
+    /* the app's grey hue, so the overlay matches the window */
     --light-s-muted: oklch(53.8% 0.008 164.5);
     --dark-s-muted: oklch(70.6% 0.009 164.5);
     --light-s-faint: oklch(68.6% 0.008 164.5);
