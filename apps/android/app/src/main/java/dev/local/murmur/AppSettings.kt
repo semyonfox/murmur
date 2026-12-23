@@ -455,22 +455,21 @@ internal class AppSettings(context: Context) {
         private const val GCM_IV_BYTES = 12
         private const val MIGRATION_COMPLETE = "legacy_migration_complete"
 
+        private fun isSafeEndpoint(uri: URI): Boolean {
+            val host = uri.host?.lowercase() ?: return false
+            val scheme = uri.scheme?.lowercase()
+            val loopback = host == "localhost" || host == "127.0.0.1"
+            return (scheme == "https" || (scheme == "http" && loopback)) &&
+                uri.userInfo == null && uri.query == null && uri.fragment == null
+        }
+
         fun parseEndpointUrl(value: String): URI {
             val uri = try {
                 URI(value.trim())
             } catch (_: Exception) {
                 throw IllegalArgumentException("Enter a valid transcription URL.")
             }
-            val host = uri.host?.lowercase()
-            val loopback = host == "localhost" || host == "127.0.0.1"
-            require(
-                host != null &&
-                    (uri.scheme?.lowercase() == "https" || (uri.scheme?.lowercase() == "http" && loopback)) &&
-                    uri.userInfo == null &&
-                    uri.query == null &&
-                    uri.fragment == null &&
-                    uri.path.endsWith("/audio/transcriptions"),
-            ) {
+            require(isSafeEndpoint(uri) && uri.path.endsWith("/audio/transcriptions")) {
                 "Use an HTTPS /audio/transcriptions URL. HTTP is allowed only for this phone's localhost."
             }
             return uri
@@ -480,11 +479,7 @@ internal class AppSettings(context: Context) {
             val uri = try { URI(value.trim()) } catch (_: Exception) {
                 throw IllegalArgumentException("Enter a valid cleanup URL.")
             }
-            val host = uri.host?.lowercase()
-            val loopback = host == "localhost" || host == "127.0.0.1"
-            require(host != null &&
-                (uri.scheme?.lowercase() == "https" || (uri.scheme?.lowercase() == "http" && loopback)) &&
-                uri.userInfo == null && uri.query == null && uri.fragment == null &&
+            require(isSafeEndpoint(uri) &&
                 (uri.path.endsWith("/chat/completions") || uri.path.endsWith("/messages"))) {
                 "Use an HTTPS /chat/completions or /messages URL. HTTP is allowed only for this phone's localhost."
             }

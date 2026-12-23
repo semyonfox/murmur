@@ -230,6 +230,17 @@ internal object LectureAudio {
                 var channels = 0
                 var encoding = AudioFormat.ENCODING_PCM_16BIT
                 var lastOutput = System.nanoTime()
+                fun useOutputFormat(outputFormat: MediaFormat) {
+                    channels = outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                    val rate = outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                    require(channels in 1..8 && rate in 8_000..192_000) { "Unsupported audio channels or sample rate." }
+                    encoding = if (outputFormat.containsKey(MediaFormat.KEY_PCM_ENCODING))
+                        outputFormat.getInteger(MediaFormat.KEY_PCM_ENCODING) else AudioFormat.ENCODING_PCM_16BIT
+                    require(encoding == AudioFormat.ENCODING_PCM_16BIT || encoding == AudioFormat.ENCODING_PCM_FLOAT) {
+                        "Unsupported decoded audio format."
+                    }
+                    resampler = MonoResampler(rate) { sink.writeSample(it) }
+                }
                 while (!outputEnded) {
                     signal.throwIfCanceled()
                     check(System.nanoTime() - lastOutput < IMPORT_STALL_NS) { "Audio decoder stopped producing output." }
@@ -250,36 +261,14 @@ internal object LectureAudio {
                         }
                     }
                     when (val outputIndex = codec.dequeueOutputBuffer(info, 10_000)) {
-                        MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                            val outputFormat = codec.outputFormat
-                            channels = outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                            val rate = outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                            require(channels in 1..8 && rate in 8_000..192_000) { "Unsupported audio channels or sample rate." }
-                            encoding = if (outputFormat.containsKey(MediaFormat.KEY_PCM_ENCODING))
-                                outputFormat.getInteger(MediaFormat.KEY_PCM_ENCODING) else AudioFormat.ENCODING_PCM_16BIT
-                            require(encoding == AudioFormat.ENCODING_PCM_16BIT || encoding == AudioFormat.ENCODING_PCM_FLOAT) {
-                                "Unsupported decoded audio format."
-                            }
-                            resampler = MonoResampler(rate) { sink.writeSample(it) }
-                        }
+                        MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> useOutputFormat(codec.outputFormat)
                         in 0..Int.MAX_VALUE -> {
                             if (info.size > 0) lastOutput = System.nanoTime()
                             val output = codec.getOutputBuffer(outputIndex) ?: error("Audio decoder has no output buffer.")
                             output.order(ByteOrder.LITTLE_ENDIAN)
                             output.position(info.offset)
                             output.limit(info.offset + info.size)
-                            if (channels == 0) {
-                                val outputFormat = codec.outputFormat
-                                channels = outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                                val rate = outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                                require(channels in 1..8 && rate in 8_000..192_000) { "Unsupported audio channels or sample rate." }
-                                encoding = if (outputFormat.containsKey(MediaFormat.KEY_PCM_ENCODING))
-                                    outputFormat.getInteger(MediaFormat.KEY_PCM_ENCODING) else AudioFormat.ENCODING_PCM_16BIT
-                                require(encoding == AudioFormat.ENCODING_PCM_16BIT || encoding == AudioFormat.ENCODING_PCM_FLOAT) {
-                                    "Unsupported decoded audio format."
-                                }
-                                resampler = MonoResampler(rate) { sink.writeSample(it) }
-                            }
+                            if (channels == 0) useOutputFormat(codec.outputFormat)
                             val bytesPerSample = if (encoding == AudioFormat.ENCODING_PCM_FLOAT) 4 else 2
                             require(output.remaining() % (channels * bytesPerSample) == 0) { "Audio decoder returned partial samples." }
                             while (output.hasRemaining()) {
