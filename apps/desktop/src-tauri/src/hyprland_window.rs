@@ -37,6 +37,7 @@ struct Client {
 
 #[derive(Deserialize)]
 struct ActiveWindow {
+    address: String,
     class: String,
     #[serde(rename = "initialClass")]
     initial_class: String,
@@ -51,22 +52,23 @@ impl ActiveWindow {
     }
 }
 
-/// False when the focused window is unknown, including on other compositors.
-pub fn terminal_is_focused() -> bool {
-    if std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_none() {
-        return false;
-    }
+/// The focused window's address if it is a terminal. None when the focused
+/// window is unknown, including on other compositors.
+pub fn focused_terminal() -> Option<String> {
+    std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE")?;
     let output = Command::new("hyprctl")
         .args(["-j", "activewindow"])
         .output();
     match output {
         Ok(output) if output.status.success() => {
             serde_json::from_slice::<ActiveWindow>(&output.stdout)
-                .is_ok_and(|window| window.is_terminal())
+                .ok()
+                .filter(ActiveWindow::is_terminal)
+                .map(|window| window.address)
         }
         _ => {
             log::warn!("Could not read the focused window from Hyprland");
-            false
+            None
         }
     }
 }
@@ -148,12 +150,14 @@ mod tests {
     #[test]
     fn recognises_terminals_from_hyprctl_output() {
         assert!(is_terminal(
-            r#"{"class":"kitty","initialClass":"kitty","title":"x"}"#
+            r#"{"address":"0x1","class":"kitty","initialClass":"kitty"}"#
         ));
         assert!(is_terminal(
-            r#"{"class":"scratchpad","initialClass":"com.mitchellh.ghostty"}"#
+            r#"{"address":"0x1","class":"scratchpad","initialClass":"com.mitchellh.ghostty"}"#
         ));
-        assert!(!is_terminal(r#"{"class":"zen","initialClass":"zen"}"#));
+        assert!(!is_terminal(
+            r#"{"address":"0x1","class":"zen","initialClass":"zen"}"#
+        ));
         assert!(!is_terminal("{}"));
     }
 }
