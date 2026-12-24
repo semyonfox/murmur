@@ -81,7 +81,7 @@ Increase `versionCode` for each release. Use the same application ID and signing
 
 The current updater is for sideloaded builds. A future Google Play build should use Play's in-app update API and omit `REQUEST_INSTALL_PACKAGES` from its manifest.
 
-Use JDK 17 or later and Android SDK Platform 37. The Gradle wrapper is pinned to 9.9.1 and verifies its distribution checksum.
+Use JDK 17 or later and Android SDK Platform 37. The Gradle wrapper is pinned to 9.9.4 and verifies its distribution checksum.
 
 ```bash
 git submodule update --init apps/android/native/whisper.cpp
