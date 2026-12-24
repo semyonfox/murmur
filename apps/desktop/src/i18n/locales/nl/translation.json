@@ -335,6 +335,7 @@
           "clipboard": "Klembord ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Klembord (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Klembord (Shift+Insert)",
+          "clipboardMatchApp": "Klembord (Auto)",
           "direct": "Direct",
           "none": "Geen",
           "externalScript": "Extern script"

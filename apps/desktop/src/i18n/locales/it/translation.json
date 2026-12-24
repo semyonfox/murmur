@@ -335,6 +335,7 @@
           "clipboard": "Appunti ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Appunti (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Appunti (Shift+Insert)",
+          "clipboardMatchApp": "Appunti (Auto)",
           "direct": "Diretto",
           "none": "Nessuno",
           "externalScript": "Script esterno"

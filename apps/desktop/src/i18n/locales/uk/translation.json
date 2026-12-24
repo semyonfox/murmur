@@ -335,6 +335,7 @@
           "clipboard": "Буфер обміну ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Буфер обміну (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Буфер обміну (Shift+Insert)",
+          "clipboardMatchApp": "Буфер обміну (Auto)",
           "direct": "Прямий",
           "none": "Немає",
           "externalScript": "Зовнішній скрипт"

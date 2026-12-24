@@ -335,6 +335,7 @@
           "clipboard": "Porta-retalls ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Porta-retalls (Ctrl+Maj+V)",
           "clipboardShiftInsert": "Porta-retalls (Maj+Insert)",
+          "clipboardMatchApp": "Porta-retalls (Auto)",
           "direct": "Directe",
           "none": "Cap",
           "externalScript": "Script extern"

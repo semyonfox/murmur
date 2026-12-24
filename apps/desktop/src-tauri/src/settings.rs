@@ -161,6 +161,7 @@ pub enum PasteMethod {
     ShiftInsert,
     CtrlShiftV,
     ExternalScript,
+    MatchApp,
 }
 
 /// How the transcribe shortcut's key events drive a recording.

@@ -311,6 +311,7 @@
           "clipboard": "الحافظة ({{modifier}}+V)",
           "clipboardCtrlShiftV": "الحافظة (Ctrl+Shift+V)",
           "clipboardShiftInsert": "الحافظة (Shift+Insert)",
+          "clipboardMatchApp": "الحافظة (Auto)",
           "direct": "مباشر",
           "none": "بلا",
           "externalScript": "نص برمجي خارجي"

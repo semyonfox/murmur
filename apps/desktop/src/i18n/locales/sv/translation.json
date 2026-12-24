@@ -335,6 +335,7 @@
           "clipboard": "Urklipp ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Urklipp (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Urklipp (Shift+Insert)",
+          "clipboardMatchApp": "Urklipp (Auto)",
           "direct": "Direkt",
           "none": "Ingen",
           "externalScript": "Externt skript"

@@ -335,6 +335,7 @@
           "clipboard": "Zwischenablage ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Zwischenablage (Strg+Umschalt+V)",
           "clipboardShiftInsert": "Zwischenablage (Umschalt+Einfg)",
+          "clipboardMatchApp": "Zwischenablage (Auto)",
           "direct": "Direkt",
           "none": "Keine",
           "externalScript": "Externes Skript"

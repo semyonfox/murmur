@@ -335,6 +335,7 @@
           "clipboard": "Pano ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Pano (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Pano (Shift+Insert)",
+          "clipboardMatchApp": "Pano (Auto)",
           "direct": "Doğrudan",
           "none": "Yok",
           "externalScript": "Harici Betik"

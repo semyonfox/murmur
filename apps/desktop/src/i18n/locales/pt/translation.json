@@ -335,6 +335,7 @@
           "clipboard": "Área de Transferência ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Área de Transferência (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Área de Transferência (Shift+Insert)",
+          "clipboardMatchApp": "Área de Transferência (Auto)",
           "direct": "Direto",
           "none": "Nenhum",
           "externalScript": "Script externo"

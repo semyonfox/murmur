@@ -76,7 +76,7 @@
   "apps/desktop/src-tauri/src/commands/openrouter_usage.rs": 1,
   "apps/desktop/src-tauri/src/helpers/clamshell.rs": 14,
   "apps/desktop/src-tauri/src/http_client.rs": 15,
-  "apps/desktop/src-tauri/src/hyprland_window.rs": 1,
+  "apps/desktop/src-tauri/src/hyprland_window.rs": 5,
   "apps/desktop/src-tauri/src/input.rs": 55,
   "apps/desktop/src-tauri/src/lib.rs": 176,
   "apps/desktop/src-tauri/src/linux_modifier_guard.rs": 5,

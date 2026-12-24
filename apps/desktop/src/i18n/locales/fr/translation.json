@@ -335,6 +335,7 @@
           "clipboard": "Presse-papiers ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Presse-papiers (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Presse-papiers (Shift+Insert)",
+          "clipboardMatchApp": "Presse-papiers (Auto)",
           "direct": "Direct",
           "none": "Aucun",
           "externalScript": "Script externe"

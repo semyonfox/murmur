@@ -335,6 +335,7 @@
           "clipboard": "Papan klip ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Papan klip (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Papan klip (Shift+Insert)",
+          "clipboardMatchApp": "Papan klip (Auto)",
           "direct": "Langsung",
           "none": "Tidak Ada",
           "externalScript": "Skrip Eksternal"

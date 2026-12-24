@@ -137,6 +137,8 @@ On Wayland, Murmur selects the `handy-keys` evdev shortcut listener automaticall
 
 On Hyprland, the full settings window asks the compositor to float it at 680 by 570 pixels after it appears. This uses `hyprctl` for Murmur's own process through [Hyprland's dispatcher interface](https://wiki.hypr.land/Configuring/Basics/Dispatchers/); it does not change compositor configuration. Hyprland 0.56.2 was tested. Earlier versions use a separate dispatcher fallback and remain unverified. If `hyprctl` is unavailable, the compositor may still tile the settings window.
 
+On Hyprland, the Clipboard (Auto) insertion method reads the focused window's class with `hyprctl` and pastes with `Ctrl+Shift+V` in known terminals and `Ctrl+V` everywhere else. It cannot see a terminal panel inside an editor such as VS Code, so it uses `Ctrl+V` there. On other compositors and on X11 it always uses `Ctrl+V`. This method has not been tested on a real desktop yet.
+
 Text insertion and shortcuts have their own compositor requirements. The inherited integration can use `wl-copy` from `wl-clipboard` and typing helpers such as `wtype`, with other helpers for different sessions. Advanced settings expose paste and typing-tool choices. Some helpers require additional input permissions. No compositor configuration or input permissions are changed by this project setup.
 
 The executable also accepts `--toggle-transcription`, `--toggle-post-process` and `--cancel` for commands sent to a running instance. These can be used for a manually configured compositor binding when the in-app shortcut backend is unsuitable.

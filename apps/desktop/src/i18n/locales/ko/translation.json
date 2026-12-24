@@ -335,6 +335,7 @@
           "clipboard": "클립보드 ({{modifier}}+V)",
           "clipboardCtrlShiftV": "클립보드 (Ctrl+Shift+V)",
           "clipboardShiftInsert": "클립보드 (Shift+Insert)",
+          "clipboardMatchApp": "클립보드 (Auto)",
           "direct": "직접",
           "none": "없음",
           "externalScript": "외부 스크립트"

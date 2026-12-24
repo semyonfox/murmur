@@ -335,6 +335,7 @@
           "clipboard": "Clipboard ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Clipboard (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Clipboard (Shift+Insert)",
+          "clipboardMatchApp": "Clipboard (Auto)",
           "direct": "Direct",
           "none": "None",
           "externalScript": "External Script"

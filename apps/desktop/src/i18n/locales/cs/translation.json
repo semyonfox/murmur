@@ -335,6 +335,7 @@
           "clipboard": "Schránka ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Schránka (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Schránka (Shift+Insert)",
+          "clipboardMatchApp": "Schránka (Auto)",
           "direct": "Přímé",
           "none": "Žádné",
           "externalScript": "Externí skript"

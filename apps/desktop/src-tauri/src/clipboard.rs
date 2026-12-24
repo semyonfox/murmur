@@ -812,13 +812,24 @@ pub(crate) fn send_return_key(enigo: &mut Enigo, key_type: AutoSubmitKey) -> Res
     Ok(())
 }
 
+fn resolve_paste_method(method: PasteMethod) -> PasteMethod {
+    if method != PasteMethod::MatchApp {
+        return method;
+    }
+    #[cfg(target_os = "linux")]
+    if crate::hyprland_window::terminal_is_focused() {
+        return PasteMethod::CtrlShiftV;
+    }
+    PasteMethod::CtrlV
+}
+
 fn should_send_auto_submit(auto_submit: bool, paste_method: PasteMethod) -> bool {
     auto_submit && paste_method != PasteMethod::None
 }
 
 pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
     let settings = get_settings(&app_handle);
-    let paste_method = settings.paste_method;
+    let paste_method = resolve_paste_method(settings.paste_method);
     let paste_delay_ms = settings.paste_delay_ms;
     let paste_delay_after_ms = settings.paste_delay_after_ms;
 
@@ -847,7 +858,10 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
                 settings.typing_tool,
             )?;
         }
-        PasteMethod::CtrlV | PasteMethod::CtrlShiftV | PasteMethod::ShiftInsert => {
+        PasteMethod::CtrlV
+        | PasteMethod::CtrlShiftV
+        | PasteMethod::ShiftInsert
+        | PasteMethod::MatchApp => {
             // Debug-gated receipt-sequenced paste (#502): restore the clipboard
             // after the target actually reads the transcript, not on a timer.
             // On success it fully handles the paste (including auto-submit and
