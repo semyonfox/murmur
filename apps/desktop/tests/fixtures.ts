@@ -64,6 +64,7 @@ interface FixtureOptions {
   permissionPollingFailure?: boolean;
   recordingFailure?: boolean;
   credentialFailure?: boolean;
+  bindingFailure?: boolean;
   lectureStatus?: LectureStatus;
 }
 
@@ -223,6 +224,14 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
                 week_over_week_percent: 36,
                 weeks: [],
               };
+            case "change_binding":
+              return fixture.bindingFailure
+                ? {
+                    success: false,
+                    binding: null,
+                    error: "Synthetic shortcut in use",
+                  }
+                : { success: true, binding: null, error: null };
             case "get_openrouter_key_usage":
               return {
                 key_count: 1,

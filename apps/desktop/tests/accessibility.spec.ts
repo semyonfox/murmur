@@ -211,6 +211,77 @@ test("shortcut editing opens by keyboard, cancels with Escape and restores focus
   ).toEqual([]);
 });
 
+const SHORTCUT_COMMANDS = [
+  "suspend_all_bindings",
+  "resume_all_bindings",
+  "change_binding",
+];
+
+for (const { exit, commands, shown, bindingFailure } of [
+  {
+    exit: "commit",
+    commands: ["suspend_all_bindings", "resume_all_bindings", "change_binding"],
+    shown: "Ctrl + K",
+  },
+  {
+    exit: "Escape",
+    commands: ["suspend_all_bindings", "resume_all_bindings"],
+    shown: "Ctrl + Space",
+  },
+  {
+    exit: "click outside",
+    commands: ["suspend_all_bindings", "resume_all_bindings"],
+    shown: "Ctrl + Space",
+  },
+  {
+    exit: "failed registration",
+    commands: ["suspend_all_bindings", "resume_all_bindings", "change_binding"],
+    shown: "Ctrl + Space",
+    bindingFailure: true,
+  },
+])
+  test(`shortcut editing resumes the shortcuts once after ${exit}`, async ({
+    page,
+  }) => {
+    await installFixture(page, {
+      bindingFailure,
+      settings: {
+        bindings: {
+          transcribe: {
+            id: "transcribe",
+            name: "Dictation",
+            description: "Dictation shortcut",
+            current_binding: "ctrl+space",
+            default_binding: "ctrl+space",
+          },
+        },
+      },
+    });
+    await page.goto("/");
+    const trigger = page.getByRole("button", {
+      name: /^Change Dictation shortcut:/,
+    });
+    await trigger.click();
+    await expect(page.getByText("Press keys...")).toBeVisible();
+    if (exit === "Escape") await page.keyboard.press("Escape");
+    else if (exit === "click outside")
+      await page.getByRole("heading").first().click();
+    else await page.keyboard.press("Control+k");
+
+    await expect(trigger).toHaveText(shown);
+    if (bindingFailure)
+      await expect(page.getByText(/Synthetic shortcut in use/)).toBeVisible();
+    expect(
+      await page.evaluate(
+        (names) =>
+          window.__murmurTestCalls
+            .map((x) => x.command)
+            .filter((x) => names.includes(x)),
+        SHORTCUT_COMMANDS,
+      ),
+    ).toEqual(commands);
+  });
+
 test("320px doubled text keeps microphone and sound actions within the main panel", async ({
   page,
 }) => {

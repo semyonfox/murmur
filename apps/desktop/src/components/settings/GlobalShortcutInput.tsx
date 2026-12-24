@@ -36,7 +36,6 @@ export const GlobalShortcutInput: React.FC<GlobalShortcutInputProps> = ({
   const [editingShortcutId, setEditingShortcutId] = useState<string | null>(
     null,
   );
-  const [originalBinding, setOriginalBinding] = useState<string>("");
   const shortcutRefs = useRef<Map<string, HTMLDivElement | null>>(new Map());
   const osType = useOsType();
 
@@ -47,17 +46,20 @@ export const GlobalShortcutInput: React.FC<GlobalShortcutInputProps> = ({
 
     let cleanup = false;
 
+    const stopEditing = async () => {
+      cleanup = true;
+      setEditingShortcutId(null);
+      setKeyPressed([]);
+      setRecordedKeys([]);
+      await commands.resumeAllBindings().catch(console.error);
+    };
+
     const handleKeyDown = async (e: KeyboardEvent) => {
       if (cleanup) return;
       if (e.repeat) return;
       if (e.key === "Escape") {
         e.preventDefault();
-        cleanup = true;
-        setEditingShortcutId(null);
-        setKeyPressed([]);
-        setRecordedKeys([]);
-        setOriginalBinding("");
-        await commands.resumeAllBindings().catch(console.error);
+        await stopEditing();
         return;
       }
       e.preventDefault();
@@ -107,6 +109,9 @@ export const GlobalShortcutInput: React.FC<GlobalShortcutInputProps> = ({
         const newShortcut = sortedKeys.join("+");
 
         if (editingShortcutId && bindings[editingShortcutId]) {
+          // resume first, so the change swaps one registered shortcut and is
+          // checked against the others. the backend puts it back if it fails
+          await stopEditing();
           try {
             await updateBinding(editingShortcutId, newShortcut);
           } catch (error) {
@@ -116,23 +121,7 @@ export const GlobalShortcutInput: React.FC<GlobalShortcutInputProps> = ({
                 error: String(error),
               }),
             );
-
-            if (originalBinding) {
-              try {
-                await updateBinding(editingShortcutId, originalBinding);
-              } catch (resetError) {
-                console.error("Failed to reset binding:", resetError);
-                toast.error(t("settings.general.shortcut.errors.reset"));
-              }
-            }
           }
-
-          await commands.resumeAllBindings().catch(console.error);
-
-          setEditingShortcutId(null);
-          setKeyPressed([]);
-          setRecordedKeys([]);
-          setOriginalBinding("");
         }
       }
     };
@@ -145,19 +134,7 @@ export const GlobalShortcutInput: React.FC<GlobalShortcutInputProps> = ({
       }
       const activeElement = shortcutRefs.current.get(editingShortcutId);
       if (activeElement && !activeElement.contains(e.target as Node)) {
-        if (editingShortcutId && originalBinding) {
-          try {
-            await updateBinding(editingShortcutId, originalBinding);
-          } catch (error) {
-            console.error("Failed to restore original binding:", error);
-            toast.error(t("settings.general.shortcut.errors.restore"));
-          }
-        }
-        await commands.resumeAllBindings().catch(console.error);
-        setEditingShortcutId(null);
-        setKeyPressed([]);
-        setRecordedKeys([]);
-        setOriginalBinding("");
+        await stopEditing();
       }
     };
 
@@ -176,7 +153,6 @@ export const GlobalShortcutInput: React.FC<GlobalShortcutInputProps> = ({
     recordedKeys,
     editingShortcutId,
     bindings,
-    originalBinding,
     updateBinding,
     osType,
   ]);
@@ -188,7 +164,6 @@ export const GlobalShortcutInput: React.FC<GlobalShortcutInputProps> = ({
     // keystrokes) while keys are being recorded
     await commands.suspendAllBindings().catch(console.error);
 
-    setOriginalBinding(bindings[id]?.current_binding || "");
     setEditingShortcutId(id);
     setKeyPressed([]);
     setRecordedKeys([]);

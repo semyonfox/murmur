@@ -65,29 +65,41 @@ fn store_error(error: Error) -> String {
     }
 }
 
-pub fn set_cleanup_key(provider_id: &str, origin: Option<&str>, key: &str) -> Result<(), String> {
+fn validate_key(key: &str) -> Result<(), String> {
     if key.trim().is_empty() || key.chars().any(char::is_control) {
         return Err("API key must be non-empty and contain no control characters".to_string());
     }
-
-    cleanup_entry(provider_id, origin)?
-        .set_password(key)
-        .map_err(store_error)
+    Ok(())
 }
 
-pub fn get_cleanup_key(provider_id: &str, origin: Option<&str>) -> Result<Option<String>, String> {
-    match cleanup_entry(provider_id, origin)?.get_password() {
+fn read_key(entry: Entry) -> Result<Option<String>, String> {
+    match entry.get_password() {
         Ok(key) => Ok(Some(key)),
         Err(Error::NoEntry) => Ok(None),
         Err(error) => Err(store_error(error)),
     }
 }
 
-pub fn delete_cleanup_key(provider_id: &str, origin: Option<&str>) -> Result<(), String> {
-    match cleanup_entry(provider_id, origin)?.delete_credential() {
+fn delete_key(entry: Entry) -> Result<(), String> {
+    match entry.delete_credential() {
         Ok(()) | Err(Error::NoEntry) => Ok(()),
         Err(error) => Err(store_error(error)),
     }
+}
+
+pub fn set_cleanup_key(provider_id: &str, origin: Option<&str>, key: &str) -> Result<(), String> {
+    validate_key(key)?;
+    cleanup_entry(provider_id, origin)?
+        .set_password(key)
+        .map_err(store_error)
+}
+
+pub fn get_cleanup_key(provider_id: &str, origin: Option<&str>) -> Result<Option<String>, String> {
+    read_key(cleanup_entry(provider_id, origin)?)
+}
+
+pub fn delete_cleanup_key(provider_id: &str, origin: Option<&str>) -> Result<(), String> {
+    delete_key(cleanup_entry(provider_id, origin)?)
 }
 
 fn stt_account_id(base_url: &str) -> Result<String, String> {
@@ -112,26 +124,16 @@ fn stt_entry(base_url: &str) -> Result<Entry, String> {
 }
 
 pub fn set_stt_key(base_url: &str, key: &str) -> Result<(), String> {
-    if key.trim().is_empty() || key.chars().any(char::is_control) {
-        return Err("API key must be non-empty and contain no control characters".to_string());
-    }
-
+    validate_key(key)?;
     stt_entry(base_url)?.set_password(key).map_err(store_error)
 }
 
 pub fn get_stt_key(base_url: &str) -> Result<Option<String>, String> {
-    match stt_entry(base_url)?.get_password() {
-        Ok(key) => Ok(Some(key)),
-        Err(Error::NoEntry) => Ok(None),
-        Err(error) => Err(store_error(error)),
-    }
+    read_key(stt_entry(base_url)?)
 }
 
 pub fn delete_stt_key(base_url: &str) -> Result<(), String> {
-    match stt_entry(base_url)?.delete_credential() {
-        Ok(()) | Err(Error::NoEntry) => Ok(()),
-        Err(error) => Err(store_error(error)),
-    }
+    delete_key(stt_entry(base_url)?)
 }
 
 pub fn stt_env_key(base_url: &str) -> Option<String> {

@@ -7,10 +7,10 @@ fn main() {
 
     // Linux ships transcribe-cpp as a shared libtranscribe + loadable ggml
     // backend modules (the `dynamic-backends` posture in Cargo.toml). Bake an
-    // $ORIGIN-relative rpath into the `handy` binary so it finds libtranscribe
+    // $ORIGIN-relative rpath into the `murmur` binary so it finds libtranscribe
     // next to it in the package — deb/rpm install into the app-private
-    // `/usr/lib/Handy` (the dir tauri already uses for resources; keeps
-    // Handy's libs out of the ldconfig-scanned `/usr/lib`, issue #1639) while
+    // `/usr/lib/Murmur` (the dir tauri already uses for resources; keeps
+    // our libs out of the ldconfig-scanned `/usr/lib`, Handy issue #1639) while
     // the AppImage keeps them in `usr/lib` (linuxdeploy's layout), hence both
     // entries. transcribe's
     // init_backends_default() then loads the ggml modules co-located there.
@@ -26,9 +26,9 @@ fn main() {
     // static macOS `metal` build, where there is nothing to ship.
     stage_transcribe_runtime_libs();
 
-    // When ORT is dynamically linked (Windows CI sets ORT_LIB_LOCATION +
+    // When ORT is dynamically linked (the Windows build sets ORT_LIB_LOCATION +
     // ORT_PREFER_DYNAMIC_LINK to a baseline ONNX Runtime), ship its onnxruntime.dll
-    // next to Handy.exe so the app loads our baseline build instead of statically
+    // next to murmur.exe so the app loads our baseline build instead of statically
     // embedding pyke's /arch:AVX2 one (which crashes at startup on pre-Haswell CPUs).
     stage_onnxruntime_dll();
 
@@ -40,13 +40,13 @@ fn main() {
 
 /// Stage the MSVC runtime DLLs into `transcribe-libs/` for app-local deployment.
 ///
-/// Handy's native stack links the VC++ runtime dynamically (/MD). Shipping the
-/// DLLs beside `handy.exe` covers machines with no redistributable installed and
-/// machines whose system redist is older than the CI toolset (issue #1527).
+/// The native stack links the VC++ runtime dynamically (/MD). Shipping the
+/// DLLs beside `murmur.exe` covers machines with no redistributable installed and
+/// machines whose system redist is older than the build toolset (Handy issue #1527).
 ///
-/// Driven by `MURMUR_VC_REDIST_DIRS`, set by CI to the redist dirs from the same
+/// Driven by `MURMUR_VC_REDIST_DIRS`, set to the redist dirs from the same
 /// Visual Studio install that compiled the native code. Copies only the runtime
-/// DLL families Handy imports and no-ops when the env var is unset.
+/// DLL families the app imports and no-ops when the env var is unset.
 fn stage_vc_runtime_dlls() {
     use std::path::PathBuf;
 
@@ -105,12 +105,11 @@ fn stage_vc_runtime_dlls() {
 
 /// Copy the dynamically-linked ONNX Runtime `onnxruntime.dll` into the
 /// `transcribe-libs/` staging dir so `tauri.windows.conf.json` bundles it beside
-/// `Handy.exe` (Windows resolves DLLs from the executable's directory).
+/// `murmur.exe` (Windows resolves DLLs from the executable's directory).
 ///
 /// No-op unless `ORT_PREFER_DYNAMIC_LINK` + `ORT_LIB_LOCATION` are set for a Windows
-/// target — i.e. the CI dynamic-link path. A plain static build (no env) skips this
-/// and keeps the embedded ORT, and non-Windows targets bundle their ORT elsewhere
-/// (see build.yml frameworks/deb.files steps), so they are ignored here.
+/// target — i.e. the dynamic-link path. A plain static build (no env) skips this
+/// and keeps the embedded ORT, and non-Windows targets never take this path.
 fn stage_onnxruntime_dll() {
     use std::path::PathBuf;
 
@@ -160,8 +159,8 @@ fn stage_onnxruntime_dll() {
 /// this is a no-op there. `RUNTIME_DIR` (core libs) and `MODULE_DIR` (dlopen'd
 /// ggml modules) may be the same dir — the `BTreeSet` below dedups them.
 ///
-/// Where the staged dir lands: Windows bundles it beside `handy.exe` (DLLs resolve
-/// from the exe dir); Linux deb/rpm map it into the app-private `/usr/lib/Handy`
+/// Where the staged dir lands: Windows bundles it beside `murmur.exe` (DLLs resolve
+/// from the exe dir); Linux deb/rpm map it into the app-private `/usr/lib/Murmur`
 /// and the AppImage into `usr/lib`, both on the binary's rpath.
 fn stage_transcribe_runtime_libs() {
     use std::collections::BTreeSet;

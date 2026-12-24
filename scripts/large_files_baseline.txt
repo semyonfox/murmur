@@ -1,10 +1,6 @@
 apps/android/app/src/main/java/dev/local/murmur/AppSettings.kt
-apps/android/app/src/main/java/dev/local/murmur/CleanupClient.kt
 apps/android/app/src/main/java/dev/local/murmur/LectureService.kt
 apps/android/app/src/main/java/dev/local/murmur/MurmurAccessibilityService.kt
-apps/android/app/src/main/java/dev/local/murmur/ui/CleanupScreen.kt
-apps/android/app/src/main/java/dev/local/murmur/ui/LectureDetailScreen.kt
-apps/android/app/src/main/java/dev/local/murmur/ui/SettingsScreens.kt
 apps/desktop/README.md
 apps/desktop/src-tauri/build.rs
 apps/desktop/src-tauri/nsis/installer.nsi
@@ -12,11 +8,9 @@ apps/desktop/src-tauri/src/actions.rs
 apps/desktop/src-tauri/src/audio_toolkit/audio/recorder.rs
 apps/desktop/src-tauri/src/audio_toolkit/text.rs
 apps/desktop/src-tauri/src/clipboard.rs
-apps/desktop/src-tauri/src/cloud_stt.rs
 apps/desktop/src-tauri/src/lib.rs
 apps/desktop/src-tauri/src/llm_client.rs
 apps/desktop/src-tauri/src/managers/audio.rs
-apps/desktop/src-tauri/src/managers/history.rs
 apps/desktop/src-tauri/src/managers/model.rs
 apps/desktop/src-tauri/src/managers/transcription.rs
 apps/desktop/src-tauri/src/overlay.rs
@@ -28,8 +22,6 @@ apps/desktop/src-tauri/src/shortcut/mod.rs
 apps/desktop/src-tauri/src/transcription_coordinator.rs
 apps/desktop/src-tauri/src/tray.rs
 apps/desktop/src/components/settings/history/HistorySettings.tsx
-apps/desktop/src/components/settings/models/SttSourceSettings.tsx
-apps/desktop/src/components/settings/stats/StatsSettings.tsx
 apps/desktop/src/i18n/locales/ar/translation.json
 apps/desktop/src/i18n/locales/bg/translation.json
 apps/desktop/src/i18n/locales/ca/translation.json

@@ -7,6 +7,7 @@
 
 use reqwest::{Client, Url};
 use std::collections::HashSet;
+use std::net::IpAddr;
 use std::time::Duration;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -35,6 +36,19 @@ pub fn client() -> Result<Client, String> {
 #[cfg(test)]
 pub fn client() -> Result<Client, String> {
     build()
+}
+
+/// Plain HTTP is only allowed to this machine. Everything else carries audio,
+/// transcripts or keys and needs HTTPS.
+pub fn is_loopback(url: &Url) -> bool {
+    url.host_str().is_some_and(|host| {
+        host == "localhost"
+            || host
+                .trim_start_matches('[')
+                .trim_end_matches(']')
+                .parse::<IpAddr>()
+                .is_ok_and(|address| address.is_loopback())
+    })
 }
 
 /// Opens a connection to each remote host while the user is still speaking, so

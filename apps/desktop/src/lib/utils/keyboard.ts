@@ -1,4 +1,3 @@
-
 export type OSType = "macos" | "windows" | "linux" | "unknown";
 
 // Shortcut parsers require compact tokens; keep display labels separate.

@@ -36,7 +36,6 @@ internal class PcmRecorder private constructor(
     private val discard = AtomicBoolean(false)
     private val paused = AtomicBoolean(false)
 
-    val isPaused: Boolean get() = paused.get()
 
     // the microphone keeps running while paused so resuming is instant, the audio is just dropped
     fun pause() = paused.set(true)

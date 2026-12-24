@@ -125,17 +125,14 @@ export const SttSourceSettings: React.FC<SttSourceSettingsProps> = ({
   const canSaveKeyAlone =
     canEditKey && settings?.stt_source === "endpoint" && !isDirty;
 
-  const saveKey = async () => {
-    if (!canSaveKeyAlone || !apiKey.trim()) return;
+  const storeKey = async (key: string, successMessage: string) => {
     setIsKeySaving(true);
     try {
-      await invoke<void>("set_stt_api_key", { apiKey: apiKey.trim() });
+      await invoke<void>("set_stt_api_key", { apiKey: key });
       setApiKey("");
       setKeyStatus("loading");
       bumpApiKeysVersion();
-      toast.success(
-        t("murmur.stt.keySaved", { defaultValue: "Speech API key saved" }),
-      );
+      toast.success(successMessage);
     } catch (cause) {
       toast.error(String(cause));
     } finally {
@@ -143,23 +140,26 @@ export const SttSourceSettings: React.FC<SttSourceSettingsProps> = ({
     }
   };
 
+  const saveKey = async () => {
+    if (!canSaveKeyAlone || !apiKey.trim()) return;
+    await storeKey(
+      apiKey.trim(),
+      t("murmur.stt.keySaved", { defaultValue: "Speech API key saved" }),
+    );
+  };
+
   const removeKey = async () => {
     if (!canSaveKeyAlone) return;
-    setIsKeySaving(true);
-    try {
-      await invoke<void>("set_stt_api_key", { apiKey: "" });
-      setApiKey("");
-      setKeyStatus("loading");
-      bumpApiKeysVersion();
-      toast.success(
-        t("murmur.stt.keyRemoved", { defaultValue: "Speech API key removed" }),
-      );
-    } catch (cause) {
-      toast.error(String(cause));
-    } finally {
-      setIsKeySaving(false);
-    }
+    await storeKey(
+      "",
+      t("murmur.stt.keyRemoved", { defaultValue: "Speech API key removed" }),
+    );
   };
+
+  const refreshFailed = t("murmur.stt.refreshFailed", {
+    defaultValue:
+      "Speech source was saved, but settings could not be reloaded. Retry loading settings.",
+  });
 
   const refreshSavedConfig = async (expected: SttConfig) => {
     await refreshSettings();
@@ -184,12 +184,7 @@ export const SttSourceSettings: React.FC<SttSourceSettingsProps> = ({
         t("murmur.stt.saved", { defaultValue: "Speech source saved" }),
       );
     } catch {
-      setError(
-        t("murmur.stt.refreshFailed", {
-          defaultValue:
-            "Speech source was saved, but settings could not be reloaded. Retry loading settings.",
-        }),
-      );
+      setError(refreshFailed);
     } finally {
       setIsSaving(false);
     }
@@ -233,12 +228,7 @@ export const SttSourceSettings: React.FC<SttSourceSettingsProps> = ({
         t("murmur.stt.saved", { defaultValue: "Speech source saved" }),
       );
     } catch {
-      setError(
-        t("murmur.stt.refreshFailed", {
-          defaultValue:
-            "Speech source was saved, but settings could not be reloaded. Retry loading settings.",
-        }),
-      );
+      setError(refreshFailed);
     } finally {
       setIsSaving(false);
     }
