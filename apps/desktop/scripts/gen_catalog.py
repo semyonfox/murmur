@@ -58,10 +58,6 @@ CURATION = {
     # that produce transcription text.
     "diar_streaming_sortformer_4spk-v2.1": {"hidden": True},
 }
-OVERRIDES = {
-    "granite-4.0-1b-speech": {"timestamps": "none"},
-    "granite-speech-4.1-2b": {"timestamps": "none"},
-}
 
 ARCH = ["whisper","moonshine-streaming","moonshine","parakeet","canary-qwen","canary","voxtral",
         "granite-speech","granite","qwen3","gigaam","sensevoice","cohere","fun-asr","nemotron","medasr",
@@ -203,7 +199,7 @@ def build(repo):
     cd = info.card_data.to_dict() if info.card_data else {}
     s = slug(repo)
     cur = CURATION.get(s, {})
-    b = dict(cd.get("transcribe_cpp") or {});  b.update(OVERRIDES.get(s, {}))
+    b = cd.get("transcribe_cpp") or {}
     langs = cd.get("language") or []
 
     files = gguf_files(repo, info.siblings)
