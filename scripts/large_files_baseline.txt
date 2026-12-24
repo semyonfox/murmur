@@ -1,10 +1,6 @@
 apps/android/app/src/main/java/dev/local/murmur/AppSettings.kt
-apps/android/app/src/main/java/dev/local/murmur/CleanupClient.kt
 apps/android/app/src/main/java/dev/local/murmur/LectureService.kt
 apps/android/app/src/main/java/dev/local/murmur/MurmurAccessibilityService.kt
-apps/android/app/src/main/java/dev/local/murmur/ui/CleanupScreen.kt
-apps/android/app/src/main/java/dev/local/murmur/ui/LectureDetailScreen.kt
-apps/android/app/src/main/java/dev/local/murmur/ui/SettingsScreens.kt
 apps/desktop/README.md
 apps/desktop/src-tauri/build.rs
 apps/desktop/src-tauri/nsis/installer.nsi
