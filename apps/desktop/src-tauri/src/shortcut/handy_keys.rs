@@ -348,8 +348,9 @@ impl HandyKeysState {
         debug!("Recording loop ended");
     }
 
-    pub fn stop_recording(&self) -> Result<(), String> {
-        self.is_recording.store(false, Ordering::SeqCst);
+    /// Returns whether a recording was running.
+    pub fn stop_recording(&self) -> Result<bool, String> {
+        let was_recording = self.is_recording.swap(false, Ordering::SeqCst);
         self.recording_running.store(false, Ordering::SeqCst);
 
         {
@@ -368,7 +369,7 @@ impl HandyKeysState {
         }
 
         debug!("Stopped handy-keys recording mode");
-        Ok(())
+        Ok(was_recording)
     }
 }
 
@@ -566,10 +567,13 @@ pub fn stop_handy_keys_recording(app: AppHandle) -> Result<(), String> {
         .try_state::<HandyKeysState>()
         .ok_or("HandyKeysState not initialized")?;
 
-    // Restore shortcuts from settings regardless of how recording ended.
-    // A commit has already registered the new binding via change_binding;
-    // re-registering it here fails cleanly and is ignored.
-    let result = state.stop_recording();
-    super::resume_all_shortcuts(&app);
-    result
+    // Restore shortcuts from settings however recording ended, but only for the
+    // call that ended it. The editor stops again when it unmounts.
+    match state.stop_recording() {
+        Ok(false) => Ok(()),
+        result => {
+            super::resume_all_shortcuts(&app);
+            result.map(|_| ())
+        }
+    }
 }
