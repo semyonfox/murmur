@@ -23,6 +23,7 @@ mod memory;
 mod migration;
 mod native_i18n;
 mod overlay;
+mod paste_last;
 mod paste_tx;
 pub mod portable;
 mod secrets;
@@ -897,6 +898,8 @@ pub fn run(cli_args: CliArgs) {
                 signal_handle::send_transcription_input(app, "transcribe", "CLI");
             } else if args.iter().any(|a| a == "--cancel") {
                 crate::utils::cancel_current_operation(app);
+            } else if args.iter().any(|a| a == "--paste-last") {
+                paste_last::paste_last_transcript(app);
             } else {
                 // A second process was launched without remote-control flags
                 // (e.g. the binary run from a shell). On macOS, relaunching the

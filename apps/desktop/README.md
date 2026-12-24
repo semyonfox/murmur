@@ -139,7 +139,7 @@ On Hyprland, the full settings window asks the compositor to float it at 680 by 
 
 Text insertion and shortcuts have their own compositor requirements. The inherited integration can use `wl-copy` from `wl-clipboard` and typing helpers such as `wtype`, with other helpers for different sessions. Advanced settings expose paste and typing-tool choices. Some helpers require additional input permissions. No compositor configuration or input permissions are changed by this project setup.
 
-The executable also accepts `--toggle-transcription`, `--toggle-post-process` and `--cancel` for commands sent to a running instance. These can be used for a manually configured compositor binding when the in-app shortcut backend is unsuitable.
+The executable also accepts `--toggle-transcription`, `--toggle-post-process`, `--cancel` and `--paste-last` for commands sent to a running instance. `--paste-last` inserts the newest dictation again with the usual insertion settings, for when focus moved or a paste failed. It does nothing while a recording is running. These can be used for a manually configured compositor binding when the in-app shortcut backend is unsuitable.
 
 Hyprland's client list reported the settings window as a floating 680×570 native Wayland surface. A synthetic press of the configured shortcut started the microphone stream and created a `gtk-layer-shell` indicator; releasing it removed the indicator without a crash. Fractional scaling, multiple monitors, focus handling, desktop portals, clipboard restoration and insertion into different toolkits still need real desktop testing. Windows and macOS native overlays and insertion also remain untested in this fork.
 

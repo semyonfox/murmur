@@ -24,6 +24,10 @@ pub struct CliArgs {
     #[arg(long)]
     pub cancel: bool,
 
+    /// Insert the last dictation again (sent to running instance)
+    #[arg(long)]
+    pub paste_last: bool,
+
     /// Enable debug mode with verbose logging
     #[arg(long)]
     pub debug: bool,
