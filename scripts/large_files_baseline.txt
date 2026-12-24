@@ -12,11 +12,9 @@ apps/desktop/src-tauri/src/actions.rs
 apps/desktop/src-tauri/src/audio_toolkit/audio/recorder.rs
 apps/desktop/src-tauri/src/audio_toolkit/text.rs
 apps/desktop/src-tauri/src/clipboard.rs
-apps/desktop/src-tauri/src/cloud_stt.rs
 apps/desktop/src-tauri/src/lib.rs
 apps/desktop/src-tauri/src/llm_client.rs
 apps/desktop/src-tauri/src/managers/audio.rs
-apps/desktop/src-tauri/src/managers/history.rs
 apps/desktop/src-tauri/src/managers/model.rs
 apps/desktop/src-tauri/src/managers/transcription.rs
 apps/desktop/src-tauri/src/overlay.rs
