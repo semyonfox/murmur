@@ -112,12 +112,11 @@ pub fn change_binding(
     id: String,
     binding: String,
 ) -> Result<BindingResponse, String> {
-    // Reject empty bindings — every shortcut should have a value
-    if binding.trim().is_empty() {
+    let mut settings = settings::get_settings(&app);
+    let clearing = binding.trim().is_empty();
+    if clearing && id != "paste_last" {
         return Err("Binding cannot be empty".to_string());
     }
-
-    let mut settings = settings::get_settings(&app);
 
     // Get the binding to modify, or create it from defaults if it doesn't exist
     let binding_to_modify = match settings.bindings.get(&id) {
@@ -166,8 +165,12 @@ pub fn change_binding(
         error!("change_binding error: {}", error_msg);
     }
 
-    if let Err(e) = validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
-    {
+    let validation = if clearing {
+        Ok(())
+    } else {
+        validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
+    };
+    if let Err(e) = validation {
         warn!("change_binding validation error: {}", e);
         restore_registration(&app, &binding_to_modify);
         return Err(e);
@@ -439,6 +442,9 @@ fn register_all_shortcuts_for_implementation(
             .get(id)
             .cloned()
             .unwrap_or_else(|| default_binding.clone());
+        if binding.is_unset() {
+            continue;
+        }
 
         // Validate the shortcut for the target implementation
         if let Err(e) =

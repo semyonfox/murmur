@@ -86,6 +86,13 @@ pub struct ShortcutBinding {
     pub current_binding: String,
 }
 
+impl ShortcutBinding {
+    /// Optional shortcuts have no keys until the user picks some.
+    pub fn is_unset(&self) -> bool {
+        self.current_binding.trim().is_empty()
+    }
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Type)]
 pub struct LLMPrompt {
     pub id: String,
@@ -1009,6 +1016,16 @@ pub fn get_default_settings() -> AppSettings {
             description: "Cancels the current recording.".to_string(),
             default_binding: "escape".to_string(),
             current_binding: "escape".to_string(),
+        },
+    );
+    bindings.insert(
+        "paste_last".to_string(),
+        ShortcutBinding {
+            id: "paste_last".to_string(),
+            name: "Paste last dictation".to_string(),
+            description: "Inserts the newest dictation again.".to_string(),
+            default_binding: String::new(),
+            current_binding: String::new(),
         },
     );
 

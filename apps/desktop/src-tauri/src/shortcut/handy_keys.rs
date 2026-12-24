@@ -248,6 +248,9 @@ impl HandyKeysState {
     }
 
     pub fn register(&self, binding: &ShortcutBinding) -> Result<(), String> {
+        if binding.is_unset() {
+            return Ok(());
+        }
         let (tx, rx) = mpsc::channel();
         self.command_sender
             .lock()
@@ -264,6 +267,9 @@ impl HandyKeysState {
     }
 
     pub fn unregister(&self, binding: &ShortcutBinding) -> Result<(), String> {
+        if binding.is_unset() {
+            return Ok(());
+        }
         let (tx, rx) = mpsc::channel();
         self.command_sender
             .lock()
