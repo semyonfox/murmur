@@ -139,6 +139,8 @@ On Hyprland, the full settings window asks the compositor to float it at 680 by 
 
 On Hyprland, the Clipboard (Auto) insertion method reads the focused window's class with `hyprctl` and pastes with `Ctrl+Shift+V` in known terminals and `Ctrl+V` everywhere else. It cannot see a terminal panel inside an editor such as VS Code, so it uses `Ctrl+V` there. On other compositors and on X11 it always uses `Ctrl+V`. This method has not been tested on a real desktop yet.
 
+The Direct method types ordinary text, but it pastes any text that contains a line break in the same way as Clipboard (Auto). Typing a line break presses Enter, which could send a chat message or run a command.
+
 Text insertion and shortcuts have their own compositor requirements. The inherited integration can use `wl-copy` from `wl-clipboard` and typing helpers such as `wtype`, with other helpers for different sessions. Advanced settings expose paste and typing-tool choices. Some helpers require additional input permissions. No compositor configuration or input permissions are changed by this project setup.
 
 The executable also accepts `--toggle-transcription`, `--toggle-post-process` and `--cancel` for commands sent to a running instance. These can be used for a manually configured compositor binding when the in-app shortcut backend is unsuitable.

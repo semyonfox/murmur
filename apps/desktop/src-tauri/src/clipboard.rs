@@ -812,7 +812,18 @@ pub(crate) fn send_return_key(enigo: &mut Enigo, key_type: AutoSubmitKey) -> Res
     Ok(())
 }
 
-fn resolve_paste_method(method: PasteMethod) -> PasteMethod {
+// typing a line break presses enter, which can send a chat message or run a
+// command, so text with line breaks is pasted instead
+fn avoid_typed_enter(method: PasteMethod, text: &str) -> PasteMethod {
+    if method == PasteMethod::Direct && text.contains(['\r', '\n']) {
+        PasteMethod::MatchApp
+    } else {
+        method
+    }
+}
+
+fn resolve_paste_method(method: PasteMethod, text: &str) -> PasteMethod {
+    let method = avoid_typed_enter(method, text);
     if method != PasteMethod::MatchApp {
         return method;
     }
@@ -829,7 +840,7 @@ fn should_send_auto_submit(auto_submit: bool, paste_method: PasteMethod) -> bool
 
 pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
     let settings = get_settings(&app_handle);
-    let paste_method = resolve_paste_method(settings.paste_method);
+    let paste_method = resolve_paste_method(settings.paste_method, &text);
     let paste_delay_ms = settings.paste_delay_ms;
     let paste_delay_after_ms = settings.paste_delay_after_ms;
 
@@ -1048,6 +1059,24 @@ e.g. 28:1 28:0 means pressing on the Enter button on a standard US keyboard.
     fn auto_submit_requires_setting_enabled() {
         assert!(!should_send_auto_submit(false, PasteMethod::CtrlV));
         assert!(!should_send_auto_submit(false, PasteMethod::Direct));
+    }
+
+    #[test]
+    fn direct_typing_never_receives_line_breaks() {
+        for text in ["one\ntwo", "one\r\ntwo", "one\n"] {
+            assert_eq!(
+                avoid_typed_enter(PasteMethod::Direct, text),
+                PasteMethod::MatchApp
+            );
+        }
+        assert_eq!(
+            avoid_typed_enter(PasteMethod::Direct, "one two"),
+            PasteMethod::Direct
+        );
+        assert_eq!(
+            avoid_typed_enter(PasteMethod::ExternalScript, "one\ntwo"),
+            PasteMethod::ExternalScript
+        );
     }
 
     #[test]
