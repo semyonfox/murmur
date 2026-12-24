@@ -260,6 +260,21 @@ export const LocalModels: React.FC = () => {
     );
   }
 
+  const renderModelCard = (model: ModelInfo, showRecommended: boolean) => (
+    <ModelCard
+      key={model.id}
+      model={model}
+      status={getModelStatus(model.id)}
+      onSelect={handleModelSelect}
+      onDownload={handleModelDownload}
+      onDelete={handleModelDelete}
+      onCancel={handleModelCancel}
+      downloadProgress={getDownloadProgress(model.id)}
+      downloadSpeed={getDownloadSpeed(model.id)}
+      showRecommended={showRecommended}
+    />
+  );
+
   return (
     <div className="w-full space-y-4">
       <div className="relative">
@@ -413,20 +428,7 @@ export const LocalModels: React.FC = () => {
               </div>
             </div>
           </div>
-          {downloadedModels.map((model: ModelInfo) => (
-            <ModelCard
-              key={model.id}
-              model={model}
-              status={getModelStatus(model.id)}
-              onSelect={handleModelSelect}
-              onDownload={handleModelDownload}
-              onDelete={handleModelDelete}
-              onCancel={handleModelCancel}
-              downloadProgress={getDownloadProgress(model.id)}
-              downloadSpeed={getDownloadSpeed(model.id)}
-              showRecommended={false}
-            />
-          ))}
+          {downloadedModels.map((model) => renderModelCard(model, false))}
         </div>
 
         {/* the catalog is long, so it stays folded until asked for or searched */}
@@ -454,20 +456,7 @@ export const LocalModels: React.FC = () => {
               >
                 {t("settings.models.availableModels")}
               </h2>
-              {availableModels.map((model: ModelInfo) => (
-                <ModelCard
-                  key={model.id}
-                  model={model}
-                  status={getModelStatus(model.id)}
-                  onSelect={handleModelSelect}
-                  onDownload={handleModelDownload}
-                  onDelete={handleModelDelete}
-                  onCancel={handleModelCancel}
-                  downloadProgress={getDownloadProgress(model.id)}
-                  downloadSpeed={getDownloadSpeed(model.id)}
-                  showRecommended={true}
-                />
-              ))}
+              {availableModels.map((model) => renderModelCard(model, true))}
             </div>
           )}
         {filteredModels.length === 0 && (

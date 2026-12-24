@@ -47,7 +47,7 @@ Android treats `dev.local.murmur` and `ie.semyon.murmur` as separate apps. Versi
 
 ### Sideloaded updates
 
-Home has **Check for updates**. A build with an update feed checks once when the app opens and can download a verified APK before opening Android's installer. Android asks the user to allow installs from Murmur and to confirm the update. The voice bubble must be off before installation. The updater never runs a silent installation.
+About has **Check for updates**. A build with an update feed also checks once when the app opens, and Home then shows a new version. Murmur downloads and verifies the APK before opening Android's installer. Android asks the user to allow installs from Murmur and to confirm the update. The voice bubble pauses during installation and comes back on the new version. A lecture has to finish first. The updater never runs a silent installation.
 
 The feed is a public `android-update.json` asset in GitHub Releases. Builds point to `semyonfox/murmur` by default. Override the URL at build time for another release channel:
 
@@ -81,7 +81,7 @@ Increase `versionCode` for each release. Use the same application ID and signing
 
 The current updater is for sideloaded builds. A future Google Play build should use Play's in-app update API and omit `REQUEST_INSTALL_PACKAGES` from its manifest.
 
-Use JDK 17 or later and Android SDK Platform 36. The Gradle wrapper is pinned to 9.9.1 and verifies its distribution checksum.
+Use JDK 17 or later and Android SDK Platform 37. The Gradle wrapper is pinned to 9.9.1 and verifies its distribution checksum.
 
 ```bash
 git submodule update --init apps/android/native/whisper.cpp

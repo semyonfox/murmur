@@ -198,7 +198,6 @@ fn resume_media(players: &[String]) {
 
 const WHISPER_SAMPLE_RATE: usize = 16000;
 
-
 #[derive(Clone, Debug)]
 pub enum RecordingState {
     Idle,
@@ -268,7 +267,6 @@ struct MicrophoneResolution {
     device: Option<cpal::Device>,
     unavailable_selected_microphone: Option<String>,
 }
-
 
 fn create_audio_recorder(
     backend: VadBackend,
@@ -345,7 +343,6 @@ fn create_audio_recorder(
 
     Ok(recorder)
 }
-
 
 /// One recording session's first-sample notification. Waiting on this never
 /// blocks the shortcut coordinator: callers hand it to a dedicated worker.
