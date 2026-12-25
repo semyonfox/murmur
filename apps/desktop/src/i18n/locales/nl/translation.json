@@ -176,10 +176,15 @@
         "none": "Geen sneltoetsen geconfigureerd",
         "notFound": "Sneltoets niet gevonden",
         "pressKeys": "Druk op toetsen...",
+        "unset": "Niet ingesteld",
         "bindings": {
           "transcribe": {
             "name": "Sneltoets voor dicteren",
             "description": "De sneltoets om je stem op te nemen en te transcriberen."
+          },
+          "paste_last": {
+            "name": "Laatste dictaat plakken",
+            "description": "Voegt je nieuwste dictaat opnieuw in."
           },
           "cancel": {
             "name": "Sneltoets voor annuleren",

@@ -197,10 +197,15 @@
         "none": "Nessuna scorciatoia configurata",
         "notFound": "Scorciatoia non trovata",
         "pressKeys": "Premi i tasti...",
+        "unset": "Non impostata",
         "bindings": {
           "transcribe": {
             "name": "Scorciatoia Trascrizione",
             "description": "La scorciatoia da tastiera per registrare e trascrivere la tua voce."
+          },
+          "paste_last": {
+            "name": "Incolla l'ultima dettatura",
+            "description": "Inserisce di nuovo la dettatura più recente."
           },
           "cancel": {
             "name": "Scorciatoia Annulla",

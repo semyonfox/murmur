@@ -176,10 +176,15 @@
         "none": "Nenhum atalho configurado",
         "notFound": "Atalho não encontrado",
         "pressKeys": "Pressione as teclas...",
+        "unset": "Não definido",
         "bindings": {
           "transcribe": {
             "name": "Atalho de Transcrição",
             "description": "O atalho de teclado para gravar e transcrever sua voz."
+          },
+          "paste_last": {
+            "name": "Colar o último ditado",
+            "description": "Insere novamente o ditado mais recente."
           },
           "cancel": {
             "name": "Atalho de Cancelar",

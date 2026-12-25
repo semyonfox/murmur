@@ -176,10 +176,15 @@
         "none": "No hi ha cap drecera configurada",
         "notFound": "No s'ha trobat la drecera",
         "pressKeys": "Premeu les tecles...",
+        "unset": "Sense definir",
         "bindings": {
           "transcribe": {
             "name": "Drecera de transcripció",
             "description": "La drecera de teclat per enregistrar i transcriure la vostra veu."
+          },
+          "paste_last": {
+            "name": "Enganxa l'últim dictat",
+            "description": "Torna a inserir el dictat més recent."
           },
           "cancel": {
             "name": "Drecera de cancel·lació",

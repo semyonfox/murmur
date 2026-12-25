@@ -197,10 +197,15 @@
         "none": "Aucun raccourci configuré",
         "notFound": "Raccourci non trouvé",
         "pressKeys": "Appuyez sur les touches...",
+        "unset": "Non défini",
         "bindings": {
           "transcribe": {
             "name": "Raccourci de Transcription",
             "description": "Le raccourci clavier pour enregistrer et transcrire votre voix."
+          },
+          "paste_last": {
+            "name": "Coller la dernière dictée",
+            "description": "Insère à nouveau la dictée la plus récente."
           },
           "cancel": {
             "name": "Raccourci d'Annulation",

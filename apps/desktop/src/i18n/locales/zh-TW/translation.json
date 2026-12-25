@@ -176,10 +176,15 @@
         "none": "未設定快捷鍵",
         "notFound": "未找到快捷鍵",
         "pressKeys": "請按鍵...",
+        "unset": "未設定",
         "bindings": {
           "transcribe": {
             "name": "轉錄快捷鍵",
             "description": "用於錄製和轉錄語音的鍵盤快捷鍵"
+          },
+          "paste_last": {
+            "name": "貼上上次聽寫",
+            "description": "再次插入最新的聽寫內容。"
           },
           "cancel": {
             "name": "取消快捷鍵",

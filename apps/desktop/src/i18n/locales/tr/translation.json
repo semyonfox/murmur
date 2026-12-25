@@ -197,10 +197,15 @@
         "none": "Kısayol yapılandırılmadı",
         "notFound": "Kısayol bulunamadı",
         "pressKeys": "Tuşlara basın...",
+        "unset": "Ayarlanmadı",
         "bindings": {
           "transcribe": {
             "name": "Transkripsiyon Kısayolu",
             "description": "Sesinizi kaydetmek ve metne dönüştürmek için klavye kısayolu."
+          },
+          "paste_last": {
+            "name": "Son dikteyi yapıştır",
+            "description": "En yeni dikteyi yeniden ekler."
           },
           "cancel": {
             "name": "İptal Kısayolu",
