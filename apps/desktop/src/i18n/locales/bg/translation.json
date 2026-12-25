@@ -865,7 +865,16 @@
       "count": "Запазени термини: {{count}}",
       "noMatches": "Няма съвпадащи думи.",
       "title": "Вашите думи",
-      "description": "Използват се от разпознаването на устройството и от редактирането с ИИ за правилно изписване на необичайни имена и термини."
+      "description": "Използват се от разпознаването на устройството и от редактирането с ИИ за правилно изписване на необичайни имена и термини.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

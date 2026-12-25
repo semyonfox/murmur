@@ -865,7 +865,16 @@
       "count": "{{count}} शब्द सेव हैं",
       "noMatches": "कोई मिलता-जुलता शब्द नहीं मिला।",
       "title": "आपके शब्द",
-      "description": "डिवाइस पर पहचान और AI से टेक्स्ट सुधार, दोनों इसका इस्तेमाल असामान्य नामों और शब्दों की सही वर्तनी के लिए करते हैं।"
+      "description": "डिवाइस पर पहचान और AI से टेक्स्ट सुधार, दोनों इसका इस्तेमाल असामान्य नामों और शब्दों की सही वर्तनी के लिए करते हैं।",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

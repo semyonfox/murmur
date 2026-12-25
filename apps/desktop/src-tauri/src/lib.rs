@@ -797,6 +797,8 @@ pub fn run(cli_args: CliArgs) {
             commands::transcription::unload_model_manually,
             commands::history::get_history_entries,
             commands::history::get_history_stats,
+            commands::history::suggest_dictionary_words,
+            commands::history::dismiss_dictionary_suggestion,
             commands::openrouter_usage::get_openrouter_key_usage,
             commands::history::export_history_archive,
             commands::history::toggle_history_entry_saved,

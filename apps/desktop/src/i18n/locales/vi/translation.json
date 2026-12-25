@@ -865,7 +865,16 @@
       "count": "Đã lưu {{count}} thuật ngữ",
       "noMatches": "Không có từ phù hợp.",
       "title": "Từ của bạn",
-      "description": "Được nhận dạng trên thiết bị và chỉnh sửa văn bản bằng AI dùng để viết đúng tên riêng và thuật ngữ ít gặp."
+      "description": "Được nhận dạng trên thiết bị và chỉnh sửa văn bản bằng AI dùng để viết đúng tên riêng và thuật ngữ ít gặp.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

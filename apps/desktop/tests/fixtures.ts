@@ -55,6 +55,7 @@ export const sampleModel: ModelInfo = {
 interface FixtureOptions {
   settings?: AppSettings;
   history?: HistoryEntry[];
+  suggestions?: string[];
   models?: ModelInfo[];
   historyFailure?: "returned" | "thrown";
   historyDelayMs?: number;
@@ -146,6 +147,10 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
             case "complete_onboarding":
               settings.onboarding_completed = true;
               return null;
+            case "suggest_dictionary_words":
+              return (fixture.suggestions ?? []).filter(
+                (word) => !settings.custom_words?.includes(word),
+              );
             case "update_custom_words": {
               const words = args.words;
               if (

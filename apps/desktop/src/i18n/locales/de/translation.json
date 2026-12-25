@@ -865,7 +865,16 @@
       "count": "{{count}} Begriffe gespeichert",
       "noMatches": "Keine passenden Wörter.",
       "title": "Ihre Wörter",
-      "description": "Wird von der Erkennung auf dem Gerät und von der KI-Textkorrektur genutzt, um ungewöhnliche Namen und Begriffe richtig zu schreiben."
+      "description": "Wird von der Erkennung auf dem Gerät und von der KI-Textkorrektur genutzt, um ungewöhnliche Namen und Begriffe richtig zu schreiben.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

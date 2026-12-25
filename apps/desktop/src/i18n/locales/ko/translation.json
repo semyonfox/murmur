@@ -865,7 +865,16 @@
       "count": "용어 {{count}}개 저장됨",
       "noMatches": "일치하는 단어가 없습니다.",
       "title": "내 단어",
-      "description": "기기 내 음성 인식과 AI 텍스트 다듬기에서 흔하지 않은 이름과 용어를 표기할 때 사용됩니다."
+      "description": "기기 내 음성 인식과 AI 텍스트 다듬기에서 흔하지 않은 이름과 용어를 표기할 때 사용됩니다.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {
