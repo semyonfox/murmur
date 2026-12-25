@@ -1130,6 +1130,20 @@
       "metricCards": "Dicteerstatistiekkaarten",
       "noAudioShort": "Geen bewaarde audio",
       "noAudio": "Er zijn geen bewaarde opnames met audio, dus het opgenomen tempo en de minuten kunnen niet worden berekend. Deze week is nog bezig."
+    },
+    "snippets": {
+      "title": "Snippets",
+      "description": "Say only these words, with nothing before or after, and Murmur inserts your saved text instead. In a longer sentence they stay as spoken.",
+      "trigger": "When I say",
+      "triggerExample": "my email",
+      "text": "Insert this text",
+      "add": "Add snippet",
+      "save": "Save snippet",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}"
     }
   }
 }

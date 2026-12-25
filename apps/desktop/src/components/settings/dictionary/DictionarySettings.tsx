@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SettingsGroup } from "../../ui/SettingsGroup";
 import { CustomWords } from "../CustomWords";
 import { SuggestedWords } from "../SuggestedWords";
+import { Snippets } from "./Snippets";
 
 export const DictionarySettings: React.FC = () => {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ export const DictionarySettings: React.FC = () => {
         <CustomWords descriptionMode="tooltip" grouped />
         <SuggestedWords />
       </SettingsGroup>
+      <Snippets />
     </div>
   );
 };

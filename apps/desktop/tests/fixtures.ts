@@ -161,6 +161,9 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
               settings.custom_words = words;
               return null;
             }
+            case "update_snippets":
+              settings.snippets = args.snippets as AppSettings["snippets"];
+              return null;
             case "get_available_models":
               return fixture.models ?? [];
             case "get_current_model":

@@ -1130,6 +1130,20 @@
       "metricCards": "음성 입력 통계 카드",
       "noAudioShort": "보관된 오디오 없음",
       "noAudio": "오디오가 포함된 보관 녹음이 없어 녹음 속도와 시간을 계산할 수 없습니다. 이번 주는 아직 진행 중입니다."
+    },
+    "snippets": {
+      "title": "Snippets",
+      "description": "Say only these words, with nothing before or after, and Murmur inserts your saved text instead. In a longer sentence they stay as spoken.",
+      "trigger": "When I say",
+      "triggerExample": "my email",
+      "text": "Insert this text",
+      "add": "Add snippet",
+      "save": "Save snippet",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}"
     }
   }
 }

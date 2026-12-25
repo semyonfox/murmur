@@ -1130,6 +1130,20 @@
       "metricCards": "Thẻ thống kê nhập bằng giọng nói",
       "noAudioShort": "Không có âm thanh được giữ lại",
       "noAudio": "Không có bản ghi âm nào được giữ lại kèm âm thanh, nên không thể tính tốc độ và số phút ghi âm. Tuần này vẫn đang diễn ra."
+    },
+    "snippets": {
+      "title": "Snippets",
+      "description": "Say only these words, with nothing before or after, and Murmur inserts your saved text instead. In a longer sentence they stay as spoken.",
+      "trigger": "When I say",
+      "triggerExample": "my email",
+      "text": "Insert this text",
+      "add": "Add snippet",
+      "save": "Save snippet",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}"
     }
   }
 }

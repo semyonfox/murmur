@@ -466,3 +466,19 @@ test("a suggested word is only saved after choosing Add", async ({
     .toEqual([{ words: ["Niamh"] }]);
   await expect(page.getByRole("button", { name: "Add Niamh" })).toHaveCount(0);
 });
+
+test("a snippet can be added, changed and deleted", async ({ page }) => {
+  await installFixture(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Dictionary", exact: true }).click();
+  await page.getByLabel("When I say").fill("my email");
+  await page.getByLabel("Insert this text").fill("niamh@example.com");
+  await page.getByRole("button", { name: "Add snippet" }).click();
+  await page.getByRole("button", { name: "Edit my email" }).click();
+  await page.getByLabel("Insert this text").fill("niamh@example.org");
+  await page.getByRole("button", { name: "Save snippet" }).click();
+  await expect(page.getByText("niamh@example.org")).toBeVisible();
+  await expect(page.getByText("niamh@example.com")).toHaveCount(0);
+  await page.getByRole("button", { name: "Delete my email" }).click();
+  await expect(page.getByText("niamh@example.org")).toHaveCount(0);
+});

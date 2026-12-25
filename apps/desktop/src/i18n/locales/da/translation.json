@@ -1130,6 +1130,20 @@
       "metricCards": "Kort med dikteringsstatistik",
       "noAudioShort": "Ingen bevaret lyd",
       "noAudio": "Der er ingen bevarede optagelser med lyd, så målt tempo og minutter kan ikke beregnes. Denne uge er stadig i gang."
+    },
+    "snippets": {
+      "title": "Snippets",
+      "description": "Say only these words, with nothing before or after, and Murmur inserts your saved text instead. In a longer sentence they stay as spoken.",
+      "trigger": "When I say",
+      "triggerExample": "my email",
+      "text": "Insert this text",
+      "add": "Add snippet",
+      "save": "Save snippet",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}"
     }
   }
 }

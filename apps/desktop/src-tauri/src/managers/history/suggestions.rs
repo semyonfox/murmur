@@ -41,7 +41,7 @@ impl HistoryManager {
         let known: HashSet<String> = known.iter().map(|word| word.to_lowercase()).collect();
         let mut statement = conn.prepare(
             "SELECT transcription_text, post_processed_text FROM transcription_history
-             WHERE post_processed_text IS NOT NULL
+             WHERE post_processed_text IS NOT NULL AND post_process_prompt IS NOT NULL
                AND title NOT LIKE 'Lecture · %' AND title NOT LIKE 'Import · %'
              ORDER BY timestamp DESC LIMIT ?1",
         )?;
