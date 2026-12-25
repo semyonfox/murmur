@@ -59,8 +59,11 @@ pub trait ShortcutAction: Send + Sync {
     fn stop(&self, app: &AppHandle, binding_id: &str, shortcut_str: &str);
 }
 
+/// The text around the cursor, read while the user is still speaking.
+type NearbyText = tauri::async_runtime::JoinHandle<Option<String>>;
+
 struct TranscribeAction {
-    settings_by_binding: Mutex<HashMap<String, AppSettings>>,
+    sessions_by_binding: Mutex<HashMap<String, (AppSettings, Option<NearbyText>)>>,
 }
 
 async fn complete_unless_cancelled<F, C>(operation: F, is_cancelled: C) -> Option<F::Output>
@@ -169,7 +172,8 @@ pub(crate) async fn process_transcription_output(
     post_process: bool,
 ) -> ProcessedTranscription {
     let settings = get_settings(app);
-    process_transcription_output_with_settings(app, &settings, transcription, post_process).await
+    process_transcription_output_with_settings(app, &settings, transcription, post_process, None)
+        .await
 }
 
 async fn process_transcription_output_with_settings(
@@ -177,6 +181,7 @@ async fn process_transcription_output_with_settings(
     settings: &AppSettings,
     transcription: &Recognition,
     post_process: bool,
+    nearby: Option<NearbyText>,
 ) -> ProcessedTranscription {
     let mut final_text = transcription.text().to_string();
     let mut post_process_prompt = None;
@@ -195,7 +200,12 @@ async fn process_transcription_output_with_settings(
     if let Some(text) = crate::snippets::find(&settings.snippets, &final_text) {
         final_text = text.to_string();
     } else if post_process && !is_blank_transcription(&final_text) {
-        let failure = match post_process_transcription(settings, &final_text).await {
+        let nearby = match nearby {
+            Some(reading) => reading.await.ok().flatten(),
+            None => None,
+        };
+        let cleaned = post_process_transcription(settings, &final_text, nearby.as_deref()).await;
+        let failure = match cleaned {
             Ok((text, prompt)) => {
                 final_text = text;
                 post_process_prompt = prompt;
@@ -253,13 +263,23 @@ fn live_endpoint(
         })
 }
 
+#[cfg(target_os = "linux")]
+fn read_nearby_text(app: Option<String>) -> Option<NearbyText> {
+    app.map(|app| tauri::async_runtime::spawn(crate::nearby_text::read(app)))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn read_nearby_text(_app: Option<String>) -> Option<NearbyText> {
+    None
+}
+
 impl ShortcutAction for TranscribeAction {
     fn start(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
         let start_time = Instant::now();
         debug!("TranscribeAction::start called for binding: {}", binding_id);
 
         let mut settings = get_settings(app);
-        crate::app_modes::apply_to_focused_app(&mut settings);
+        let nearby_app = crate::app_modes::apply_to_focused_app(&mut settings);
 
         let tm = app.state::<Arc<TranscriptionManager>>();
         let rm = app.state::<Arc<AudioRecordingManager>>();
@@ -336,10 +356,10 @@ impl ShortcutAction for TranscribeAction {
         let audio_feedback = settings.audio_feedback;
         match rm.try_start_recording(&binding_id, vad_policy, settings.audio_feedback) {
             Ok(readiness) => {
-                self.settings_by_binding
+                self.sessions_by_binding
                     .lock()
                     .unwrap_or_else(|poisoned| poisoned.into_inner())
-                    .insert(binding_id.clone(), settings);
+                    .insert(binding_id.clone(), (settings, read_nearby_text(nearby_app)));
                 debug!(
                     "Recording request accepted in {:?}; waiting for first microphone samples",
                     recording_start_time.elapsed()
@@ -491,13 +511,13 @@ impl ShortcutAction for TranscribeAction {
         // spinner while the stream finalizes. Non-streaming paths use the
         // compact transcribing pill (None no-ops in show_*).
         let binding_id = binding_id.to_string();
-        let captured_settings = self
-            .settings_by_binding
+        let session = self
+            .sessions_by_binding
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
             .remove(&binding_id);
-        let settings_missing = captured_settings.is_none();
-        let session_settings = captured_settings.unwrap_or_else(|| get_settings(app));
+        let settings_missing = session.is_none();
+        let (session_settings, nearby) = session.unwrap_or_else(|| (get_settings(app), None));
         let use_endpoint = session_settings.stt_source == SttSource::Endpoint;
         let post_process = session_settings.post_process_enabled;
         let style = session_settings.overlay_style;
@@ -686,6 +706,7 @@ impl ShortcutAction for TranscribeAction {
                                     &session_settings,
                                     &transcription,
                                     post_process,
+                                    nearby,
                                 ),
                                 || rm.was_cancelled_since(cancel_generation),
                             )
@@ -904,7 +925,7 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
     map.insert(
         "transcribe".to_string(),
         Arc::new(TranscribeAction {
-            settings_by_binding: Mutex::new(HashMap::new()),
+            sessions_by_binding: Mutex::new(HashMap::new()),
         }) as Arc<dyn ShortcutAction>,
     );
     map.insert(

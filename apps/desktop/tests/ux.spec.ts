@@ -500,6 +500,13 @@ test("an open app can be given its own tone", async ({ page }) => {
       { modes: [{ app: "discord", formality: null }] },
       { modes: [{ app: "discord", formality: 1 }] },
     ]);
+  const nearby = page.getByRole("checkbox", {
+    name: /^Use text near the cursor/,
+  });
+  await expect(nearby).not.toBeChecked();
+  await nearby.check();
+  await page.getByRole("button", { name: "Try it in discord" }).click();
+  await expect(page.getByText("Hi Niamh, the regatta")).toBeVisible();
   await page.getByRole("button", { name: "Remove discord" }).click();
   await expect(
     page.getByRole("button", { name: /^Tone in discord/ }),

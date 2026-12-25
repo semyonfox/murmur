@@ -38,6 +38,8 @@ struct Client {
 #[derive(Deserialize)]
 pub struct ActiveWindow {
     address: String,
+    #[serde(default)]
+    pub pid: u32,
     pub class: String,
     #[serde(rename = "initialClass")]
     initial_class: String,
@@ -45,7 +47,7 @@ pub struct ActiveWindow {
 
 impl ActiveWindow {
     // some terminals let a launcher rename the class, so the first one counts too
-    fn is_terminal(&self) -> bool {
+    pub fn is_terminal(&self) -> bool {
         TERMINAL_CLASSES.iter().any(|known| {
             self.class.eq_ignore_ascii_case(known) || self.initial_class.eq_ignore_ascii_case(known)
         })

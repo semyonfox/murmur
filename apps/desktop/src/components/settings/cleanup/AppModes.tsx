@@ -5,6 +5,7 @@ import { useSettings } from "../../../hooks/useSettings";
 import { Button } from "../../ui/Button";
 import { Dropdown } from "../../ui/Dropdown";
 import { SettingsGroup } from "../../ui/SettingsGroup";
+import { NearbyText } from "./NearbyText";
 
 const NO_CLEANUP = "none";
 
@@ -39,37 +40,54 @@ export const AppModes: React.FC<AppModesProps> = ({ tones }) => {
       description={t("murmur.appModes.description")}
     >
       {modes.map((mode) => (
-        <div key={mode.app} className="flex items-center gap-2 px-4 py-3">
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">
-            {mode.app}
-          </span>
-          <Dropdown
-            label={t("murmur.appModes.toneFor", { app: mode.app })}
-            options={options}
-            selectedValue={mode.formality?.toString() ?? NO_CLEANUP}
-            disabled={busy}
-            onSelect={(value) =>
-              save(
-                modes.map((old) =>
-                  old.app === mode.app
-                    ? {
-                        ...old,
-                        formality: value === NO_CLEANUP ? null : Number(value),
-                      }
-                    : old,
-                ),
-              )
-            }
-          />
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            onClick={() => save(modes.filter((old) => old.app !== mode.app))}
-            aria-label={t("murmur.appModes.removeNamed", { app: mode.app })}
-          >
-            {t("murmur.appModes.remove")}
-          </Button>
+        <div key={mode.app} className="space-y-2 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate text-sm font-medium">
+              {mode.app}
+            </span>
+            <Dropdown
+              label={t("murmur.appModes.toneFor", { app: mode.app })}
+              options={options}
+              selectedValue={mode.formality?.toString() ?? NO_CLEANUP}
+              disabled={busy}
+              onSelect={(value) =>
+                save(
+                  modes.map((old) =>
+                    old.app === mode.app
+                      ? {
+                          ...old,
+                          formality:
+                            value === NO_CLEANUP ? null : Number(value),
+                        }
+                      : old,
+                  ),
+                )
+              }
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={() => save(modes.filter((old) => old.app !== mode.app))}
+              aria-label={t("murmur.appModes.removeNamed", { app: mode.app })}
+            >
+              {t("murmur.appModes.remove")}
+            </Button>
+          </div>
+          {mode.formality !== null && (
+            <NearbyText
+              app={mode.app}
+              enabled={mode.read_nearby ?? false}
+              disabled={busy}
+              onChange={(read_nearby) =>
+                save(
+                  modes.map((old) =>
+                    old.app === mode.app ? { ...old, read_nearby } : old,
+                  ),
+                )
+              }
+            />
+          )}
         </div>
       ))}
       <div className="px-4 py-3">

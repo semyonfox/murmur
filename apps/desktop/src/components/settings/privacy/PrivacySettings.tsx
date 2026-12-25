@@ -102,6 +102,10 @@ export const PrivacySettings: React.FC = () => {
     provider?.id === "apple_intelligence" ||
     isLoopbackEndpoint(provider?.base_url ?? "");
   const cleanupLeaves = cleanupOn && !cleanupIsLocal;
+  const nearbyApps = (settings?.app_modes ?? [])
+    .filter((mode) => mode.read_nearby && mode.formality !== null)
+    .map((mode) => mode.app)
+    .join(", ");
   const retention = settings?.recording_retention_period ?? "never";
   const change = t("murmur.privacy.change", { defaultValue: "Change" });
 
@@ -202,6 +206,20 @@ export const PrivacySettings: React.FC = () => {
           target="cleanup"
           actionLabel={change}
         />
+        {cleanupOn && nearbyApps && (
+          <SummaryRow
+            leavesDevice={cleanupLeaves}
+            title={t("murmur.nearbyText.privacyTitle")}
+            detail={t(
+              cleanupIsLocal
+                ? "murmur.nearbyText.privacyLocal"
+                : "murmur.nearbyText.privacyCloud",
+              { apps: nearbyApps },
+            )}
+            target="cleanup"
+            actionLabel={change}
+          />
+        )}
       </SettingsGroup>
 
       <SettingsGroup

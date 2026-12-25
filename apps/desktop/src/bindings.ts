@@ -50,6 +50,7 @@ export const commands = {
 	updateAppModes: (modes: AppMode[], options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("update_app_modes", { modes }, options)),
 	/**  Apps with an open window, or none where Murmur can't see which app is focused. */
 	listOpenApps: (options?: InvokeOptions) => __TAURI_INVOKE<string[] | null>("list_open_apps", undefined, options),
+	previewNearbyText: (appName: string, options?: InvokeOptions) => typedError<string, string>(__TAURI_INVOKE("preview_nearby_text", { appName }, options)),
 	/**
 	 *  Temporarily unregister all bindings while the user is recording a
 	 *  shortcut in the UI. This avoids firing actions while keys are recorded.
@@ -211,6 +212,8 @@ export type AppMode = {
 	app: string,
 	/**  The tone from 1 to 5, or none to insert what was heard without AI cleanup. */
 	formality: number | null,
+	/**  Send cleanup a little of the text around the cursor in this app. */
+	read_nearby?: boolean,
 };
 
 export type AppSettings = {

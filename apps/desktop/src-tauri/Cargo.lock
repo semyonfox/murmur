@@ -3637,6 +3637,7 @@ dependencies = [
  "whatlang",
  "windows 0.62.2",
  "winreg",
+ "zbus 5.19.0",
 ]
 
 [[package]]
