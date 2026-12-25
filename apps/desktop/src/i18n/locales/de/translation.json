@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "Zwischenablage (Strg+Umschalt+V)",
           "clipboardShiftInsert": "Zwischenablage (Umschalt+Einfg)",
           "clipboardMatchApp": "Zwischenablage (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Direkt",
           "none": "Keine",
           "externalScript": "Externes Skript"

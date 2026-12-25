@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "Pano (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Pano (Shift+Insert)",
           "clipboardMatchApp": "Pano (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Doğrudan",
           "none": "Yok",
           "externalScript": "Harici Betik"

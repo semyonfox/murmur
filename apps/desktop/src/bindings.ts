@@ -519,7 +519,7 @@ export type PaginatedHistory = {
 	has_more: boolean,
 };
 
-export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script" | "match_app";
+export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script" | "match_app" | "input_method";
 
 export type PermissionAccess = "allowed" | "denied" | "unknown";
 

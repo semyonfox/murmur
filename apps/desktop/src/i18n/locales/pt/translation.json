@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "Área de Transferência (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Área de Transferência (Shift+Insert)",
           "clipboardMatchApp": "Área de Transferência (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Direto",
           "none": "Nenhum",
           "externalScript": "Script externo"

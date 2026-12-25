@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "Appunti (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Appunti (Shift+Insert)",
           "clipboardMatchApp": "Appunti (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Diretto",
           "none": "Nessuno",
           "externalScript": "Script esterno"

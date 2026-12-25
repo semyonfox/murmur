@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "Porta-retalls (Ctrl+Maj+V)",
           "clipboardShiftInsert": "Porta-retalls (Maj+Insert)",
           "clipboardMatchApp": "Porta-retalls (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Directe",
           "none": "Cap",
           "externalScript": "Script extern"

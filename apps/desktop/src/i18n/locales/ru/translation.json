@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "Буфер обмена (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Буфер обмена (Shift+Insert)",
           "clipboardMatchApp": "Буфер обмена (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Прямой",
           "none": "Нет",
           "externalScript": "Внешний скрипт"

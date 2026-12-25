@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "Portapapeles (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Portapapeles (Shift+Insert)",
           "clipboardMatchApp": "Portapapeles (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Directo",
           "none": "Ninguno",
           "externalScript": "Script externo"

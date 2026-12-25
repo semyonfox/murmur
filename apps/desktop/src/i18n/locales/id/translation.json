@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "Papan klip (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Papan klip (Shift+Insert)",
           "clipboardMatchApp": "Papan klip (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Langsung",
           "none": "Tidak Ada",
           "externalScript": "Skrip Eksternal"

@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "Schowek (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Schowek (Shift+Insert)",
           "clipboardMatchApp": "Schowek (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Bezpośrednio",
           "none": "Brak",
           "externalScript": "Skrypt zewnętrzny"

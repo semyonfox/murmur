@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "Urklipp (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Urklipp (Shift+Insert)",
           "clipboardMatchApp": "Urklipp (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Direkt",
           "none": "Ingen",
           "externalScript": "Externt skript"

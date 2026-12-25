@@ -341,6 +341,7 @@
           "clipboardCtrlShiftV": "क्लिपबोर्ड (Ctrl+Shift+V)",
           "clipboardShiftInsert": "क्लिपबोर्ड (Shift+Insert)",
           "clipboardMatchApp": "क्लिपबोर्ड (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "डायरेक्ट",
           "none": "कोई नहीं",
           "externalScript": "बाहरी स्क्रिप्ट"
