@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/utils/errorText";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
@@ -99,7 +100,7 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
           console.error("Failed to change binding:", error);
           toast.error(
             t("settings.general.shortcut.errors.set", {
-              error: String(error),
+              error: errorText(error),
             }),
           );
         }
@@ -228,7 +229,7 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
     } catch (error) {
       console.error("Failed to start recording:", error);
       toast.error(
-        t("settings.general.shortcut.errors.set", { error: String(error) }),
+        t("settings.general.shortcut.errors.set", { error: errorText(error) }),
       );
     }
   };

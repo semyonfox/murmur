@@ -698,6 +698,7 @@
     "modelLoadFailedUnknown": "model desconegut",
     "pasteFailedTitle": "No s'ha pogut enganxar el text",
     "pasteFailed": "No s'ha pogut enganxar el text a l'aplicació activa.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "La transcripció ha fallat"
   },
   "appLanguage": {

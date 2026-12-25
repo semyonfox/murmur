@@ -695,6 +695,7 @@
     "modelLoadFailedUnknown": "modello sconosciuto",
     "pasteFailedTitle": "Impossibile incollare il testo",
     "pasteFailed": "Non è stato possibile incollare il testo nell'applicazione attiva.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Trascrizione non riuscita"
   },
   "appLanguage": {

@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/utils/errorText";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { toast } from "sonner";
@@ -117,7 +118,7 @@ export const usePostProcessProviderState = (): PostProcessProviderState => {
             ...current,
             [keyStatusId]: null,
           }));
-          toast.error(`Could not check API key: ${String(error)}`);
+          toast.error(errorText(error));
         }
       });
 
@@ -179,7 +180,7 @@ export const usePostProcessProviderState = (): PostProcessProviderState => {
             }));
             if (configured) void fetchPostProcessModels(providerId);
           } catch (error) {
-            toast.error(`Could not check API key: ${String(error)}`);
+            toast.error(errorText(error));
           }
         }
       }
@@ -224,7 +225,7 @@ export const usePostProcessProviderState = (): PostProcessProviderState => {
         setApiKeyInputVersion((version) => version + 1);
         bumpApiKeysVersion();
       } catch (error) {
-        toast.error(`Could not update API key: ${String(error)}`);
+        toast.error(errorText(error));
       } finally {
         keyUpdateInFlight.current = false;
         setIsApiKeyUpdating(false);

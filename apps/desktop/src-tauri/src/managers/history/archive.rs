@@ -60,12 +60,18 @@ impl HistoryManager {
             return Err(anyhow!("Recordings path is not a directory"));
         }
         if destination.file_name().is_none() {
-            return Err(anyhow!("Choose a file path for the history archive"));
+            return Err(anyhow!("Choose a file name for the export."));
         }
         match fs::symlink_metadata(destination) {
-            Ok(_) => return Err(anyhow!("The archive destination already exists")),
+            Ok(_) => {
+                return Err(anyhow!(
+                    "A file with that name already exists. Choose another name."
+                ))
+            }
             Err(error) if error.kind() == ErrorKind::NotFound => {}
-            Err(error) => return Err(error).context("Cannot inspect archive destination"),
+            Err(error) => {
+                return Err(error).context("Could not write to that folder. Choose another one")
+            }
         }
 
         let parent = destination
@@ -190,7 +196,7 @@ fn append_archive_file<W: Write>(
     let mut contents = file.take(size);
     archive.append_data(&mut header, member, &mut contents)?;
     if contents.limit() != 0 || contents.get_ref().metadata()?.len() != size {
-        return Err(anyhow!("Archive source changed size while reading"));
+        return Err(anyhow!("A recording changed during the export. Wait for any dictation to finish, then try again."));
     }
     Ok(size)
 }

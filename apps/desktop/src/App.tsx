@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/utils/errorText";
 import {
   useEffect,
   useLayoutEffect,
@@ -202,40 +203,47 @@ function App() {
     const unlisten = listen<unknown>("cleanup-error", ({ payload }) => {
       const messages = {
         authentication: t("murmur.cleanup.errors.authentication", {
-          defaultValue: "Cleanup could not sign in. Check your API key.",
+          defaultValue:
+            "The cleanup provider refused your API key. Check the key in Settings.",
         }),
         credit: t("murmur.cleanup.errors.credit", {
           defaultValue:
-            "The cleanup provider is out of credit. Check its billing settings.",
+            "Your cleanup provider account is out of credit. Add credit, or use another provider.",
         }),
         rate_limit: t("murmur.cleanup.errors.rateLimit", {
           defaultValue:
-            "The cleanup provider is rate limiting requests. Try again later.",
+            "The cleanup provider's usage limit is reached. Wait a few minutes, then dictate again.",
         }),
         server: t("murmur.cleanup.errors.server", {
-          defaultValue: "The cleanup provider is unavailable. Try again later.",
+          defaultValue:
+            "The cleanup provider is having problems. Try again in a few minutes.",
         }),
         invalid_output: t("murmur.cleanup.errors.invalidOutput", {
-          defaultValue: "The cleanup provider returned an unusable transcript.",
+          defaultValue:
+            "The cleanup model gave an unusable reply. If it keeps happening, choose another model.",
         }),
         timeout: t("murmur.cleanup.errors.timeout", {
-          defaultValue: "The cleanup provider took too long to respond.",
+          defaultValue:
+            "The cleanup provider took too long. If it keeps happening, choose a faster model.",
         }),
         reasoning: t("murmur.cleanup.errors.reasoning", {
           defaultValue:
-            "This cleanup model cannot run with reasoning disabled. Choose another model.",
+            "This cleanup model can't run with reasoning off. Choose another model.",
         }),
         credential_store: t("murmur.cleanup.errors.credentialStore", {
-          defaultValue: "Cleanup could not access the system credential store.",
+          defaultValue:
+            "Could not reach your system's password store. Unlock it or start it, then try again.",
         }),
         configuration: t("murmur.cleanup.errors.configuration", {
           defaultValue:
-            "The cleanup request was rejected. Check the provider and model settings.",
+            "The cleanup provider refused the request. Check the provider and model in Settings.",
         }),
       };
       const descriptions = new Map(Object.entries(messages));
       toast.warning(
-        t("murmur.cleanup.failed", { defaultValue: "AI cleanup failed" }),
+        t("murmur.cleanup.failed", {
+          defaultValue: "Your text was not tidied up",
+        }),
         {
           description:
             typeof payload === "string" ? descriptions.get(payload) : undefined,
@@ -337,7 +345,7 @@ function App() {
       try {
         await invoke("complete_onboarding");
       } catch (error) {
-        toast.error(String(error));
+        toast.error(errorText(error));
         return;
       }
     }

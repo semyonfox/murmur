@@ -555,7 +555,7 @@ impl ShortcutAction for TranscribeAction {
                         error!("Recording settings snapshot missing; discarding audio");
                         let _ = ah.emit(
                             "transcription-error",
-                            "Recording settings were lost; please try again",
+                            "Murmur lost track of this recording's settings, so there is no text. Dictate it again.",
                         );
                         tm.cancel_stream();
                         utils::hide_recording_overlay(&ah);
@@ -806,7 +806,14 @@ impl ShortcutAction for TranscribeAction {
                             error!("Transcription failed: {}", err);
                             // Surface the failure to the UI (toast). The full
                             // message is also in murmur.log via the line above.
-                            let _ = ah.emit("transcription-error", err.to_string());
+                            let _ = ah.emit(
+                                "transcription-error",
+                                if pending_wav.is_some() {
+                                    format!("{err} Your recording is in History, where you can try it again.")
+                                } else {
+                                    format!("{err} Your recording was not saved, so dictate it again.")
+                                },
+                            );
                             // Save entry with empty text so user can retry
                             if let Some(wav) = pending_wav.as_mut() {
                                 if let Err(save_err) = hm.save_entry(

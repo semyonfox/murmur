@@ -65,6 +65,7 @@ interface FixtureOptions {
   recordingFailure?: boolean;
   credentialFailure?: boolean;
   bindingFailure?: boolean;
+  settingFailure?: boolean;
   lectureStatus?: LectureStatus;
 }
 
@@ -224,6 +225,9 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
                 week_over_week_percent: 36,
                 weeks: [],
               };
+            case "change_audio_feedback_setting":
+              if (fixture.settingFailure) throw "Synthetic setting error";
+              return null;
             case "change_binding":
               return fixture.bindingFailure
                 ? {

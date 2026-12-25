@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/utils/errorText";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { listen } from "@tauri-apps/api/event";
@@ -11,6 +12,7 @@ import type {
 } from "@/bindings";
 import { commands } from "@/bindings";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 
 interface SettingsStore {
   settings: Settings | null;
@@ -158,14 +160,12 @@ const settingUpdaters: {
       value as boolean,
     );
     if (result.status === "error") {
-      toast.error(result.error);
       throw new Error(result.error);
     }
   },
   post_process_formality: async (value) => {
     const result = await commands.setPostProcessFormality(value as number);
     if (result.status === "error") {
-      toast.error(result.error);
       throw new Error(result.error);
     }
   },
@@ -187,9 +187,6 @@ const settingUpdaters: {
   vad_backend: async (value) => {
     const result = await commands.changeVadBackendSetting(value as VadBackend);
     if (result.status === "error") {
-      // Rejected switches (e.g. mid-recording) roll the dropdown back via the
-      // throw below; the toast tells the user why.
-      toast.error(result.error);
       throw new Error(result.error);
     }
   },
@@ -336,7 +333,16 @@ export const useSettingsStore = create<SettingsStore>()(
 
         const updater = settingUpdaters[key];
         if (updater) {
-          await updater(value);
+          const result: unknown = await updater(value);
+          if (
+            typeof result === "object" &&
+            result !== null &&
+            "status" in result &&
+            result.status === "error" &&
+            "error" in result
+          ) {
+            throw new Error(String(result.error));
+          }
         } else if (key !== "bindings" && key !== "selected_model") {
           console.warn(`No handler for setting: ${String(key)}`);
         }
@@ -345,6 +351,9 @@ export const useSettingsStore = create<SettingsStore>()(
         if (settings) {
           set({ settings: { ...settings, [key]: originalValue } });
         }
+        toast.error(i18n.t("errors.settingFailedTitle"), {
+          description: errorText(error),
+        });
       } finally {
         setUpdating(updateKey, false);
       }

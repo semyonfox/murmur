@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/utils/errorText";
 import React, { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -118,7 +119,7 @@ export const GlobalShortcutInput: React.FC<GlobalShortcutInputProps> = ({
             console.error("Failed to change binding:", error);
             toast.error(
               t("settings.general.shortcut.errors.set", {
-                error: String(error),
+                error: errorText(error),
               }),
             );
           }

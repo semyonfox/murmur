@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/utils/errorText";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
@@ -130,7 +131,7 @@ export const SavedApiKeys: React.FC = () => {
         }),
       );
     } catch (error) {
-      toast.error(String(error));
+      toast.error(errorText(error));
     } finally {
       setRemoving(null);
     }

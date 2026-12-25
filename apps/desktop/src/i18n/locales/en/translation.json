@@ -103,7 +103,7 @@
       }
     },
     "errors": {
-      "selectModel": "Failed to select model"
+      "selectModel": "That model could not be used. Choose it again, or pick another one."
     },
     "permissions": {
       "title": "Permissions Required",
@@ -121,8 +121,8 @@
       "waiting": "Waiting...",
       "allGranted": "All set!",
       "errors": {
-        "checkFailed": "Failed to check permissions. Please try again.",
-        "requestFailed": "Failed to request permission. Please try again."
+        "checkFailed": "Could not check your permissions. Try again, or restart Murmur.",
+        "requestFailed": "Could not ask for permission. Open your system settings and allow Murmur there."
       }
     },
     "configureEndpoint": "Use a speech endpoint",
@@ -191,9 +191,9 @@
           }
         },
         "errors": {
-          "restore": "Failed to restore original shortcut",
-          "set": "Failed to set shortcut: {{error}}",
-          "reset": "Failed to reset shortcut to original value"
+          "restore": "Your old shortcut could not be turned back on. Set it again, or restart Murmur.",
+          "set": "That shortcut was not saved. {{error}}",
+          "reset": "The shortcut was not reset. Choose the keys yourself, or restart Murmur."
         }
       },
       "language": {
@@ -470,15 +470,15 @@
       "loading": "Loading history...",
       "empty": "No transcriptions yet. Start recording to build your history!",
       "copyToClipboard": "Copy transcription to clipboard",
-      "copyError": "Failed to copy transcription to clipboard.",
+      "copyError": "The text was not copied. Try again, or select it and copy it yourself.",
       "save": "Save transcription",
       "unsave": "Remove from saved",
       "delete": "Delete entry",
       "deleteError": "Couldn’t delete this dictation. It’s still saved. Try again.",
       "retranscribe": "Re-transcribe",
-      "retranscribeError": "Failed to re-transcribe. Please try again.",
+      "retranscribeError": "No new text was made. Check your speech model in Settings, then try again.",
       "transcribing": "Transcribing...",
-      "transcriptionFailed": "Transcription failed. You can re-transcribe using the retry icon."
+      "transcriptionFailed": "No text came from this recording. Use the retry icon to try again."
     },
     "debug": {
       "title": "Debug",
@@ -611,7 +611,7 @@
         "verdictSuspicious": "Modifier events arrived but no key events — something is suppressing keys even though Secure Input reports disabled. Please report this on GitHub.",
         "verdictOk": "Key events are reaching Murmur normally.",
         "verdictNoEvents": "No events captured — did you press any keys during the test?",
-        "failed": "Diagnostic failed: {{error}}"
+        "failed": "The keyboard check stopped ({{error}}). Close it and run it again."
       }
     },
     "about": {
@@ -683,22 +683,23 @@
     "openSettings": "Open System Settings"
   },
   "errors": {
-    "loadDirectory": "Error loading directory: {{error}}",
-    "micPermissionDeniedTitle": "Microphone Access Denied",
+    "loadDirectory": "Could not find this folder ({{error}}). Restart Murmur, then look again.",
+    "micPermissionDeniedTitle": "Murmur can't use your microphone",
     "micPermissionDenied": {
-      "generic": "Microphone access was denied by the operating system. Please grant microphone permission in your system settings.",
+      "generic": "Allow microphone access for Murmur in your system settings, then try again.",
       "windows": "Enable microphone access in Settings → Privacy & security → Microphone (including desktop app access).",
       "macos": "Grant microphone access in System Settings → Privacy & Security → Microphone.",
-      "linux": "Grant microphone access in your system's sound or privacy settings."
+      "linux": "Allow microphone access in your system's sound or privacy settings, then try again."
     },
-    "noInputDeviceTitle": "No Microphone Found",
-    "noInputDevice": "No audio input device was detected. Please connect a microphone or headset and try again.",
-    "recordingFailed": "Failed to start recording: {{error}}",
-    "modelLoadFailed": "Failed to load model: {{model}}",
-    "modelLoadFailedUnknown": "unknown model",
-    "pasteFailedTitle": "Failed to Paste Text",
-    "pasteFailed": "Text could not be pasted into the active application.",
-    "transcriptionFailedTitle": "Transcription Failed"
+    "noInputDeviceTitle": "No microphone found",
+    "noInputDevice": "Connect a microphone or headset, then try again.",
+    "recordingFailed": "Recording did not start ({{error}}). Check your microphone in Settings, then try again.",
+    "modelLoadFailed": "Could not load {{model}}",
+    "modelLoadFailedUnknown": "the speech model",
+    "pasteFailedTitle": "Your text was not inserted",
+    "pasteFailed": "Copy it from History, or click into a text box and dictate again.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
+    "transcriptionFailedTitle": "No text came from that recording"
   },
   "appLanguage": {
     "title": "Interface language",
@@ -725,23 +726,23 @@
     "recorderBlockedWithCulprit": "{{name}} may be blocking shortcut changes",
     "recorderBlockedNoCulprit": "macOS is temporarily blocking shortcut changes",
     "learnMore": "How to fix",
-    "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
+    "recorderBlocked": "macOS is hiding key presses, so the shortcut can't be changed. Fix the Secure Input warning first.",
     "dismiss": "Dismiss"
   },
   "murmur": {
     "cleanup": {
       "errors": {
-        "authentication": "Cleanup could not sign in. Check your API key.",
-        "credit": "The cleanup provider is out of credit. Check its billing settings.",
-        "rateLimit": "The cleanup provider is rate limiting requests. Try again later.",
-        "server": "The cleanup provider is unavailable. Try again later.",
-        "invalidOutput": "The cleanup provider returned an unusable transcript.",
-        "timeout": "The cleanup provider took too long to respond.",
-        "reasoning": "This cleanup model cannot run with reasoning disabled. Choose another model.",
-        "credentialStore": "Cleanup could not access the system credential store.",
-        "configuration": "The cleanup request was rejected. Check the provider and model settings."
+        "authentication": "The cleanup provider refused your API key. Check the key in Settings.",
+        "credit": "Your cleanup provider account is out of credit. Add credit, or use another provider.",
+        "rateLimit": "The cleanup provider's usage limit is reached. Wait a few minutes, then dictate again.",
+        "server": "The cleanup provider is having problems. Try again in a few minutes.",
+        "invalidOutput": "The cleanup model gave an unusable reply. If it keeps happening, choose another model.",
+        "timeout": "The cleanup provider took too long. If it keeps happening, choose a faster model.",
+        "reasoning": "This cleanup model can't run with reasoning off. Choose another model.",
+        "credentialStore": "Could not reach your system's password store. Unlock it or start it, then try again.",
+        "configuration": "The cleanup provider refused the request. Check the provider and model in Settings."
       },
-      "failed": "AI cleanup failed",
+      "failed": "Your text was not tidied up",
       "removeKey": "Remove key",
       "keyStatusUnknown": "Checking the system credential store…",
       "keyStored": "Key saved in the system credential store",
@@ -853,7 +854,7 @@
       }
     },
     "dictionary": {
-      "saveError": "Could not save this dictionary entry.",
+      "saveError": "That word was not saved. Try again, or restart Murmur.",
       "search": "Search saved words",
       "count": "{{count}} terms saved",
       "noMatches": "No matching words.",
@@ -869,18 +870,18 @@
         "confirmMessage": "Changing retention may permanently delete existing recordings and transcripts that exceed the new limit. Continue?",
         "confirmTitle": "Change history retention"
       },
-      "playbackError": "Recording playback is unavailable. Try Play again or recover the transcript above.",
+      "playbackError": "This recording won't play. Try Play again. The text above is still there.",
       "saveError": "Could not change whether this dictation is kept. Try again.",
-      "folderError": "Could not open the recordings folder. Your transcripts are still available here.",
+      "folderError": "The recordings folder did not open. Open it from your file manager. Your text is still here.",
       "archive": {
         "partial": "Archived {{count}} dictations, but {{missing}} recordings were already missing.",
         "complete": "Archived {{count}} dictations. Originals are unchanged.",
-        "error": "Could not export history.",
+        "error": "Your history was not exported. Choose another folder and try again.",
         "working": "Creating archive…",
         "action": "Export compressed archive",
         "note": "Lossless compression keeps the original WAV audio. The archive is not encrypted, and exporting never deletes local history."
       },
-      "loadError": "Could not load history. Your saved dictations have not been removed.",
+      "loadError": "Your history did not load, but nothing was deleted. Choose Retry loading.",
       "retryLoad": "Retry loading",
       "storage": {
         "title": "Storage and archive",
@@ -905,7 +906,7 @@
         "wpm": "wpm",
         "minutes": "min",
         "retainedOnly": "Based on retained history. Deleted dictations are not counted.",
-        "stale": "Could not refresh statistics. These figures may be out of date.",
+        "stale": "These figures may be old. Reopen this page to refresh them.",
         "loading": "Loading statistics…",
         "unavailable": "Statistics are unavailable right now.",
         "weeklyWords": "Words each week",
@@ -920,7 +921,7 @@
     "lectures": {
       "saved": "Lecture transcript saved in History",
       "imported": "Audio transcript saved in History",
-      "importFailed": "Import or transcription failed: {{error}}",
+      "importFailed": "That audio was not imported. {{error}}",
       "recordTitle": "Record a lecture",
       "recordDescription": "Capture from your microphone. The audio is saved as you record, then transcribed when you finish.",
       "finish": "Finish and transcribe",
@@ -1020,7 +1021,7 @@
       "keySaved": "Speech API key saved",
       "keyRemoved": "Speech API key removed",
       "saved": "Speech source saved",
-      "refreshFailed": "Speech source was saved, but settings could not be reloaded. Retry loading settings.",
+      "refreshFailed": "Your speech source was saved, but this page did not refresh. Use the retry button.",
       "title": "Speech recognition",
       "description": "Choose where your speech is turned into text.",
       "source": "Transcription source",
@@ -1093,7 +1094,7 @@
       "providerCost": "Provider cost",
       "openrouterKeys": "OpenRouter usage for your configured keys",
       "refresh": "Refresh",
-      "costStale": "Could not refresh provider usage. These figures may be out of date.",
+      "costStale": "These costs may be old. Check your internet connection, then reopen this page.",
       "costLoading": "Checking OpenRouter usage…",
       "costUnavailable": "OpenRouter usage is unavailable. Check your connection and key, then retry.",
       "noOpenrouterKey": "Add an OpenRouter speech key in Models or a cleanup key in Cleanup to see its usage here.",

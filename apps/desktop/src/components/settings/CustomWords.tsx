@@ -45,7 +45,8 @@ export const CustomWords: React.FC<CustomWordsProps> = React.memo(
         console.error("Failed to save custom dictionary:", error);
         toast.error(
           t("murmur.dictionary.saveError", {
-            defaultValue: "Could not save this dictionary entry.",
+            defaultValue:
+              "That word was not saved. Try again, or restart Murmur.",
           }),
         );
         return false;
