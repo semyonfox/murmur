@@ -438,3 +438,19 @@ test("narrow controls fit and every navigation destination stays reachable", asy
   ).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("narrow-history.png") });
 });
+
+test("a suggested word is only saved after choosing Add", async ({
+  page,
+}, testInfo) => {
+  await installFixture(page, { suggestions: ["Niamh", "PostgreSQL"] });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Dictionary", exact: true }).click();
+  await expect(page.getByText("Suggested words")).toBeVisible();
+  expect(await commandsCalled(page, "update_custom_words")).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath("suggestions.png") });
+  await page.getByRole("button", { name: "Add Niamh" }).click();
+  await expect
+    .poll(() => commandsCalled(page, "update_custom_words"))
+    .toEqual([{ words: ["Niamh"] }]);
+  await expect(page.getByRole("button", { name: "Add Niamh" })).toHaveCount(0);
+});

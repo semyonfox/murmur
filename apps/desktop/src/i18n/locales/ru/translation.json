@@ -858,7 +858,16 @@
       "count": "Сохранено терминов: {{count}}",
       "noMatches": "Подходящих слов нет.",
       "title": "Ваши слова",
-      "description": "Используются распознаванием на устройстве и редактированием с ИИ, чтобы правильно писать необычные имена и термины."
+      "description": "Используются распознаванием на устройстве и редактированием с ИИ, чтобы правильно писать необычные имена и термины.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

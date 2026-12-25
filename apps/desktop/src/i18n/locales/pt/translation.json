@@ -858,7 +858,16 @@
       "count": "{{count}} termos guardados",
       "noMatches": "Nenhuma palavra corresponde.",
       "title": "As suas palavras",
-      "description": "Usadas pelo reconhecimento no dispositivo e pela revisão por IA para escrever nomes e termos invulgares."
+      "description": "Usadas pelo reconhecimento no dispositivo e pela revisão por IA para escrever nomes e termos invulgares.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

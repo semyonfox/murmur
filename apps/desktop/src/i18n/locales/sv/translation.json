@@ -858,7 +858,16 @@
       "count": "{{count}} termer sparade",
       "noMatches": "Inga matchande ord.",
       "title": "Dina ord",
-      "description": "Används av igenkänning på enheten och av AI-textkorrigering för att stava ovanliga namn och termer."
+      "description": "Används av igenkänning på enheten och av AI-textkorrigering för att stava ovanliga namn och termer.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

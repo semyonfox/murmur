@@ -858,7 +858,16 @@
       "count": "{{count}} वटा शब्द सुरक्षित",
       "noMatches": "मिल्ने कुनै शब्द छैन।",
       "title": "तपाईंका शब्दहरू",
-      "description": "असामान्य नाम र शब्दहरूको हिज्जे मिलाउन डिभाइसभित्रको पहिचान र AI बाट पाठ सुधारले प्रयोग गर्छ।"
+      "description": "असामान्य नाम र शब्दहरूको हिज्जे मिलाउन डिभाइसभित्रको पहिचान र AI बाट पाठ सुधारले प्रयोग गर्छ।",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

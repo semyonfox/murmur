@@ -85,6 +85,7 @@
   "apps/desktop/src-tauri/src/main.rs": 8,
   "apps/desktop/src-tauri/src/managers/audio.rs": 147,
   "apps/desktop/src-tauri/src/managers/gguf_meta.rs": 59,
+  "apps/desktop/src-tauri/src/managers/history/suggestions.rs": 3,
   "apps/desktop/src-tauri/src/managers/history.rs": 6,
   "apps/desktop/src-tauri/src/managers/history/archive.rs": 15,
   "apps/desktop/src-tauri/src/managers/history/database.rs": 13,

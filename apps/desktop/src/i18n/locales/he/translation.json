@@ -858,7 +858,16 @@
       "count": "{{count}} מונחים שמורים",
       "noMatches": "אין מילים תואמות.",
       "title": "המילים שלך",
-      "description": "משמש את הזיהוי במכשיר ואת עריכת הטקסט באמצעות בינה מלאכותית כדי לאיית נכון שמות ומונחים חריגים."
+      "description": "משמש את הזיהוי במכשיר ואת עריכת הטקסט באמצעות בינה מלאכותית כדי לאיית נכון שמות ומונחים חריגים.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

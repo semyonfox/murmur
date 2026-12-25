@@ -36,6 +36,33 @@ pub async fn get_history_stats(
 
 #[tauri::command]
 #[specta::specta]
+pub async fn suggest_dictionary_words(
+    app: AppHandle,
+    history_manager: State<'_, Arc<HistoryManager>>,
+) -> Result<Vec<String>, String> {
+    let settings = crate::settings::get_settings(&app);
+    let mut known = settings.custom_words;
+    known.extend(settings.dismissed_word_suggestions);
+    let manager = Arc::clone(&history_manager);
+    tauri::async_runtime::spawn_blocking(move || manager.suggest_words(&known))
+        .await
+        .map_err(|error| format!("Could not look for word suggestions: {error}"))?
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn dismiss_dictionary_suggestion(app: AppHandle, word: String) -> Result<(), String> {
+    let mut settings = crate::settings::get_settings(&app);
+    if !settings.dismissed_word_suggestions.contains(&word) {
+        settings.dismissed_word_suggestions.push(word);
+        crate::settings::write_settings(&app, settings);
+    }
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn export_history_archive(
     history_manager: State<'_, Arc<HistoryManager>>,
     destination: String,

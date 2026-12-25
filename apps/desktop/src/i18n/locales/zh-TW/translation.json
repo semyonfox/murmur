@@ -858,7 +858,16 @@
       "count": "已儲存 {{count}} 個術語",
       "noMatches": "沒有相符的字詞。",
       "title": "你的字詞",
-      "description": "裝置端辨識和 AI 潤飾會用它來拼寫不常見的名稱和術語。"
+      "description": "裝置端辨識和 AI 潤飾會用它來拼寫不常見的名稱和術語。",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

@@ -2,6 +2,7 @@ mod archive;
 mod database;
 mod retention;
 mod stats;
+mod suggestions;
 
 pub use archive::ArchiveExportSummary;
 pub(crate) use database::UnsupportedHistoryVersion;
