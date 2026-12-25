@@ -141,6 +141,12 @@ Text insertion and shortcuts have their own compositor requirements. The inherit
 
 The executable also accepts `--toggle-transcription`, `--toggle-post-process` and `--cancel` for commands sent to a running instance. These can be used for a manually configured compositor binding when the in-app shortcut backend is unsuitable.
 
+On Linux, `murmur --status` prints `idle`, `recording`, `transcribing` or `off`. Add `--follow` to get a new line each time it changes, and `--json` for a line that Waybar's custom modules read as it is. It sends the state only, never your words. For example:
+
+```json
+"custom/murmur": { "exec": "murmur --status --follow --json", "return-type": "json" }
+```
+
 Hyprland's client list reported the settings window as a floating 680×570 native Wayland surface. A synthetic press of the configured shortcut started the microphone stream and created a `gtk-layer-shell` indicator; releasing it removed the indicator without a crash. Fractional scaling, multiple monitors, focus handling, desktop portals, clipboard restoration and insertion into different toolkits still need real desktop testing. Windows and macOS native overlays and insertion also remain untested in this fork.
 
 ## History and statistics

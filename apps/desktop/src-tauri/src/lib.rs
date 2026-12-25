@@ -30,6 +30,8 @@ mod secure_input;
 mod settings;
 mod shortcut;
 mod signal_handle;
+#[cfg(target_os = "linux")]
+pub mod status;
 mod transcription_coordinator;
 mod tray;
 mod utils;
@@ -254,6 +256,8 @@ fn initialize_core_logic(
     // (#1660) — see signal_handle.rs.
     #[cfg(unix)]
     signal_handle::setup_signal_handler(app_handle.clone());
+    #[cfg(target_os = "linux")]
+    status::serve();
 
     // The macOS activation policy for a start-hidden launch is applied before
     // the event loop runs (see `apply_startup_activation_policy`), not here:
