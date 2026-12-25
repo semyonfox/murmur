@@ -8,6 +8,14 @@ fn main() {
     let cli_args = CliArgs::parse();
 
     #[cfg(target_os = "linux")]
+    if cli_args.status {
+        std::process::exit(murmur_app_lib::status::print(
+            cli_args.follow,
+            cli_args.json,
+        ));
+    }
+
+    #[cfg(target_os = "linux")]
     {
         // the DMABUF renderer crashes on the proprietary nvidia driver
         // (https://github.com/tauri-apps/tauri/issues/9394), but WebKitGTK 2.54's
