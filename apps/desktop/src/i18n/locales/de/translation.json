@@ -197,10 +197,15 @@
         "none": "Keine Tastenkürzel konfiguriert",
         "notFound": "Tastenkürzel nicht gefunden",
         "pressKeys": "Tasten drücken...",
+        "unset": "Nicht festgelegt",
         "bindings": {
           "transcribe": {
             "name": "Transkriptions-Tastenkürzel",
             "description": "Das Tastenkürzel zum Aufnehmen und Transkribieren deiner Stimme."
+          },
+          "paste_last": {
+            "name": "Letztes Diktat einfügen",
+            "description": "Fügt das neueste Diktat erneut ein."
           },
           "cancel": {
             "name": "Abbrechen-Tastenkürzel",

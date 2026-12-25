@@ -176,10 +176,15 @@
         "none": "No shortcuts configured",
         "notFound": "Shortcut not found",
         "pressKeys": "Press keys...",
+        "unset": "Not set",
         "bindings": {
           "transcribe": {
             "name": "Dictation shortcut",
             "description": "The keyboard shortcut to record and transcribe your voice."
+          },
+          "paste_last": {
+            "name": "Paste last dictation",
+            "description": "Inserts your newest dictation again."
           },
           "cancel": {
             "name": "Cancel shortcut",

@@ -197,10 +197,15 @@
         "none": "Žádné zkratky nejsou nastavené",
         "notFound": "Zkratka nenalezena",
         "pressKeys": "Stiskněte klávesy...",
+        "unset": "Nenastaveno",
         "bindings": {
           "transcribe": {
             "name": "Zkratka přepisu",
             "description": "Klávesová zkratka pro nahrávání a přepis vašeho hlasu."
+          },
+          "paste_last": {
+            "name": "Vložit poslední diktát",
+            "description": "Znovu vloží nejnovější diktát."
           },
           "cancel": {
             "name": "Zkratka zrušení",

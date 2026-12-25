@@ -176,10 +176,15 @@
         "none": "Ingen genveje konfigureret",
         "notFound": "Genvej ikke fundet",
         "pressKeys": "Tryk på ønskede taster...",
+        "unset": "Ikke angivet",
         "bindings": {
           "transcribe": {
             "name": "Transskriptionsgenvej",
             "description": "Tastaturgenvejen til at optage og transskribere din stemme."
+          },
+          "paste_last": {
+            "name": "Indsæt seneste diktat",
+            "description": "Indsætter dit nyeste diktat igen."
           },
           "cancel": {
             "name": "Annulleringsgenvej",

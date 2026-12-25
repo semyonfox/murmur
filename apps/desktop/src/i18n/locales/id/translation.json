@@ -176,10 +176,15 @@
         "none": "Belum ada pintasan yang diatur",
         "notFound": "Pintasan tidak ditemukan",
         "pressKeys": "Tekan tombol...",
+        "unset": "Belum diatur",
         "bindings": {
           "transcribe": {
             "name": "Pintasan Transkripsi",
             "description": "Pintasan keyboard untuk merekam dan mentranskripsikan suara Anda."
+          },
+          "paste_last": {
+            "name": "Tempel dikte terakhir",
+            "description": "Menyisipkan kembali dikte terbaru."
           },
           "cancel": {
             "name": "Pintasan Batal",

@@ -197,10 +197,15 @@
         "none": "Brak skonfigurowanych skrótów",
         "notFound": "Nie znaleziono skrótu",
         "pressKeys": "Naciśnij klawisze...",
+        "unset": "Nie ustawiono",
         "bindings": {
           "transcribe": {
             "name": "Skrót transkrypcji",
             "description": "Skrót klawiaturowy do nagrywania i transkrypcji głosu."
+          },
+          "paste_last": {
+            "name": "Wklej ostatnie dyktowanie",
+            "description": "Ponownie wstawia najnowsze dyktowanie."
           },
           "cancel": {
             "name": "Skrót anulowania",

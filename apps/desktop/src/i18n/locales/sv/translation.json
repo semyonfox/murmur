@@ -176,10 +176,15 @@
         "none": "Inga kortkommandon konfigurerade",
         "notFound": "Kortkommando hittades inte",
         "pressKeys": "Tryck på tangenter...",
+        "unset": "Inte angivet",
         "bindings": {
           "transcribe": {
             "name": "Kortkommando för transkribering",
             "description": "Kortkommandot för att spela in och transkribera din röst."
+          },
+          "paste_last": {
+            "name": "Klistra in senaste dikteringen",
+            "description": "Infogar den senaste dikteringen igen."
           },
           "cancel": {
             "name": "Kortkommando för att avbryta",

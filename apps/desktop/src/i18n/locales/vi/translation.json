@@ -197,10 +197,15 @@
         "none": "Chưa cấu hình phím tắt",
         "notFound": "Không tìm thấy phím tắt",
         "pressKeys": "Nhấn phím...",
+        "unset": "Chưa đặt",
         "bindings": {
           "transcribe": {
             "name": "Phím tắt chuyển đổi",
             "description": "Phím tắt để ghi âm và chuyển đổi giọng nói của bạn."
+          },
+          "paste_last": {
+            "name": "Dán lần đọc gần nhất",
+            "description": "Chèn lại nội dung đọc mới nhất."
           },
           "cancel": {
             "name": "Phím tắt hủy",

@@ -197,10 +197,15 @@
         "none": "未配置快捷键",
         "notFound": "未找到快捷键",
         "pressKeys": "请按键...",
+        "unset": "未设置",
         "bindings": {
           "transcribe": {
             "name": "转录快捷键",
             "description": "用于录制和转录语音的键盘快捷键。"
+          },
+          "paste_last": {
+            "name": "粘贴上次听写",
+            "description": "再次插入最新的听写内容。"
           },
           "cancel": {
             "name": "取消快捷键",

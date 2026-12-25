@@ -197,10 +197,15 @@
         "none": "No hay atajos configurados",
         "notFound": "Atajo no encontrado",
         "pressKeys": "Presiona teclas...",
+        "unset": "Sin definir",
         "bindings": {
           "transcribe": {
             "name": "Atajo de transcripción",
             "description": "El atajo de teclado para grabar y transcribir tu voz."
+          },
+          "paste_last": {
+            "name": "Pegar el último dictado",
+            "description": "Vuelve a insertar el dictado más reciente."
           },
           "cancel": {
             "name": "Atajo de cancelar",

@@ -234,7 +234,7 @@ export const GlobalShortcutInput: React.FC<GlobalShortcutInputProps> = ({
 
   const currentShortcut = binding.current_binding
     ? formatKeyCombination(binding.current_binding, osType)
-    : t("murmur.dictation.shortcut.unset", { defaultValue: "Not set" });
+    : t("settings.general.shortcut.unset");
   const translatedName = t(
     `settings.general.shortcut.bindings.${shortcutId}.name`,
     binding.name,
