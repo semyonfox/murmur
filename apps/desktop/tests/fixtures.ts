@@ -57,6 +57,7 @@ interface FixtureOptions {
   history?: HistoryEntry[];
   suggestions?: string[];
   openApps?: string[];
+  newVersion?: string;
   models?: ModelInfo[];
   historyFailure?: "returned" | "thrown";
   historyDelayMs?: number;
@@ -169,6 +170,15 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
               return fixture.openApps ?? null;
             case "preview_nearby_text":
               return "Hi Niamh, the regatta entries close on Friday.";
+            case "get_update_support":
+              return {
+                available: fixture.newVersion !== undefined,
+                last_update_failed: false,
+              };
+            case "check_for_update":
+              return fixture.newVersion;
+            case "install_update":
+              throw "The download couldn't be confirmed as a real Murmur release, so it was not installed. You still have your current version.";
             case "update_app_modes":
               settings.app_modes = args.modes as AppSettings["app_modes"];
               return null;

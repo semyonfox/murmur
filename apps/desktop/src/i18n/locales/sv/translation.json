@@ -1165,6 +1165,18 @@
       "privacyTitle": "Text near the cursor",
       "privacyCloud": "A little of the text around the cursor is sent for cleanup with each dictation in: {{apps}}.",
       "privacyLocal": "A little of the text around the cursor is used for cleanup on this computer, in: {{apps}}."
+    },
+    "updates": {
+      "title": "Updates",
+      "description": "Murmur only looks for a new version when you ask.",
+      "check": "Check for updates",
+      "checking": "Checking…",
+      "newest": "You have the newest version.",
+      "found": "Version {{version}} is available.",
+      "install": "Install and restart",
+      "installing": "Downloading. Murmur will restart by itself.",
+      "failedTitle": "Murmur was not updated",
+      "rolledBack": "The new version did not start, so your old version and history are back."
     }
   }
 }

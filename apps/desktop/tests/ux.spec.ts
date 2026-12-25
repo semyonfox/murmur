@@ -512,3 +512,18 @@ test("an open app can be given its own tone", async ({ page }) => {
     page.getByRole("button", { name: /^Tone in discord/ }),
   ).toHaveCount(0);
 });
+
+test("an update is only installed when asked, and a refusal is explained", async ({
+  page,
+}) => {
+  await installFixture(page, { newVersion: "0.2.0" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "About", exact: true }).click();
+  await page.getByRole("button", { name: "Check for updates" }).click();
+  await expect(page.getByText("Version 0.2.0 is available.")).toBeVisible();
+  expect(await commandsCalled(page, "install_update")).toEqual([]);
+  await page.getByRole("button", { name: "Install and restart" }).click();
+  await expect(
+    page.getByText(/couldn't be confirmed as a real Murmur release/),
+  ).toBeVisible();
+});
