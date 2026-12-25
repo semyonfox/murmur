@@ -47,6 +47,9 @@ export const commands = {
 	setPostProcessSelectedPrompt: (id: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_post_process_selected_prompt", { id }, options)),
 	updateCustomWords: (words: string[], options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("update_custom_words", { words }, options)),
 	updateSnippets: (snippets: Snippet[], options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("update_snippets", { snippets }, options)),
+	updateAppModes: (modes: AppMode[], options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("update_app_modes", { modes }, options)),
+	/**  Apps with an open window, or none where Murmur can't see which app is focused. */
+	listOpenApps: (options?: InvokeOptions) => __TAURI_INVOKE<string[] | null>("list_open_apps", undefined, options),
 	/**
 	 *  Temporarily unregister all bindings while the user is recording a
 	 *  shortcut in the UI. This avoids firing actions while keys are recorded.
@@ -202,6 +205,14 @@ export const events = {
 export type LectureStatus = { state: "idle" } | { state: "recording"; started_at: number } | { state: "working"; progress: LectureProgress | null };
 export type LectureProgress = { completed: number; total: number };
 
+/**  How cleanup behaves while one app has the focus. */
+export type AppMode = {
+	/**  The window class, such as "kitty". */
+	app: string,
+	/**  The tone from 1 to 5, or none to insert what was heard without AI cleanup. */
+	formality: number | null,
+};
+
 export type AppSettings = {
 	/**
 	 *  Internal settings schema marker for one-time migrations. Fresh installs
@@ -275,6 +286,7 @@ export type AppSettings = {
 	auto_submit_key?: AutoSubmitKey,
 	post_process_enabled?: boolean,
 	post_process_formality?: number,
+	app_modes?: AppMode[],
 	post_process_provider_id?: string,
 	post_process_providers?: PostProcessProvider[],
 	post_process_models?: { [key in string]: string },

@@ -36,9 +36,9 @@ struct Client {
 }
 
 #[derive(Deserialize)]
-struct ActiveWindow {
+pub struct ActiveWindow {
     address: String,
-    class: String,
+    pub class: String,
     #[serde(rename = "initialClass")]
     initial_class: String,
 }
@@ -52,25 +52,38 @@ impl ActiveWindow {
     }
 }
 
-/// The focused window's address if it is a terminal. None when the focused
-/// window is unknown, including on other compositors.
-pub fn focused_terminal() -> Option<String> {
+/// None when the focused window is unknown, including on other compositors.
+pub fn focused_window() -> Option<ActiveWindow> {
     std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE")?;
     let output = Command::new("hyprctl")
         .args(["-j", "activewindow"])
         .output();
     match output {
-        Ok(output) if output.status.success() => {
-            serde_json::from_slice::<ActiveWindow>(&output.stdout)
-                .ok()
-                .filter(ActiveWindow::is_terminal)
-                .map(|window| window.address)
-        }
+        Ok(output) if output.status.success() => serde_json::from_slice(&output.stdout).ok(),
         _ => {
             log::warn!("Could not read the focused window from Hyprland");
             None
         }
     }
+}
+
+/// The focused window's address if it is a terminal.
+pub fn focused_terminal() -> Option<String> {
+    focused_window()
+        .filter(ActiveWindow::is_terminal)
+        .map(|window| window.address)
+}
+
+pub fn open_apps() -> Option<Vec<String>> {
+    std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE")?;
+    let mut apps: Vec<String> = clients()?
+        .into_iter()
+        .filter(|client| client.pid != std::process::id() && !client.class.is_empty())
+        .map(|client| client.class)
+        .collect();
+    apps.sort_by_key(|app| app.to_lowercase());
+    apps.dedup();
+    Some(apps)
 }
 
 pub fn float_main_window() {
@@ -95,7 +108,7 @@ pub fn float_main_window() {
     });
 }
 
-fn main_client() -> Option<Client> {
+fn clients() -> Option<Vec<Client>> {
     let output = Command::new("hyprctl")
         .args(["-j", "clients"])
         .output()
@@ -104,12 +117,13 @@ fn main_client() -> Option<Client> {
         return None;
     }
 
-    serde_json::from_slice::<Vec<Client>>(&output.stdout)
-        .ok()?
-        .into_iter()
-        .find(|client| {
-            client.pid == std::process::id() && client.class.eq_ignore_ascii_case("murmur")
-        })
+    serde_json::from_slice(&output.stdout).ok()
+}
+
+fn main_client() -> Option<Client> {
+    clients()?.into_iter().find(|client| {
+        client.pid == std::process::id() && client.class.eq_ignore_ascii_case("murmur")
+    })
 }
 
 fn set_compact_floating_window() -> bool {

@@ -14,6 +14,7 @@ import { Input } from "../../ui/Input";
 import { FillerWordRemoval } from "../FillerWordRemoval";
 import { PostProcessingToggle } from "../PostProcessingToggle";
 import { useSettings } from "../../../hooks/useSettings";
+import { AppModes } from "./AppModes";
 import { CleanupModel } from "./CleanupModel";
 import { usePostProcessProviderState } from "../PostProcessingSettingsApi/usePostProcessProviderState";
 
@@ -414,6 +415,8 @@ export const CleanupSettings: React.FC = () => {
           </fieldset>
         </SettingContainer>
       </SettingsGroup>
+
+      <AppModes tones={formalityOptions} />
 
       <SettingsGroup
         title={t("murmur.cleanup.instructions.title", {

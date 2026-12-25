@@ -137,6 +137,7 @@ const settingUpdaters: {
     commands.changeOverlayPositionSetting(value as string),
   debug_mode: (value) => commands.changeDebugModeSetting(value as boolean),
   custom_words: (value) => commands.updateCustomWords(value as string[]),
+  app_modes: (value) => commands.updateAppModes(value ?? []),
   snippets: (value) => commands.updateSnippets(value ?? []),
   word_correction_threshold: (value) =>
     commands.changeWordCorrectionThresholdSetting(value as number),
