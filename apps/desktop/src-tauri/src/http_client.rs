@@ -21,7 +21,9 @@ fn build() -> Result<Client, String> {
         .pool_idle_timeout(POOL_IDLE_TIMEOUT)
         .redirect(reqwest::redirect::Policy::none())
         .build()
-        .map_err(|_| "Could not create the HTTP client".to_string())
+        .map_err(|_| {
+            "Could not set up the network connection. Restart Murmur, then try again.".to_string()
+        })
 }
 
 /// Requests set their own deadline, the client only bounds the connect.

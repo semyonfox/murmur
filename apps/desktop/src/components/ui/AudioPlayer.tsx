@@ -341,7 +341,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         <p role="alert" className="text-sm">
           {t("murmur.history.playbackError", {
             defaultValue:
-              "Recording playback is unavailable. Try Play again or recover the transcript above.",
+              "This recording won't play. Try Play again. The text above is still there.",
           })}
         </p>
       )}

@@ -195,7 +195,7 @@ async fn provider_errors_do_not_echo_response_or_key() {
         .unwrap_err()
         .to_string();
     server.await.unwrap();
-    assert!(error.contains("authentication failed"));
+    assert!(error.contains("refused your API key"));
     assert!(!error.contains("private recording secret"));
     assert!(!error.contains("test-key"));
 }
@@ -224,5 +224,5 @@ async fn refuses_oversized_responses() {
         .unwrap_err()
         .to_string();
     server.await.unwrap();
-    assert!(error.contains("too large"));
+    assert!(error.contains("far too much data"));
 }

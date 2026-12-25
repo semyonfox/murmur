@@ -197,10 +197,15 @@
         "none": "No hay atajos configurados",
         "notFound": "Atajo no encontrado",
         "pressKeys": "Presiona teclas...",
+        "unset": "Sin definir",
         "bindings": {
           "transcribe": {
             "name": "Atajo de transcripción",
             "description": "El atajo de teclado para grabar y transcribir tu voz."
+          },
+          "paste_last": {
+            "name": "Pegar el último dictado",
+            "description": "Vuelve a insertar el dictado más reciente."
           },
           "cancel": {
             "name": "Atajo de cancelar",
@@ -335,6 +340,8 @@
           "clipboard": "Portapapeles ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Portapapeles (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Portapapeles (Shift+Insert)",
+          "clipboardMatchApp": "Portapapeles (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Directo",
           "none": "Ninguno",
           "externalScript": "Script externo"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "modelo desconocido",
     "pasteFailedTitle": "Error al pegar el texto",
     "pasteFailed": "No se pudo pegar el texto en la aplicación activa.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Error de transcripción"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} términos guardados",
       "noMatches": "No hay palabras que coincidan.",
       "title": "Tus palabras",
-      "description": "Lo usan el reconocimiento en el dispositivo y la corrección con IA para escribir bien nombres y términos poco comunes."
+      "description": "Lo usan el reconocimiento en el dispositivo y la corrección con IA para escribir bien nombres y términos poco comunes.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

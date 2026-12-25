@@ -67,6 +67,14 @@ export const PasteMethodSetting: React.FC<PasteMethodProps> = React.memo(
 
       if (osType === "linux") {
         options.push({
+          value: "match_app",
+          label: t("settings.advanced.pasteMethod.options.clipboardMatchApp"),
+        });
+        options.push({
+          value: "input_method",
+          label: t("settings.advanced.pasteMethod.options.inputMethod"),
+        });
+        options.push({
           value: "external_script",
           label: t("settings.advanced.pasteMethod.options.externalScript"),
         });

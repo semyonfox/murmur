@@ -176,10 +176,15 @@
         "none": "Ingen genveje konfigureret",
         "notFound": "Genvej ikke fundet",
         "pressKeys": "Tryk på ønskede taster...",
+        "unset": "Ikke angivet",
         "bindings": {
           "transcribe": {
             "name": "Transskriptionsgenvej",
             "description": "Tastaturgenvejen til at optage og transskribere din stemme."
+          },
+          "paste_last": {
+            "name": "Indsæt seneste diktat",
+            "description": "Indsætter dit nyeste diktat igen."
           },
           "cancel": {
             "name": "Annulleringsgenvej",
@@ -335,6 +340,8 @@
           "clipboard": "Udklipsholder ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Udklipsholder (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Udklipsholder (Shift+Insert)",
+          "clipboardMatchApp": "Udklipsholder (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Direkte",
           "none": "Ingen",
           "externalScript": "Eksternt script"
@@ -698,6 +705,7 @@
     "modelLoadFailedUnknown": "ukendt model",
     "pasteFailedTitle": "Kunne ikke indsætte tekst",
     "pasteFailed": "Teksten kunne ikke indsættes i det aktive program.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Transskription mislykkedes"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} termer gemt",
       "noMatches": "Ingen matchende ord.",
       "title": "Dine ord",
-      "description": "Bruges af genkendelse på enheden og af tekstrettelse med AI til at stave usædvanlige navne og termer."
+      "description": "Bruges af genkendelse på enheden og af tekstrettelse med AI til at stave usædvanlige navne og termer.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

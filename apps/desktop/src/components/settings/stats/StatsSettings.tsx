@@ -240,7 +240,7 @@ export const StatsSettings: React.FC = () => {
           >
             {t("murmur.history.stats.stale", {
               defaultValue:
-                "Could not refresh statistics. These figures may be out of date.",
+                "These figures may be old. Reopen this page to refresh them.",
             })}
           </p>
         )}

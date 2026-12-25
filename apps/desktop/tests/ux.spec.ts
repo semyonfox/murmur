@@ -212,7 +212,7 @@ for (const failure of ["returned", "thrown"] as const) {
     await installFixture(page, { historyFailure: failure });
     await openHistory(page);
     await expect(page.getByRole("alert")).toContainText(
-      "Could not load history",
+      "Your history did not load",
     );
     await expect(page.getByText("No transcriptions yet")).toHaveCount(0);
     await page.getByRole("button", { name: "Retry loading" }).click();
@@ -222,6 +222,18 @@ for (const failure of ["returned", "thrown"] as const) {
     await page.screenshot({ path: testInfo.outputPath("history-error.png") });
   });
 }
+
+test("a setting that fails to save goes back and says so", async ({ page }) => {
+  await installFixture(page, { settingFailure: true });
+  await page.goto("/");
+  const sounds = page.getByRole("checkbox", { name: "Start and stop sounds" });
+  await sounds.press("Space");
+  await expect(
+    page.getByText("That setting was not saved, so your old choice is back"),
+  ).toBeVisible();
+  await expect(page.getByText("Synthetic setting error")).toBeVisible();
+  await expect(sounds).not.toBeChecked();
+});
 
 test("loading is announced before the successful empty state", async ({
   page,
@@ -437,4 +449,20 @@ test("narrow controls fit and every navigation destination stays reachable", asy
     page.getByText(sampleHistory.post_processed_text!, { exact: true }),
   ).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("narrow-history.png") });
+});
+
+test("a suggested word is only saved after choosing Add", async ({
+  page,
+}, testInfo) => {
+  await installFixture(page, { suggestions: ["Niamh", "PostgreSQL"] });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Dictionary", exact: true }).click();
+  await expect(page.getByText("Suggested words")).toBeVisible();
+  expect(await commandsCalled(page, "update_custom_words")).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath("suggestions.png") });
+  await page.getByRole("button", { name: "Add Niamh" }).click();
+  await expect
+    .poll(() => commandsCalled(page, "update_custom_words"))
+    .toEqual([{ words: ["Niamh"] }]);
+  await expect(page.getByRole("button", { name: "Add Niamh" })).toHaveCount(0);
 });

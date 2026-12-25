@@ -176,10 +176,15 @@
         "none": "Inga kortkommandon konfigurerade",
         "notFound": "Kortkommando hittades inte",
         "pressKeys": "Tryck på tangenter...",
+        "unset": "Inte angivet",
         "bindings": {
           "transcribe": {
             "name": "Kortkommando för transkribering",
             "description": "Kortkommandot för att spela in och transkribera din röst."
+          },
+          "paste_last": {
+            "name": "Klistra in senaste dikteringen",
+            "description": "Infogar den senaste dikteringen igen."
           },
           "cancel": {
             "name": "Kortkommando för att avbryta",
@@ -335,6 +340,8 @@
           "clipboard": "Urklipp ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Urklipp (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Urklipp (Shift+Insert)",
+          "clipboardMatchApp": "Urklipp (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Direkt",
           "none": "Ingen",
           "externalScript": "Externt skript"
@@ -695,6 +702,7 @@
     "noInputDevice": "Ingen ljudenhet hittades. Anslut en mikrofon eller ett headset och försök igen.",
     "pasteFailedTitle": "Det gick inte att klistra in texten",
     "pasteFailed": "Texten kunde inte klistras in i det aktiva programmet.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Transkriptionen misslyckades"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} termer sparade",
       "noMatches": "Inga matchande ord.",
       "title": "Dina ord",
-      "description": "Används av igenkänning på enheten och av AI-textkorrigering för att stava ovanliga namn och termer."
+      "description": "Används av igenkänning på enheten och av AI-textkorrigering för att stava ovanliga namn och termer.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

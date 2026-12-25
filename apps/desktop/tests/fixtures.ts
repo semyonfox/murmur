@@ -55,6 +55,7 @@ export const sampleModel: ModelInfo = {
 interface FixtureOptions {
   settings?: AppSettings;
   history?: HistoryEntry[];
+  suggestions?: string[];
   models?: ModelInfo[];
   historyFailure?: "returned" | "thrown";
   historyDelayMs?: number;
@@ -65,6 +66,7 @@ interface FixtureOptions {
   recordingFailure?: boolean;
   credentialFailure?: boolean;
   bindingFailure?: boolean;
+  settingFailure?: boolean;
   lectureStatus?: LectureStatus;
 }
 
@@ -145,6 +147,10 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
             case "complete_onboarding":
               settings.onboarding_completed = true;
               return null;
+            case "suggest_dictionary_words":
+              return (fixture.suggestions ?? []).filter(
+                (word) => !settings.custom_words?.includes(word),
+              );
             case "update_custom_words": {
               const words = args.words;
               if (
@@ -224,6 +230,9 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
                 week_over_week_percent: 36,
                 weeks: [],
               };
+            case "change_audio_feedback_setting":
+              if (fixture.settingFailure) throw "Synthetic setting error";
+              return null;
             case "change_binding":
               return fixture.bindingFailure
                 ? {

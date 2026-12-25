@@ -384,8 +384,10 @@ pub(crate) fn validate_provider_url(base_url: &str) -> Result<(), String> {
 }
 
 pub(crate) fn parse_provider_url(base_url: &str) -> Result<reqwest::Url, String> {
-    let url = reqwest::Url::parse(base_url.trim())
-        .map_err(|_| "Invalid cleanup provider URL".to_string())?;
+    let url = reqwest::Url::parse(base_url.trim()).map_err(|_| {
+        "That cleanup server address isn't valid. Enter one like https://example.com/v1."
+            .to_string()
+    })?;
     if !matches!(url.scheme(), "http" | "https")
         || (url.scheme() == "http" && !crate::http_client::is_loopback(&url))
         || !url.username().is_empty()
@@ -619,14 +621,16 @@ pub async fn fetch_models(
 
     let status = response.status();
     if !status.is_success() {
-        return Err(format!("Model list request failed (HTTP {status})"));
+        return Err(format!("The provider would not list its models (HTTP {}). Check your API key, or type the model name yourself.",
+            status.as_u16()
+        ));
     }
 
     let body = bounded_response(response, MAX_RESPONSE_BYTES)
         .await
         .map_err(|error| error.to_string())?;
     let parsed: Value = serde_json::from_slice(&body)
-        .map_err(|_| "Model list response was not valid JSON".to_string())?;
+        .map_err(|_| "The provider's model list could not be read. Check the server address, or type the model name yourself.".to_string())?;
 
     let mut models = Vec::new();
 

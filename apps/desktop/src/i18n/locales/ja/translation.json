@@ -197,10 +197,15 @@
         "none": "ショートカットが設定されていません",
         "notFound": "ショートカットが見つかりません",
         "pressKeys": "キーを押してください…",
+        "unset": "未設定",
         "bindings": {
           "transcribe": {
             "name": "文字起こしのショートカット",
             "description": "音声を録音して文字起こしするためのキーボードショートカット。"
+          },
+          "paste_last": {
+            "name": "最後の音声入力を貼り付け",
+            "description": "最新の音声入力をもう一度挿入します。"
           },
           "cancel": {
             "name": "キャンセルのショートカット",
@@ -335,6 +340,8 @@
           "clipboard": "クリップボード ({{modifier}}+V)",
           "clipboardCtrlShiftV": "クリップボード (Ctrl+Shift+V)",
           "clipboardShiftInsert": "クリップボード (Shift+Insert)",
+          "clipboardMatchApp": "クリップボード (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "直接",
           "none": "なし",
           "externalScript": "外部スクリプト"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "不明なモデル",
     "pasteFailedTitle": "テキストの貼り付けに失敗しました",
     "pasteFailed": "アクティブなアプリにテキストを貼り付けられませんでした。",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "文字起こしに失敗しました"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} 件の用語を保存済み",
       "noMatches": "一致する単語はありません。",
       "title": "あなたの単語",
-      "description": "デバイス上の音声認識と AI による文章修正で、珍しい名前や用語を正しく表記するために使われます。"
+      "description": "デバイス上の音声認識と AI による文章修正で、珍しい名前や用語を正しく表記するために使われます。",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

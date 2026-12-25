@@ -197,10 +197,15 @@
         "none": "Chưa cấu hình phím tắt",
         "notFound": "Không tìm thấy phím tắt",
         "pressKeys": "Nhấn phím...",
+        "unset": "Chưa đặt",
         "bindings": {
           "transcribe": {
             "name": "Phím tắt chuyển đổi",
             "description": "Phím tắt để ghi âm và chuyển đổi giọng nói của bạn."
+          },
+          "paste_last": {
+            "name": "Dán lần đọc gần nhất",
+            "description": "Chèn lại nội dung đọc mới nhất."
           },
           "cancel": {
             "name": "Phím tắt hủy",
@@ -335,6 +340,8 @@
           "clipboard": "Bảng nhớ tạm ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Bảng nhớ tạm (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Bảng nhớ tạm (Shift+Insert)",
+          "clipboardMatchApp": "Bảng nhớ tạm (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Trực tiếp",
           "none": "Không có",
           "externalScript": "Script bên ngoài"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "mô hình không xác định",
     "pasteFailedTitle": "Không thể dán văn bản",
     "pasteFailed": "Không thể dán văn bản vào ứng dụng đang hoạt động.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Phiên âm thất bại"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "Đã lưu {{count}} thuật ngữ",
       "noMatches": "Không có từ phù hợp.",
       "title": "Từ của bạn",
-      "description": "Được nhận dạng trên thiết bị và chỉnh sửa văn bản bằng AI dùng để viết đúng tên riêng và thuật ngữ ít gặp."
+      "description": "Được nhận dạng trên thiết bị và chỉnh sửa văn bản bằng AI dùng để viết đúng tên riêng và thuật ngữ ít gặp.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/utils/errorText";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
@@ -99,7 +100,7 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
           console.error("Failed to change binding:", error);
           toast.error(
             t("settings.general.shortcut.errors.set", {
-              error: String(error),
+              error: errorText(error),
             }),
           );
         }
@@ -228,7 +229,7 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
     } catch (error) {
       console.error("Failed to start recording:", error);
       toast.error(
-        t("settings.general.shortcut.errors.set", { error: String(error) }),
+        t("settings.general.shortcut.errors.set", { error: errorText(error) }),
       );
     }
   };
@@ -290,6 +291,9 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
     );
   }
 
+  const currentShortcut = binding.current_binding
+    ? formatKeyCombination(binding.current_binding, osType)
+    : t("settings.general.shortcut.unset");
   const translatedName = t(
     `settings.general.shortcut.bindings.${shortcutId}.name`,
     binding.name,
@@ -320,7 +324,7 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
           <button
             ref={triggerRef}
             type="button"
-            aria-label={`Change ${translatedName}: ${formatKeyCombination(binding.current_binding, osType)}`}
+            aria-label={`Change ${translatedName}: ${currentShortcut}`}
             disabled={disabled}
             className="min-h-11 px-2 py-1 text-sm font-semibold bg-mid-gray/10 border border-line/48 hover:bg-logo-primary/10 rounded-md cursor-pointer hover:border-logo-primary"
             onKeyDown={(event) => {
@@ -338,7 +342,7 @@ export const HandyKeysShortcutInput: React.FC<HandyKeysShortcutInputProps> = ({
               void startRecording();
             }}
           >
-            {formatKeyCombination(binding.current_binding, osType)}
+            {currentShortcut}
           </button>
         )}
         <ResetButton

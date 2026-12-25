@@ -197,10 +197,15 @@
         "none": "Keine Tastenkürzel konfiguriert",
         "notFound": "Tastenkürzel nicht gefunden",
         "pressKeys": "Tasten drücken...",
+        "unset": "Nicht festgelegt",
         "bindings": {
           "transcribe": {
             "name": "Transkriptions-Tastenkürzel",
             "description": "Das Tastenkürzel zum Aufnehmen und Transkribieren deiner Stimme."
+          },
+          "paste_last": {
+            "name": "Letztes Diktat einfügen",
+            "description": "Fügt das neueste Diktat erneut ein."
           },
           "cancel": {
             "name": "Abbrechen-Tastenkürzel",
@@ -335,6 +340,8 @@
           "clipboard": "Zwischenablage ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Zwischenablage (Strg+Umschalt+V)",
           "clipboardShiftInsert": "Zwischenablage (Umschalt+Einfg)",
+          "clipboardMatchApp": "Zwischenablage (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Direkt",
           "none": "Keine",
           "externalScript": "Externes Skript"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "unbekanntes Modell",
     "pasteFailedTitle": "Text konnte nicht eingefügt werden",
     "pasteFailed": "Der Text konnte nicht in die aktive Anwendung eingefügt werden.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Transkription fehlgeschlagen"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} Begriffe gespeichert",
       "noMatches": "Keine passenden Wörter.",
       "title": "Ihre Wörter",
-      "description": "Wird von der Erkennung auf dem Gerät und von der KI-Textkorrektur genutzt, um ungewöhnliche Namen und Begriffe richtig zu schreiben."
+      "description": "Wird von der Erkennung auf dem Gerät und von der KI-Textkorrektur genutzt, um ungewöhnliche Namen und Begriffe richtig zu schreiben.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

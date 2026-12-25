@@ -176,10 +176,15 @@
         "none": "Няма настроени бързи клавиши",
         "notFound": "Бързият клавиш не е намерен",
         "pressKeys": "Натиснете клавишите...",
+        "unset": "Не е зададено",
         "bindings": {
           "transcribe": {
             "name": "Бърз клавиш за транскрипция",
             "description": "Клавишната комбинация за запис и транскрибиране на гласа ви."
+          },
+          "paste_last": {
+            "name": "Поставяне на последната диктовка",
+            "description": "Вмъква отново най-новата диктовка."
           },
           "cancel": {
             "name": "Бърз клавиш за отказ",
@@ -335,6 +340,8 @@
           "clipboard": "Клипборд ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Клипборд (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Клипборд (Shift+Insert)",
+          "clipboardMatchApp": "Клипборд (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Директно",
           "none": "Няма",
           "externalScript": "Външен скрипт"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "неизвестен модел",
     "pasteFailedTitle": "Неуспешно поставяне на текст",
     "pasteFailed": "Текстът не можа да бъде поставен в активното приложение.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Неуспешна транскрипция"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "Запазени термини: {{count}}",
       "noMatches": "Няма съвпадащи думи.",
       "title": "Вашите думи",
-      "description": "Използват се от разпознаването на устройството и от редактирането с ИИ за правилно изписване на необичайни имена и термини."
+      "description": "Използват се от разпознаването на устройството и от редактирането с ИИ за правилно изписване на необичайни имена и термини.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

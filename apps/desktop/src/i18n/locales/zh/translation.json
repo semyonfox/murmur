@@ -197,10 +197,15 @@
         "none": "未配置快捷键",
         "notFound": "未找到快捷键",
         "pressKeys": "请按键...",
+        "unset": "未设置",
         "bindings": {
           "transcribe": {
             "name": "转录快捷键",
             "description": "用于录制和转录语音的键盘快捷键。"
+          },
+          "paste_last": {
+            "name": "粘贴上次听写",
+            "description": "再次插入最新的听写内容。"
           },
           "cancel": {
             "name": "取消快捷键",
@@ -335,6 +340,8 @@
           "clipboard": "剪贴板 ({{modifier}}+V)",
           "clipboardCtrlShiftV": "剪贴板 (Ctrl+Shift+V)",
           "clipboardShiftInsert": "剪贴板 (Shift+Insert)",
+          "clipboardMatchApp": "剪贴板 (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "直接",
           "none": "无",
           "externalScript": "外部脚本"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "未知模型",
     "pasteFailedTitle": "粘贴文本失败",
     "pasteFailed": "无法将文本粘贴到当前活动的应用程序中。",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "转录失败"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "已保存 {{count}} 个术语",
       "noMatches": "没有匹配的词语。",
       "title": "你的词语",
-      "description": "本地识别和 AI 润色会用它来拼写不常见的名称和术语。"
+      "description": "本地识别和 AI 润色会用它来拼写不常见的名称和术语。",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

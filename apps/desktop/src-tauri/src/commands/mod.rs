@@ -35,8 +35,12 @@ pub fn is_update_checks_locked() -> bool {
 #[tauri::command]
 #[specta::specta]
 pub fn get_app_dir_path(app: AppHandle) -> Result<String, String> {
-    let app_data_dir = crate::portable::app_data_dir(&app)
-        .map_err(|e| format!("Failed to get app data directory: {}", e))?;
+    let app_data_dir = crate::portable::app_data_dir(&app).map_err(|e| {
+        format!(
+            "Could not find Murmur's data folder ({}). Restart Murmur, then try again.",
+            e
+        )
+    })?;
 
     Ok(app_data_dir.to_string_lossy().to_string())
 }
@@ -78,7 +82,7 @@ pub fn set_stt_config(
     if source == SttSource::Endpoint {
         crate::cloud_stt::transcription_url(&base_url).map_err(|error| error.to_string())?;
         if model.is_empty() || model.len() > 256 || model.chars().any(char::is_control) {
-            return Err("Enter a valid speech model name".to_string());
+            return Err("Enter the speech model's name, as the server lists it.".to_string());
         }
     }
 
@@ -105,7 +109,10 @@ pub async fn set_stt_api_key(app: AppHandle, api_key: String) -> Result<(), Stri
         }
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())?
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })?
 }
 
 #[specta::specta]
@@ -118,7 +125,10 @@ pub async fn is_stt_api_key_configured(app: AppHandle) -> Result<bool, String> {
         crate::secrets::get_stt_key(&base_url).map(|key| key.is_some())
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())?
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })?
 }
 
 #[specta::specta]
@@ -132,8 +142,12 @@ pub fn complete_onboarding(app: AppHandle) {
 #[tauri::command]
 #[specta::specta]
 pub fn get_log_dir_path(app: AppHandle) -> Result<String, String> {
-    let log_dir = crate::portable::app_log_dir(&app)
-        .map_err(|e| format!("Failed to get log directory: {}", e))?;
+    let log_dir = crate::portable::app_log_dir(&app).map_err(|e| {
+        format!(
+            "Could not find Murmur's log folder ({}). Restart Murmur, then try again.",
+            e
+        )
+    })?;
 
     Ok(log_dir.to_string_lossy().to_string())
 }
@@ -159,15 +173,22 @@ pub fn set_log_level(app: AppHandle, level: LogLevel) -> Result<(), String> {
 #[specta::specta]
 #[tauri::command]
 pub fn open_recordings_folder(app: AppHandle) -> Result<(), String> {
-    let app_data_dir = crate::portable::app_data_dir(&app)
-        .map_err(|e| format!("Failed to get app data directory: {}", e))?;
+    let app_data_dir = crate::portable::app_data_dir(&app).map_err(|e| {
+        format!(
+            "Could not find Murmur's data folder ({}). Restart Murmur, then try again.",
+            e
+        )
+    })?;
 
     let recordings_dir = app_data_dir.join("recordings");
 
     let path = recordings_dir.to_string_lossy().as_ref().to_string();
-    app.opener()
-        .open_path(path, None::<String>)
-        .map_err(|e| format!("Failed to open recordings folder: {}", e))?;
+    app.opener().open_path(path, None::<String>).map_err(|e| {
+        format!(
+            "Could not open the recordings folder ({}). Open it from your file manager instead.",
+            e
+        )
+    })?;
 
     Ok(())
 }
@@ -175,13 +196,20 @@ pub fn open_recordings_folder(app: AppHandle) -> Result<(), String> {
 #[specta::specta]
 #[tauri::command]
 pub fn open_log_dir(app: AppHandle) -> Result<(), String> {
-    let log_dir = crate::portable::app_log_dir(&app)
-        .map_err(|e| format!("Failed to get log directory: {}", e))?;
+    let log_dir = crate::portable::app_log_dir(&app).map_err(|e| {
+        format!(
+            "Could not find Murmur's log folder ({}). Restart Murmur, then try again.",
+            e
+        )
+    })?;
 
     let path = log_dir.to_string_lossy().as_ref().to_string();
-    app.opener()
-        .open_path(path, None::<String>)
-        .map_err(|e| format!("Failed to open log directory: {}", e))?;
+    app.opener().open_path(path, None::<String>).map_err(|e| {
+        format!(
+            "Could not open the log folder ({}). Open it from your file manager instead.",
+            e
+        )
+    })?;
 
     Ok(())
 }
@@ -189,13 +217,20 @@ pub fn open_log_dir(app: AppHandle) -> Result<(), String> {
 #[specta::specta]
 #[tauri::command]
 pub fn open_app_data_dir(app: AppHandle) -> Result<(), String> {
-    let app_data_dir = crate::portable::app_data_dir(&app)
-        .map_err(|e| format!("Failed to get app data directory: {}", e))?;
+    let app_data_dir = crate::portable::app_data_dir(&app).map_err(|e| {
+        format!(
+            "Could not find Murmur's data folder ({}). Restart Murmur, then try again.",
+            e
+        )
+    })?;
 
     let path = app_data_dir.to_string_lossy().as_ref().to_string();
-    app.opener()
-        .open_path(path, None::<String>)
-        .map_err(|e| format!("Failed to open app data directory: {}", e))?;
+    app.opener().open_path(path, None::<String>).map_err(|e| {
+        format!(
+            "Could not open the data folder ({}). Open it from your file manager instead.",
+            e
+        )
+    })?;
 
     Ok(())
 }

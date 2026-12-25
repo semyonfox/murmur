@@ -161,6 +161,8 @@ export const commands = {
 	unloadModelManually: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("unload_model_manually", undefined, options)),
 	getHistoryEntries: (cursor: number | null, limit: number | null, options?: InvokeOptions) => typedError<PaginatedHistory, string>(__TAURI_INVOKE("get_history_entries", { cursor, limit }, options)),
 	getHistoryStats: (options?: InvokeOptions) => typedError<HistoryStats, string>(__TAURI_INVOKE("get_history_stats", undefined, options)),
+	suggestDictionaryWords: (options?: InvokeOptions) => typedError<string[], string>(__TAURI_INVOKE("suggest_dictionary_words", undefined, options)),
+	dismissDictionarySuggestion: (word: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("dismiss_dictionary_suggestion", { word }, options)),
 	/**  returns aggregate usage for configured OpenRouter keys without exposing credentials */
 	getOpenrouterKeyUsage: (options?: InvokeOptions) => typedError<OpenRouterKeyUsage, string>(__TAURI_INVOKE("get_openrouter_key_usage", undefined, options)),
 	exportHistoryArchive: (destination: string, options?: InvokeOptions) => typedError<ArchiveExportSummary, string>(__TAURI_INVOKE("export_history_archive", { destination }, options)),
@@ -260,6 +262,7 @@ export type AppSettings = {
 	debug_mode?: boolean,
 	log_level?: LogLevel,
 	custom_words?: string[],
+	dismissed_word_suggestions?: string[],
 	model_unload_timeout?: ModelUnloadTimeout,
 	word_correction_threshold?: number | null,
 	history_limit?: number,
@@ -516,7 +519,7 @@ export type PaginatedHistory = {
 	has_more: boolean,
 };
 
-export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script";
+export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script" | "match_app" | "input_method";
 
 export type PermissionAccess = "allowed" | "denied" | "unknown";
 

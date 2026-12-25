@@ -176,10 +176,15 @@
         "none": "कुनै सर्टकट सेट गरिएको छैन",
         "notFound": "सर्टकट भेटिएन",
         "pressKeys": "किहरू थिच्नुहोस्...",
+        "unset": "सेट गरिएको छैन",
         "bindings": {
           "transcribe": {
             "name": "ट्रान्सक्राइब सर्टकट",
             "description": "तपाईंको आवाज रेकर्ड गरी ट्रान्सक्राइब गर्ने किबोर्ड सर्टकट।"
+          },
+          "paste_last": {
+            "name": "अन्तिम डिक्टेसन टाँस्नुहोस्",
+            "description": "सबैभन्दा नयाँ डिक्टेसन फेरि राख्छ।"
           },
           "cancel": {
             "name": "रद्द सर्टकट",
@@ -335,6 +340,8 @@
           "clipboard": "क्लिपबोर्ड ({{modifier}}+V)",
           "clipboardCtrlShiftV": "क्लिपबोर्ड (Ctrl+Shift+V)",
           "clipboardShiftInsert": "क्लिपबोर्ड (Shift+Insert)",
+          "clipboardMatchApp": "क्लिपबोर्ड (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "डाइरेक्ट",
           "none": "कुनै होइन",
           "externalScript": "बाह्य स्क्रिप्ट"
@@ -698,6 +705,7 @@
     "modelLoadFailedUnknown": "अज्ञात मोडेल",
     "pasteFailedTitle": "टेक्स्ट पेस्ट गर्न सकिएन",
     "pasteFailed": "सक्रिय एपमा टेक्स्ट पेस्ट गर्न सकिएन।",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "ट्रान्सक्रिप्सन गर्न सकिएन"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} वटा शब्द सुरक्षित",
       "noMatches": "मिल्ने कुनै शब्द छैन।",
       "title": "तपाईंका शब्दहरू",
-      "description": "असामान्य नाम र शब्दहरूको हिज्जे मिलाउन डिभाइसभित्रको पहिचान र AI बाट पाठ सुधारले प्रयोग गर्छ।"
+      "description": "असामान्य नाम र शब्दहरूको हिज्जे मिलाउन डिभाइसभित्रको पहिचान र AI बाट पाठ सुधारले प्रयोग गर्छ।",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

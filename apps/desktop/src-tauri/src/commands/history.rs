@@ -36,18 +36,48 @@ pub async fn get_history_stats(
 
 #[tauri::command]
 #[specta::specta]
+pub async fn suggest_dictionary_words(
+    app: AppHandle,
+    history_manager: State<'_, Arc<HistoryManager>>,
+) -> Result<Vec<String>, String> {
+    let settings = crate::settings::get_settings(&app);
+    let mut known = settings.custom_words;
+    known.extend(settings.dismissed_word_suggestions);
+    let manager = Arc::clone(&history_manager);
+    tauri::async_runtime::spawn_blocking(move || manager.suggest_words(&known))
+        .await
+        .map_err(|error| format!("Could not look for word suggestions: {error}"))?
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn dismiss_dictionary_suggestion(app: AppHandle, word: String) -> Result<(), String> {
+    let mut settings = crate::settings::get_settings(&app);
+    if !settings.dismissed_word_suggestions.contains(&word) {
+        settings.dismissed_word_suggestions.push(word);
+        crate::settings::write_settings(&app, settings);
+    }
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn export_history_archive(
     history_manager: State<'_, Arc<HistoryManager>>,
     destination: String,
 ) -> Result<ArchiveExportSummary, String> {
     let destination = PathBuf::from(destination);
     if !destination.is_absolute() {
-        return Err("Choose an absolute archive path".to_string());
+        return Err("Choose a folder and file name for the export.".to_string());
     }
     let manager = Arc::clone(&history_manager);
     tauri::async_runtime::spawn_blocking(move || manager.export_archive(&destination))
         .await
-        .map_err(|_| "Archive export task failed".to_string())?
+        .map_err(|_| {
+            "The export stopped before it finished. Your history is unchanged. Try again."
+                .to_string()
+        })?
         .map_err(|error| error.to_string())
 }
 
@@ -106,7 +136,12 @@ pub async fn retry_history_entry_transcription(
     let entry = history_manager
         .get_entry_by_id(id)
         .map_err(|e| e.to_string())?
-        .ok_or_else(|| format!("History entry {} not found", id))?;
+        .ok_or_else(|| {
+            format!(
+                "Dictation {} is no longer in History. Reopen History to refresh the list.",
+                id
+            )
+        })?;
 
     let audio_path = history_manager
         .get_audio_file_path(&entry.file_name)
@@ -124,9 +159,9 @@ pub async fn retry_history_entry_transcription(
     }
     let settings = crate::settings::get_settings(&app);
     let samples = crate::audio_toolkit::read_wav_samples(&audio_path)
-        .map_err(|error| format!("Could not read the saved recording: {error}"))?;
+        .map_err(|error| format!("Could not read the saved recording ({error}). The file may have been moved or deleted."))?;
     if samples.is_empty() {
-        return Err("Recording has no audio samples".into());
+        return Err("This recording is empty, so there is nothing to turn into text.".into());
     }
     let transcription = if settings.stt_source == SttSource::Endpoint {
         let key = crate::cloud_stt::stored_api_key(&settings.stt_base_url).await;
@@ -147,12 +182,20 @@ pub async fn retry_history_entry_transcription(
         let tm = Arc::clone(&transcription_manager);
         tauri::async_runtime::spawn_blocking(move || tm.transcribe(samples))
             .await
-            .map_err(|e| format!("Transcription task panicked: {}", e))?
+            .map_err(|e| {
+                format!(
+                    "Murmur hit a fault while making the text ({}). Restart it, then try again.",
+                    e
+                )
+            })?
             .map_err(|e| e.to_string())?
     };
 
     if transcription.raw.trim().is_empty() {
-        return Err("Recording contains no speech".to_string());
+        return Err(
+            "No speech was found in this recording. Play it to check, then dictate again."
+                .to_string(),
+        );
     }
 
     let processed =

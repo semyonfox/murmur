@@ -176,10 +176,15 @@
         "none": "Geen sneltoetsen geconfigureerd",
         "notFound": "Sneltoets niet gevonden",
         "pressKeys": "Druk op toetsen...",
+        "unset": "Niet ingesteld",
         "bindings": {
           "transcribe": {
             "name": "Sneltoets voor dicteren",
             "description": "De sneltoets om je stem op te nemen en te transcriberen."
+          },
+          "paste_last": {
+            "name": "Laatste dictaat plakken",
+            "description": "Voegt je nieuwste dictaat opnieuw in."
           },
           "cancel": {
             "name": "Sneltoets voor annuleren",
@@ -335,6 +340,8 @@
           "clipboard": "Klembord ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Klembord (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Klembord (Shift+Insert)",
+          "clipboardMatchApp": "Klembord (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Direct",
           "none": "Geen",
           "externalScript": "Extern script"
@@ -698,6 +705,7 @@
     "modelLoadFailedUnknown": "onbekend model",
     "pasteFailedTitle": "Tekst plakken mislukt",
     "pasteFailed": "Tekst kon niet worden geplakt in de actieve applicatie.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Transcriptie mislukt"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} termen opgeslagen",
       "noMatches": "Geen overeenkomende woorden.",
       "title": "Jouw woorden",
-      "description": "Gebruikt door herkenning op het apparaat en door AI-tekstcorrectie om ongewone namen en termen goed te spellen."
+      "description": "Gebruikt door herkenning op het apparaat en door AI-tekstcorrectie om ongewone namen en termen goed te spellen.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

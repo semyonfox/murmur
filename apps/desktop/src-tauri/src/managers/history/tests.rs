@@ -306,3 +306,27 @@ fn empty_final_text_does_not_count_as_dictation() {
     assert_eq!(stats.transcription_count, 0);
     assert_eq!(stats.recorded_wpm, None);
 }
+
+#[test]
+fn suggests_only_terms_that_cleanup_keeps_correcting() {
+    let conn = setup_conn();
+    let rows = [
+        ("ask nee of about it", "Ask Niamh about it."),
+        ("then neve said yes", "Then Niamh said yes. Grand so."),
+        ("open post gress and kitty", "Open PostgreSQL and Kitty."),
+        (
+            "restart post gress in kitty",
+            "Restart PostgreSQL in Kitty.",
+        ),
+        ("only once in ora n more", "Only once in Oranmore."),
+    ];
+    for (index, (heard, corrected)) in rows.iter().enumerate() {
+        insert_entry(&conn, index as i64, heard, Some(corrected));
+    }
+
+    let suggest = |known: &[String]| {
+        HistoryManager::suggest_words_with_conn(&conn, known).expect("suggestions")
+    };
+    assert_eq!(suggest(&[]), ["Niamh", "PostgreSQL"]);
+    assert_eq!(suggest(&["niamh".into()]), ["PostgreSQL"]);
+}

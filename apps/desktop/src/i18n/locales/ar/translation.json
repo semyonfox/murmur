@@ -173,10 +173,15 @@
         "none": "لا توجد اختصارات مجهزة",
         "notFound": "الاختصار غير موجود",
         "pressKeys": "...اضغط على المفاتيح",
+        "unset": "غير معيّن",
         "bindings": {
           "transcribe": {
             "name": "اختصار التفريغ الصوتي",
             "description": ".اختصار لوحة المفاتيح لتسجيل وتفريغ صوتك"
+          },
+          "paste_last": {
+            "name": "لصق آخر إملاء",
+            "description": "يُدرج أحدث إملاء مرة أخرى."
           },
           "cancel": {
             "name": "اختصار الإلغاء",
@@ -311,6 +316,8 @@
           "clipboard": "الحافظة ({{modifier}}+V)",
           "clipboardCtrlShiftV": "الحافظة (Ctrl+Shift+V)",
           "clipboardShiftInsert": "الحافظة (Shift+Insert)",
+          "clipboardMatchApp": "الحافظة (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "مباشر",
           "none": "بلا",
           "externalScript": "نص برمجي خارجي"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "نموذج غير معروف",
     "pasteFailedTitle": "فشل لصق النص",
     "pasteFailed": "تعذر لصق النص في التطبيق النشط.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "فشل التفريغ النصي"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} مصطلحًا محفوظًا",
       "noMatches": "لا توجد كلمات مطابقة.",
       "title": "كلماتك",
-      "description": "يستخدمها التعرّف على الكلام على الجهاز والتنقيح بالذكاء الاصطناعي لكتابة الأسماء والمصطلحات غير المألوفة."
+      "description": "يستخدمها التعرّف على الكلام على الجهاز والتنقيح بالذكاء الاصطناعي لكتابة الأسماء والمصطلحات غير المألوفة.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

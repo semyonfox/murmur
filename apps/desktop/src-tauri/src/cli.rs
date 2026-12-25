@@ -24,6 +24,10 @@ pub struct CliArgs {
     #[arg(long)]
     pub cancel: bool,
 
+    /// Insert the last dictation again (sent to running instance)
+    #[arg(long)]
+    pub paste_last: bool,
+
     /// Enable debug mode with verbose logging
     #[arg(long)]
     pub debug: bool,
@@ -57,7 +61,17 @@ pub struct CliArgs {
     #[arg(long, value_name = "N")]
     pub repeat: Option<usize>,
 
-    /// Emit --transcribe-file results as JSON.
+    /// Emit --transcribe-file or --status results as JSON.
     #[arg(long)]
     pub json: bool,
+
+    /// Print what the running app is doing: idle, recording, transcribing or off
+    #[cfg(target_os = "linux")]
+    #[arg(long)]
+    pub status: bool,
+
+    /// With --status, keep printing a line each time it changes
+    #[cfg(target_os = "linux")]
+    #[arg(long, requires = "status")]
+    pub follow: bool,
 }

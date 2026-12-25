@@ -176,10 +176,15 @@
         "none": "לא הוגדרו קיצורי מקשים",
         "notFound": "קיצור הדרך לא נמצא",
         "pressKeys": "לחץ על המקשים...",
+        "unset": "לא הוגדר",
         "bindings": {
           "transcribe": {
             "name": "קיצור מקשים לתמלול",
             "description": "קיצור המקלדת להקלטה ולתמלול הקול שלך."
+          },
+          "paste_last": {
+            "name": "הדבקת ההכתבה האחרונה",
+            "description": "מוסיף שוב את ההכתבה האחרונה."
           },
           "cancel": {
             "name": "קיצור מקשים לביטול",
@@ -335,6 +340,8 @@
           "clipboard": "לוח ({{modifier}}+V)",
           "clipboardCtrlShiftV": "לוח (Ctrl+Shift+V)",
           "clipboardShiftInsert": "לוח (Shift+Insert)",
+          "clipboardMatchApp": "לוח (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "ישיר",
           "none": "ללא",
           "externalScript": "סקריפט חיצוני"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "מודל לא ידוע",
     "pasteFailedTitle": "ההדבקה נכשלה",
     "pasteFailed": "לא ניתן היה להדביק את הטקסט ביישום הפעיל.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "התמלול נכשל"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} מונחים שמורים",
       "noMatches": "אין מילים תואמות.",
       "title": "המילים שלך",
-      "description": "משמש את הזיהוי במכשיר ואת עריכת הטקסט באמצעות בינה מלאכותית כדי לאיית נכון שמות ומונחים חריגים."
+      "description": "משמש את הזיהוי במכשיר ואת עריכת הטקסט באמצעות בינה מלאכותית כדי לאיית נכון שמות ומונחים חריגים.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

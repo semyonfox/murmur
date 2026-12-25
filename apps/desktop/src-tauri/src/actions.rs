@@ -555,7 +555,7 @@ impl ShortcutAction for TranscribeAction {
                         error!("Recording settings snapshot missing; discarding audio");
                         let _ = ah.emit(
                             "transcription-error",
-                            "Recording settings were lost; please try again",
+                            "Murmur lost track of this recording's settings, so there is no text. Dictate it again.",
                         );
                         tm.cancel_stream();
                         utils::hide_recording_overlay(&ah);
@@ -729,6 +729,8 @@ impl ShortcutAction for TranscribeAction {
                                         | crate::settings::PasteMethod::CtrlV
                                         | crate::settings::PasteMethod::CtrlShiftV
                                         | crate::settings::PasteMethod::ShiftInsert
+                                        | crate::settings::PasteMethod::MatchApp
+                                        | crate::settings::PasteMethod::InputMethod
                                 ) {
                                     match tokio::task::spawn_blocking(|| {
                                         crate::linux_modifier_guard::wait_for_release(
@@ -806,7 +808,14 @@ impl ShortcutAction for TranscribeAction {
                             error!("Transcription failed: {}", err);
                             // Surface the failure to the UI (toast). The full
                             // message is also in murmur.log via the line above.
-                            let _ = ah.emit("transcription-error", err.to_string());
+                            let _ = ah.emit(
+                                "transcription-error",
+                                if pending_wav.is_some() {
+                                    format!("{err} Your recording is in History, where you can try it again.")
+                                } else {
+                                    format!("{err} Your recording was not saved, so dictate it again.")
+                                },
+                            );
                             // Save entry with empty text so user can retry
                             if let Some(wav) = pending_wav.as_mut() {
                                 if let Err(save_err) = hm.save_entry(
@@ -855,6 +864,16 @@ impl ShortcutAction for CancelAction {
     }
 }
 
+struct PasteLastAction;
+
+impl ShortcutAction for PasteLastAction {
+    fn start(&self, app: &AppHandle, _binding_id: &str, _shortcut_str: &str) {
+        crate::paste_last::paste_last_transcript(app);
+    }
+
+    fn stop(&self, _app: &AppHandle, _binding_id: &str, _shortcut_str: &str) {}
+}
+
 struct TestAction;
 
 impl ShortcutAction for TestAction {
@@ -888,6 +907,10 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
     map.insert(
         "cancel".to_string(),
         Arc::new(CancelAction) as Arc<dyn ShortcutAction>,
+    );
+    map.insert(
+        "paste_last".to_string(),
+        Arc::new(PasteLastAction) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "test".to_string(),

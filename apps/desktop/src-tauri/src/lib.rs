@@ -15,6 +15,8 @@ mod http_client;
 mod hyprland_window;
 mod input;
 #[cfg(target_os = "linux")]
+mod input_method;
+#[cfg(target_os = "linux")]
 mod linux_modifier_guard;
 mod live_stt;
 mod llm_client;
@@ -23,6 +25,7 @@ mod memory;
 mod migration;
 mod native_i18n;
 mod overlay;
+mod paste_last;
 mod paste_tx;
 pub mod portable;
 mod secrets;
@@ -30,6 +33,8 @@ mod secure_input;
 mod settings;
 mod shortcut;
 mod signal_handle;
+#[cfg(target_os = "linux")]
+pub mod status;
 mod transcription_coordinator;
 mod tray;
 mod utils;
@@ -254,6 +259,8 @@ fn initialize_core_logic(
     // (#1660) — see signal_handle.rs.
     #[cfg(unix)]
     signal_handle::setup_signal_handler(app_handle.clone());
+    #[cfg(target_os = "linux")]
+    status::serve();
 
     // The macOS activation policy for a start-hidden launch is applied before
     // the event loop runs (see `apply_startup_activation_policy`), not here:
@@ -792,6 +799,8 @@ pub fn run(cli_args: CliArgs) {
             commands::transcription::unload_model_manually,
             commands::history::get_history_entries,
             commands::history::get_history_stats,
+            commands::history::suggest_dictionary_words,
+            commands::history::dismiss_dictionary_suggestion,
             commands::openrouter_usage::get_openrouter_key_usage,
             commands::history::export_history_archive,
             commands::history::toggle_history_entry_saved,
@@ -897,6 +906,8 @@ pub fn run(cli_args: CliArgs) {
                 signal_handle::send_transcription_input(app, "transcribe", "CLI");
             } else if args.iter().any(|a| a == "--cancel") {
                 crate::utils::cancel_current_operation(app);
+            } else if args.iter().any(|a| a == "--paste-last") {
+                paste_last::paste_last_transcript(app);
             } else {
                 // A second process was launched without remote-control flags
                 // (e.g. the binary run from a shell). On macOS, relaunching the

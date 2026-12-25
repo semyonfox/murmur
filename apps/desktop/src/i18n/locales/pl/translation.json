@@ -197,10 +197,15 @@
         "none": "Brak skonfigurowanych skrótów",
         "notFound": "Nie znaleziono skrótu",
         "pressKeys": "Naciśnij klawisze...",
+        "unset": "Nie ustawiono",
         "bindings": {
           "transcribe": {
             "name": "Skrót transkrypcji",
             "description": "Skrót klawiaturowy do nagrywania i transkrypcji głosu."
+          },
+          "paste_last": {
+            "name": "Wklej ostatnie dyktowanie",
+            "description": "Ponownie wstawia najnowsze dyktowanie."
           },
           "cancel": {
             "name": "Skrót anulowania",
@@ -335,6 +340,8 @@
           "clipboard": "Schowek ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Schowek (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Schowek (Shift+Insert)",
+          "clipboardMatchApp": "Schowek (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Bezpośrednio",
           "none": "Brak",
           "externalScript": "Skrypt zewnętrzny"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "nieznany model",
     "pasteFailedTitle": "Nie udało się wkleić tekstu",
     "pasteFailed": "Nie można było wkleić tekstu do aktywnej aplikacji.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Transkrypcja nie powiodła się"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "Zapisane terminy: {{count}}",
       "noMatches": "Brak pasujących słów.",
       "title": "Twoje słowa",
-      "description": "Używane przez rozpoznawanie na urządzeniu i korektę AI do poprawnej pisowni nietypowych nazw i terminów."
+      "description": "Używane przez rozpoznawanie na urządzeniu i korektę AI do poprawnej pisowni nietypowych nazw i terminów.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

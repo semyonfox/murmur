@@ -197,10 +197,15 @@
         "none": "Žádné zkratky nejsou nastavené",
         "notFound": "Zkratka nenalezena",
         "pressKeys": "Stiskněte klávesy...",
+        "unset": "Nenastaveno",
         "bindings": {
           "transcribe": {
             "name": "Zkratka přepisu",
             "description": "Klávesová zkratka pro nahrávání a přepis vašeho hlasu."
+          },
+          "paste_last": {
+            "name": "Vložit poslední diktát",
+            "description": "Znovu vloží nejnovější diktát."
           },
           "cancel": {
             "name": "Zkratka zrušení",
@@ -335,6 +340,8 @@
           "clipboard": "Schránka ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Schránka (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Schránka (Shift+Insert)",
+          "clipboardMatchApp": "Schránka (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Přímé",
           "none": "Žádné",
           "externalScript": "Externí skript"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "neznámý model",
     "pasteFailedTitle": "Vložení textu se nezdařilo",
     "pasteFailed": "Text nebylo možné vložit do aktivní aplikace.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Přepis selhal"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "Uložené termíny: {{count}}",
       "noMatches": "Žádná odpovídající slova.",
       "title": "Vaše slova",
-      "description": "Používá je rozpoznávání v zařízení i úprava textu pomocí AI ke správnému psaní neobvyklých jmen a termínů."
+      "description": "Používá je rozpoznávání v zařízení i úprava textu pomocí AI ke správnému psaní neobvyklých jmen a termínů.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

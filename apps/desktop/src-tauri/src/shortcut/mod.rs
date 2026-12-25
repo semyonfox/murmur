@@ -112,12 +112,11 @@ pub fn change_binding(
     id: String,
     binding: String,
 ) -> Result<BindingResponse, String> {
-    // Reject empty bindings — every shortcut should have a value
-    if binding.trim().is_empty() {
-        return Err("Binding cannot be empty".to_string());
-    }
-
     let mut settings = settings::get_settings(&app);
+    let clearing = binding.trim().is_empty();
+    if clearing && id != "paste_last" {
+        return Err("Press at least one key for the shortcut.".to_string());
+    }
 
     // Get the binding to modify, or create it from defaults if it doesn't exist
     let binding_to_modify = match settings.bindings.get(&id) {
@@ -166,8 +165,12 @@ pub fn change_binding(
         error!("change_binding error: {}", error_msg);
     }
 
-    if let Err(e) = validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
-    {
+    let validation = if clearing {
+        Ok(())
+    } else {
+        validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
+    };
+    if let Err(e) = validation {
         warn!("change_binding validation error: {}", e);
         restore_registration(&app, &binding_to_modify);
         return Err(e);
@@ -177,7 +180,10 @@ pub fn change_binding(
     updated_binding.current_binding = binding;
 
     if let Err(e) = register_shortcut(&app, updated_binding.clone()) {
-        let error_msg = format!("Failed to register shortcut: {}", e);
+        let error_msg = format!(
+            "Another app or action may already use those keys ({}). Choose different ones.",
+            e
+        );
         error!("change_binding error: {}", error_msg);
         restore_registration(&app, &binding_to_modify);
         return Ok(BindingResponse {
@@ -439,6 +445,9 @@ fn register_all_shortcuts_for_implementation(
             .get(id)
             .cloned()
             .unwrap_or_else(|| default_binding.clone());
+        if binding.is_unset() {
+            continue;
+        }
 
         // Validate the shortcut for the target implementation
         if let Err(e) =
@@ -893,6 +902,8 @@ pub fn change_paste_method_setting(app: AppHandle, method: String) -> Result<(),
         "shift_insert" => PasteMethod::ShiftInsert,
         "ctrl_shift_v" => PasteMethod::CtrlShiftV,
         "external_script" => PasteMethod::ExternalScript,
+        "match_app" => PasteMethod::MatchApp,
+        "input_method" => PasteMethod::InputMethod,
         _ => return Err("Unknown paste method".into()),
     };
     settings.paste_method = parsed;
@@ -1066,7 +1077,10 @@ pub async fn change_post_process_base_url_setting(
         Ok(())
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())?
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })?
 }
 
 /// Generic helper to validate provider exists
@@ -1107,7 +1121,10 @@ pub async fn change_post_process_api_key_setting(
         }
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())?
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })?
 }
 
 #[tauri::command]
@@ -1128,7 +1145,10 @@ pub async fn is_post_process_api_key_configured(
         crate::secrets::get_cleanup_key(&provider_id, origin.as_deref()).map(|key| key.is_some())
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())?
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })?
 }
 
 #[tauri::command]
@@ -1210,7 +1230,9 @@ pub fn delete_post_process_prompt(app: AppHandle, id: String) -> Result<(), Stri
 
     // Don't allow deleting the last prompt
     if settings.post_process_prompts.len() <= 1 {
-        return Err("Cannot delete the last prompt".to_string());
+        return Err(
+            "Cleanup needs at least one prompt. Add another before deleting this one.".to_string(),
+        );
     }
 
     // Find and remove the prompt
@@ -1263,7 +1285,10 @@ pub async fn fetch_post_process_models(
         crate::secrets::get_cleanup_key(&provider_id, origin.as_deref())
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())?;
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })?;
     let api_key = match stored_key {
         Ok(Some(key)) => key,
         Ok(None) => String::new(),

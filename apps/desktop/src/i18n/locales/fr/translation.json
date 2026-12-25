@@ -197,10 +197,15 @@
         "none": "Aucun raccourci configuré",
         "notFound": "Raccourci non trouvé",
         "pressKeys": "Appuyez sur les touches...",
+        "unset": "Non défini",
         "bindings": {
           "transcribe": {
             "name": "Raccourci de Transcription",
             "description": "Le raccourci clavier pour enregistrer et transcrire votre voix."
+          },
+          "paste_last": {
+            "name": "Coller la dernière dictée",
+            "description": "Insère à nouveau la dictée la plus récente."
           },
           "cancel": {
             "name": "Raccourci d'Annulation",
@@ -335,6 +340,8 @@
           "clipboard": "Presse-papiers ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Presse-papiers (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Presse-papiers (Shift+Insert)",
+          "clipboardMatchApp": "Presse-papiers (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Direct",
           "none": "Aucun",
           "externalScript": "Script externe"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "modèle inconnu",
     "pasteFailedTitle": "Échec du collage du texte",
     "pasteFailed": "Le texte n'a pas pu être collé dans l'application active.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Échec de la transcription"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} termes enregistrés",
       "noMatches": "Aucun mot correspondant.",
       "title": "Vos mots",
-      "description": "Utilisé par la reconnaissance sur l’appareil et par la correction par IA pour orthographier les noms et termes inhabituels."
+      "description": "Utilisé par la reconnaissance sur l’appareil et par la correction par IA pour orthographier les noms et termes inhabituels.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

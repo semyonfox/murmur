@@ -3,6 +3,29 @@ use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+/// Window classes of terminals that paste with Ctrl+Shift+V by default.
+/// xterm is left out because it does not.
+const TERMINAL_CLASSES: &[&str] = &[
+    "alacritty",
+    "com.gexperts.tilix",
+    "com.mitchellh.ghostty",
+    "com.raphaelamorim.rio",
+    "dev.warp.warp",
+    "foot",
+    "footclient",
+    "gnome-terminal-server",
+    "kgx",
+    "kitty",
+    "konsole",
+    "org.gnome.console",
+    "org.gnome.ptyxis",
+    "org.gnome.terminal",
+    "org.kde.konsole",
+    "org.wezfurlong.wezterm",
+    "terminator",
+    "xfce4-terminal",
+];
+
 static MAIN_WINDOW_HANDLED: AtomicBool = AtomicBool::new(false);
 
 #[derive(Deserialize)]
@@ -10,6 +33,44 @@ struct Client {
     pid: u32,
     class: String,
     floating: bool,
+}
+
+#[derive(Deserialize)]
+struct ActiveWindow {
+    address: String,
+    class: String,
+    #[serde(rename = "initialClass")]
+    initial_class: String,
+}
+
+impl ActiveWindow {
+    // some terminals let a launcher rename the class, so the first one counts too
+    fn is_terminal(&self) -> bool {
+        TERMINAL_CLASSES.iter().any(|known| {
+            self.class.eq_ignore_ascii_case(known) || self.initial_class.eq_ignore_ascii_case(known)
+        })
+    }
+}
+
+/// The focused window's address if it is a terminal. None when the focused
+/// window is unknown, including on other compositors.
+pub fn focused_terminal() -> Option<String> {
+    std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE")?;
+    let output = Command::new("hyprctl")
+        .args(["-j", "activewindow"])
+        .output();
+    match output {
+        Ok(output) if output.status.success() => {
+            serde_json::from_slice::<ActiveWindow>(&output.stdout)
+                .ok()
+                .filter(ActiveWindow::is_terminal)
+                .map(|window| window.address)
+        }
+        _ => {
+            log::warn!("Could not read the focused window from Hyprland");
+            None
+        }
+    }
 }
 
 pub fn float_main_window() {
@@ -76,4 +137,27 @@ fn dispatch(args: &[&str]) -> bool {
         .args(args)
         .output()
         .is_ok_and(|output| output.status.success())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ActiveWindow;
+
+    fn is_terminal(json: &str) -> bool {
+        serde_json::from_str::<ActiveWindow>(json).is_ok_and(|window| window.is_terminal())
+    }
+
+    #[test]
+    fn recognises_terminals_from_hyprctl_output() {
+        assert!(is_terminal(
+            r#"{"address":"0x1","class":"kitty","initialClass":"kitty"}"#
+        ));
+        assert!(is_terminal(
+            r#"{"address":"0x1","class":"scratchpad","initialClass":"com.mitchellh.ghostty"}"#
+        ));
+        assert!(!is_terminal(
+            r#"{"address":"0x1","class":"zen","initialClass":"zen"}"#
+        ));
+        assert!(!is_terminal("{}"));
+    }
 }

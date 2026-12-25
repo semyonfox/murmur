@@ -54,8 +54,8 @@ fn test_verify_sha256_fails_and_deletes_partial_on_mismatch() {
 
     assert!(result.is_err(), "mismatch must return an error");
     assert!(
-        result.unwrap_err().to_string().contains("corrupt"),
-        "error message should mention corruption"
+        result.unwrap_err().to_string().contains("damaged"),
+        "error message should say the file was damaged"
     );
     assert!(
         !path.exists(),
@@ -314,7 +314,7 @@ async fn http_416_with_wrong_hash_clears_partial() {
     .await
     .unwrap_err();
 
-    assert!(err.to_string().contains("corrupt"), "{err}");
+    assert!(err.to_string().contains("damaged"), "{err}");
     assert!(
         !partial.exists(),
         "failed verification must delete the partial"
@@ -496,7 +496,7 @@ async fn http_wrong_hash_after_download_clears_partial() {
     .await
     .unwrap_err();
 
-    assert!(err.to_string().contains("corrupt"), "{err}");
+    assert!(err.to_string().contains("damaged"), "{err}");
     assert!(!partial.exists());
 }
 

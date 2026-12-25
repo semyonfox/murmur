@@ -197,10 +197,15 @@
         "none": "Kısayol yapılandırılmadı",
         "notFound": "Kısayol bulunamadı",
         "pressKeys": "Tuşlara basın...",
+        "unset": "Ayarlanmadı",
         "bindings": {
           "transcribe": {
             "name": "Transkripsiyon Kısayolu",
             "description": "Sesinizi kaydetmek ve metne dönüştürmek için klavye kısayolu."
+          },
+          "paste_last": {
+            "name": "Son dikteyi yapıştır",
+            "description": "En yeni dikteyi yeniden ekler."
           },
           "cancel": {
             "name": "İptal Kısayolu",
@@ -335,6 +340,8 @@
           "clipboard": "Pano ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Pano (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Pano (Shift+Insert)",
+          "clipboardMatchApp": "Pano (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Doğrudan",
           "none": "Yok",
           "externalScript": "Harici Betik"
@@ -695,6 +702,7 @@
     "modelLoadFailedUnknown": "bilinmeyen model",
     "pasteFailedTitle": "Metin yapıştırılamadı",
     "pasteFailed": "Metin etkin uygulamaya yapıştırılamadı.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Transkripsiyon başarısız oldu"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} terim kayıtlı",
       "noMatches": "Eşleşen sözcük yok.",
       "title": "Sözcükleriniz",
-      "description": "Alışılmadık adları ve terimleri doğru yazmak için cihaz üzerindeki tanıma ve yapay zekâyla düzeltme tarafından kullanılır."
+      "description": "Alışılmadık adları ve terimleri doğru yazmak için cihaz üzerindeki tanıma ve yapay zekâyla düzeltme tarafından kullanılır.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

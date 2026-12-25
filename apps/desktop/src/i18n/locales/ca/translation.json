@@ -176,10 +176,15 @@
         "none": "No hi ha cap drecera configurada",
         "notFound": "No s'ha trobat la drecera",
         "pressKeys": "Premeu les tecles...",
+        "unset": "Sense definir",
         "bindings": {
           "transcribe": {
             "name": "Drecera de transcripció",
             "description": "La drecera de teclat per enregistrar i transcriure la vostra veu."
+          },
+          "paste_last": {
+            "name": "Enganxa l'últim dictat",
+            "description": "Torna a inserir el dictat més recent."
           },
           "cancel": {
             "name": "Drecera de cancel·lació",
@@ -335,6 +340,8 @@
           "clipboard": "Porta-retalls ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Porta-retalls (Ctrl+Maj+V)",
           "clipboardShiftInsert": "Porta-retalls (Maj+Insert)",
+          "clipboardMatchApp": "Porta-retalls (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Directe",
           "none": "Cap",
           "externalScript": "Script extern"
@@ -698,6 +705,7 @@
     "modelLoadFailedUnknown": "model desconegut",
     "pasteFailedTitle": "No s'ha pogut enganxar el text",
     "pasteFailed": "No s'ha pogut enganxar el text a l'aplicació activa.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "La transcripció ha fallat"
   },
   "appLanguage": {
@@ -858,7 +866,16 @@
       "count": "{{count}} termes desats",
       "noMatches": "No hi ha cap paraula coincident.",
       "title": "Les teves paraules",
-      "description": "Les fan servir el reconeixement al dispositiu i la correcció amb IA per escriure noms i termes poc habituals."
+      "description": "Les fan servir el reconeixement al dispositiu i la correcció amb IA per escriure noms i termes poc habituals.",
+      "suggestions": {
+        "title": "Suggested words",
+        "description": "AI cleanup corrected these in your recent dictations. Nothing is added unless you choose Add.",
+        "add": "Add",
+        "addWord": "Add {{word}}",
+        "dismiss": "No thanks",
+        "dismissWord": "Don't suggest {{word}} again",
+        "error": "That was not saved. Try again, or restart Murmur."
+      }
     },
     "history": {
       "limit": {

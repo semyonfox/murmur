@@ -53,11 +53,51 @@ fn finish_clipboard_paste(
     paste_result
 }
 
+/// Coding agents fold a big paste into a placeholder that cannot be read back
+/// before sending. Measured on 24 December 2026: Claude Code 2.1.357 folds above
+/// 800 characters or two line breaks, Codex 0.180.0 above 1,000 characters.
+const TERMINAL_PIECE_CHARS: usize = 700;
+const TERMINAL_PIECE_BREAKS: usize = 2;
+
+/// Cut text into pieces that stay readable, after a space or line break if possible.
+/// Joining the pieces gives back exactly the same text.
+fn split_for_terminal(text: &str) -> Vec<&str> {
+    let mut pieces = Vec::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        let mut breaks = 0;
+        let mut after_space = None;
+        let mut cut = rest.len();
+        for (count, (index, character)) in rest.char_indices().enumerate() {
+            if count == TERMINAL_PIECE_CHARS {
+                cut = after_space.unwrap_or(index);
+                break;
+            }
+            let end = index + character.len_utf8();
+            if character == '\n' {
+                breaks += 1;
+                if breaks == TERMINAL_PIECE_BREAKS {
+                    cut = end;
+                    break;
+                }
+            }
+            if character.is_whitespace() {
+                after_space = Some(end);
+            }
+        }
+        let (piece, remaining) = rest.split_at(cut);
+        pieces.push(piece);
+        rest = remaining;
+    }
+    pieces
+}
+
 /// Pastes text using the clipboard: saves current content, writes text, sends paste keystroke, restores clipboard.
 fn paste_via_clipboard(
     text: &str,
     app_handle: &AppHandle,
     paste_method: &PasteMethod,
+    terminal: Option<&str>,
     paste_delay_ms: u64,
     paste_delay_after_ms: u64,
 ) -> Result<(), String> {
@@ -72,14 +112,22 @@ fn paste_via_clipboard(
         None
     };
 
-    // Write text to clipboard first
-    write_text_to_clipboard(app_handle, text)?;
-
-    std::thread::sleep(Duration::from_millis(paste_delay_ms));
+    let pieces = match terminal {
+        Some(_) => split_for_terminal(text),
+        None => vec![text],
+    };
 
     // Capture key injection errors so the original clipboard is restored before
     // propagating them to the caller.
-    let paste_result = (|| -> Result<(), String> {
+    let paste_piece = |piece: &str| -> Result<(), String> {
+        write_text_to_clipboard(app_handle, piece)?;
+        std::thread::sleep(Duration::from_millis(paste_delay_ms));
+
+        #[cfg(target_os = "linux")]
+        if terminal.is_some() && crate::hyprland_window::focused_terminal().as_deref() != terminal {
+            return Err("The focused window changed before all the text was pasted".into());
+        }
+
         // Send paste key combo
         #[cfg(target_os = "linux")]
         let key_combo_sent = try_send_key_combo_linux(paste_method)?;
@@ -100,7 +148,14 @@ fn paste_via_clipboard(
         }
 
         Ok(())
-    })();
+    };
+    let paste_result = pieces.iter().enumerate().try_for_each(|(index, piece)| {
+        if index > 0 {
+            // the app must read one piece before the clipboard changes again
+            std::thread::sleep(Duration::from_millis(paste_delay_after_ms));
+        }
+        paste_piece(piece)
+    });
 
     finish_clipboard_paste(paste_result, paste_delay_after_ms, || {
         // Restore original clipboard content even when key injection failed.
@@ -812,13 +867,50 @@ pub(crate) fn send_return_key(enigo: &mut Enigo, key_type: AutoSubmitKey) -> Res
     Ok(())
 }
 
+// typing a line break presses enter, which can send a chat message or run a
+// command, so text with line breaks is pasted instead
+fn avoid_typed_enter(method: PasteMethod, text: &str) -> PasteMethod {
+    if method == PasteMethod::Direct && text.contains(['\r', '\n']) {
+        PasteMethod::MatchApp
+    } else {
+        method
+    }
+}
+
+/// Try the input method first. Anything it could not take is pasted instead.
+fn insert_or_paste(method: PasteMethod, text: &str) -> Result<PasteMethod, String> {
+    if method != PasteMethod::InputMethod {
+        return Ok(method);
+    }
+    #[cfg(target_os = "linux")]
+    match crate::input_method::insert(text)? {
+        crate::input_method::Outcome::Sent => return Ok(method),
+        crate::input_method::Outcome::NotSent(reason) => {
+            info!("Pasting instead of using the input method: {reason}");
+        }
+    }
+    Ok(PasteMethod::MatchApp)
+}
+
+/// Returns the real method, and the terminal it was chosen for if there is one.
+fn resolve_paste_method(method: PasteMethod, text: &str) -> (PasteMethod, Option<String>) {
+    let method = avoid_typed_enter(method, text);
+    if method != PasteMethod::MatchApp {
+        return (method, None);
+    }
+    #[cfg(target_os = "linux")]
+    if let Some(terminal) = crate::hyprland_window::focused_terminal() {
+        return (PasteMethod::CtrlShiftV, Some(terminal));
+    }
+    (PasteMethod::CtrlV, None)
+}
+
 fn should_send_auto_submit(auto_submit: bool, paste_method: PasteMethod) -> bool {
     auto_submit && paste_method != PasteMethod::None
 }
 
 pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
     let settings = get_settings(&app_handle);
-    let paste_method = settings.paste_method;
     let paste_delay_ms = settings.paste_delay_ms;
     let paste_delay_after_ms = settings.paste_delay_after_ms;
 
@@ -828,6 +920,8 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
     } else {
         text
     };
+    let paste_method = insert_or_paste(settings.paste_method, &text)?;
+    let (paste_method, terminal) = resolve_paste_method(paste_method, &text);
 
     info!(
         "Using paste method: {:?}, delay before: {}ms, delay after: {}ms",
@@ -836,6 +930,9 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
 
     // Perform the paste operation
     match paste_method {
+        PasteMethod::InputMethod => {
+            info!("Text sent through the input method");
+        }
         PasteMethod::None => {
             info!("PasteMethod::None selected - skipping paste action");
         }
@@ -847,7 +944,10 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
                 settings.typing_tool,
             )?;
         }
-        PasteMethod::CtrlV | PasteMethod::CtrlShiftV | PasteMethod::ShiftInsert => {
+        PasteMethod::CtrlV
+        | PasteMethod::CtrlShiftV
+        | PasteMethod::ShiftInsert
+        | PasteMethod::MatchApp => {
             // Debug-gated receipt-sequenced paste (#502): restore the clipboard
             // after the target actually reads the transcript, not on a timer.
             // On success it fully handles the paste (including auto-submit and
@@ -877,6 +977,7 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
                 &text,
                 &app_handle,
                 &paste_method,
+                terminal.as_deref(),
                 paste_delay_ms,
                 paste_delay_after_ms,
             )?
@@ -1034,6 +1135,43 @@ e.g. 28:1 28:0 means pressing on the Enter button on a standard US keyboard.
     fn auto_submit_requires_setting_enabled() {
         assert!(!should_send_auto_submit(false, PasteMethod::CtrlV));
         assert!(!should_send_auto_submit(false, PasteMethod::Direct));
+    }
+
+    #[test]
+    fn terminal_pieces_stay_small_and_lose_nothing() {
+        let long = "Seán said it’s grand. ".repeat(200);
+        let unbroken = "é".repeat(1500);
+        for text in [long.as_str(), unbroken.as_str(), "a\nb\n\nc\nd\ne", "short"] {
+            let pieces = split_for_terminal(text);
+            assert_eq!(pieces.concat(), text);
+            for piece in &pieces {
+                assert!(!piece.is_empty());
+                assert!(piece.chars().count() <= TERMINAL_PIECE_CHARS);
+                assert!(piece.matches('\n').count() <= TERMINAL_PIECE_BREAKS);
+            }
+        }
+        assert_eq!(split_for_terminal("short"), ["short"]);
+        assert!(split_for_terminal(&long)
+            .iter()
+            .all(|piece| piece.ends_with(' ')));
+    }
+
+    #[test]
+    fn direct_typing_never_receives_line_breaks() {
+        for text in ["one\ntwo", "one\r\ntwo", "one\n"] {
+            assert_eq!(
+                avoid_typed_enter(PasteMethod::Direct, text),
+                PasteMethod::MatchApp
+            );
+        }
+        assert_eq!(
+            avoid_typed_enter(PasteMethod::Direct, "one two"),
+            PasteMethod::Direct
+        );
+        assert_eq!(
+            avoid_typed_enter(PasteMethod::ExternalScript, "one\ntwo"),
+            PasteMethod::ExternalScript
+        );
     }
 
     #[test]
