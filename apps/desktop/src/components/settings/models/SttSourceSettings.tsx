@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/utils/errorText";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
@@ -100,7 +101,7 @@ export const SttSourceSettings: React.FC<SttSourceSettingsProps> = ({
       .catch((cause) => {
         if (active) {
           setKeyStatus("error");
-          toast.error(String(cause));
+          toast.error(errorText(cause));
         }
       });
     return () => {
@@ -134,7 +135,7 @@ export const SttSourceSettings: React.FC<SttSourceSettingsProps> = ({
       bumpApiKeysVersion();
       toast.success(successMessage);
     } catch (cause) {
-      toast.error(String(cause));
+      toast.error(errorText(cause));
     } finally {
       setIsKeySaving(false);
     }
@@ -158,7 +159,7 @@ export const SttSourceSettings: React.FC<SttSourceSettingsProps> = ({
 
   const refreshFailed = t("murmur.stt.refreshFailed", {
     defaultValue:
-      "Speech source was saved, but settings could not be reloaded. Retry loading settings.",
+      "Your speech source was saved, but this page did not refresh. Use the retry button.",
   });
 
   const refreshSavedConfig = async (expected: SttConfig) => {
@@ -206,7 +207,7 @@ export const SttSourceSettings: React.FC<SttSourceSettingsProps> = ({
     try {
       await invoke<void>("set_stt_config", nextConfig);
     } catch (cause) {
-      setError(String(cause));
+      setError(errorText(cause));
       setIsSaving(false);
       return;
     }
@@ -221,7 +222,7 @@ export const SttSourceSettings: React.FC<SttSourceSettingsProps> = ({
           setApiKey("");
           bumpApiKeysVersion();
         } catch (cause) {
-          toast.error(String(cause));
+          toast.error(errorText(cause));
         }
       }
       toast.success(

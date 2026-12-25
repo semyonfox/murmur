@@ -701,6 +701,7 @@
     "modelLoadFailedUnknown": "неизвестен модел",
     "pasteFailedTitle": "Неуспешно поставяне на текст",
     "pasteFailed": "Текстът не можа да бъде поставен в активното приложение.",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "Неуспешна транскрипция"
   },
   "appLanguage": {

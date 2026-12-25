@@ -701,6 +701,7 @@
     "modelLoadFailedUnknown": "未知模型",
     "pasteFailedTitle": "貼上文字失敗",
     "pasteFailed": "無法將文字貼上至目前作用中的應用程式。",
+    "settingFailedTitle": "That setting was not saved, so your old choice is back",
     "transcriptionFailedTitle": "轉錄失敗"
   },
   "appLanguage": {

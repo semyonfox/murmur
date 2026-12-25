@@ -180,7 +180,10 @@ pub fn change_binding(
     updated_binding.current_binding = binding;
 
     if let Err(e) = register_shortcut(&app, updated_binding.clone()) {
-        let error_msg = format!("Failed to register shortcut: {}", e);
+        let error_msg = format!(
+            "Another app or action may already use those keys ({}). Choose different ones.",
+            e
+        );
         error!("change_binding error: {}", error_msg);
         restore_registration(&app, &binding_to_modify);
         return Ok(BindingResponse {
@@ -1073,7 +1076,10 @@ pub async fn change_post_process_base_url_setting(
         Ok(())
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())?
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })?
 }
 
 /// Generic helper to validate provider exists
@@ -1114,7 +1120,10 @@ pub async fn change_post_process_api_key_setting(
         }
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())?
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })?
 }
 
 #[tauri::command]
@@ -1135,7 +1144,10 @@ pub async fn is_post_process_api_key_configured(
         crate::secrets::get_cleanup_key(&provider_id, origin.as_deref()).map(|key| key.is_some())
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())?
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })?
 }
 
 #[tauri::command]
@@ -1217,7 +1229,9 @@ pub fn delete_post_process_prompt(app: AppHandle, id: String) -> Result<(), Stri
 
     // Don't allow deleting the last prompt
     if settings.post_process_prompts.len() <= 1 {
-        return Err("Cannot delete the last prompt".to_string());
+        return Err(
+            "Cleanup needs at least one prompt. Add another before deleting this one.".to_string(),
+        );
     }
 
     // Find and remove the prompt
@@ -1270,7 +1284,10 @@ pub async fn fetch_post_process_models(
         crate::secrets::get_cleanup_key(&provider_id, origin.as_deref())
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())?;
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })?;
     let api_key = match stored_key {
         Ok(Some(key)) => key,
         Ok(None) => String::new(),

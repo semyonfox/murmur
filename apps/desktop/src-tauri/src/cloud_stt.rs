@@ -76,7 +76,9 @@ pub async fn transcribe_samples(
         }
     }
     if text.is_empty() {
-        return Err(anyhow!("Speech server returned an empty transcript"));
+        return Err(anyhow!(
+            "The speech server heard no words. Check your microphone, then try again."
+        ));
     }
     Ok(text)
 }
@@ -96,7 +98,9 @@ pub async fn transcribe_wav(
 ) -> Result<String> {
     let text = transcribe_wav_piece(base_url, model, api_key, wav, language).await?;
     if text.trim().is_empty() {
-        return Err(anyhow!("Speech server returned an empty transcript"));
+        return Err(anyhow!(
+            "The speech server heard no words. Check your microphone, then try again."
+        ));
     }
     Ok(text)
 }
@@ -117,7 +121,7 @@ pub async fn transcribe_wav_piece(
         .transpose()?;
     let api_key = api_key.trim();
     if api_key.chars().any(char::is_control) {
-        return Err(anyhow!("API key contains invalid characters"));
+        return Err(anyhow!("The speech API key has characters that can't be sent. Copy it again and save it in Models."));
     }
     let audio = validate_wav(&wav)?;
 
@@ -150,19 +154,21 @@ pub async fn transcribe_wav_piece(
         .and_then(|value| value.parse::<usize>().ok())
         .is_some_and(|length| length > MAX_RESPONSE_BYTES)
     {
-        return Err(anyhow!("Speech server response is too large"));
+        return Err(anyhow!(
+            "The speech server sent back far too much data. Check the server address in Models."
+        ));
     }
 
     let mut response_bytes = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(request_error)? {
         if chunk.len() > MAX_RESPONSE_BYTES.saturating_sub(response_bytes.len()) {
-            return Err(anyhow!("Speech server response is too large"));
+            return Err(anyhow!("The speech server sent back far too much data. Check the server address in Models."));
         }
         response_bytes.extend_from_slice(&chunk);
     }
 
     let parsed: TranscriptionResponse = serde_json::from_slice(&response_bytes)
-        .map_err(|_| anyhow!("Speech server returned an invalid transcription response"))?;
+        .map_err(|_| anyhow!("The speech server's reply wasn't a transcript. Check the server address and model in Models."))?;
     Ok(parsed.text)
 }
 
@@ -204,9 +210,13 @@ pub fn encode_wav(samples: &[f32]) -> Result<Vec<u8>> {
 }
 
 pub(crate) fn transcription_url(base_url: &str) -> Result<Url> {
-    let mut url = Url::parse(base_url.trim()).map_err(|_| anyhow!("Invalid speech server URL"))?;
+    let mut url = Url::parse(base_url.trim()).map_err(|_| {
+        anyhow!("That speech server address isn't valid. Enter one like https://example.com/v1.")
+    })?;
     if url.host().is_none() || !matches!(url.scheme(), "http" | "https") {
-        return Err(anyhow!("Speech server URL must use HTTP or HTTPS"));
+        return Err(anyhow!(
+            "The speech server address must start with https:// or http://."
+        ));
     }
     if !url.username().is_empty()
         || url.password().is_some()
@@ -218,7 +228,9 @@ pub(crate) fn transcription_url(base_url: &str) -> Result<Url> {
         ));
     }
     if url.scheme() == "http" && !crate::http_client::is_loopback(&url) {
-        return Err(anyhow!("Remote speech server URLs must use HTTPS"));
+        return Err(anyhow!(
+            "Speech servers on other machines need an address that starts with https://."
+        ));
     }
 
     let path = url.path().trim_end_matches('/');
@@ -248,12 +260,15 @@ fn validate_field<'a>(name: &str, value: &'a str, max_len: usize) -> Result<&'a 
 /// Checks the upload and returns how much audio it holds.
 fn validate_wav(wav: &[u8]) -> Result<Duration> {
     if wav.len() > MAX_AUDIO_BYTES {
-        return Err(anyhow!("Recording is too large for this speech endpoint"));
+        return Err(anyhow!("This recording is too large for the speech server. Use a model on this computer, or make a shorter recording."));
     }
-    let reader = hound::WavReader::new(Cursor::new(wav))
-        .map_err(|_| anyhow!("Recording is not a valid WAV file"))?;
+    let reader = hound::WavReader::new(Cursor::new(wav)).map_err(|_| {
+        anyhow!("The recording file is damaged and can't be read. Dictate it again.")
+    })?;
     if reader.duration() == 0 {
-        return Err(anyhow!("Recording contains no audio"));
+        return Err(anyhow!(
+            "The recording is empty. Check your microphone in Dictation, then try again."
+        ));
     }
     Ok(Duration::from_secs_f64(
         f64::from(reader.duration()) / f64::from(reader.spec().sample_rate.max(1)),
@@ -309,28 +324,34 @@ fn append_field(body: &mut Vec<u8>, boundary: &str, name: &str, value: &str) {
 
 fn request_error(error: reqwest::Error) -> anyhow::Error {
     if error.is_timeout() {
-        anyhow::Error::new(Unreachable).context("Speech server request timed out")
+        anyhow::Error::new(Unreachable).context("The speech server took too long to answer. Try again, or use a model on this computer.")
     } else if error.is_connect() {
-        anyhow::Error::new(Unreachable).context("Could not connect to speech server")
+        anyhow::Error::new(Unreachable).context("Could not reach the speech server. Check your internet connection, and the server address in Models.")
     } else {
-        anyhow!("Speech server request failed")
+        anyhow!("The connection to the speech server broke. Check your internet connection, then try again.")
     }
 }
 
 fn status_error(status: StatusCode) -> anyhow::Error {
     match status.as_u16() {
-        400 => anyhow!("Speech server rejected the request (HTTP 400); check the model and audio"),
-        401 | 403 => anyhow!("Speech server authentication failed (HTTP {status})"),
+        400 => anyhow!("The speech server refused the request (HTTP 400). Check the model name in Models."),
+        401 | 403 => anyhow!("The speech server refused your API key (HTTP {}). Check the key in Models.",
+            status.as_u16()
+        ),
         // openrouter also sends this while some balance is left, because it holds
         // back the worst-case cost of the request before running it
         402 => anyhow!(
-            "Speech provider account is out of credit (HTTP 402); add credit or use another key"
+            "Your speech provider account is out of credit (HTTP 402). Add credit, or use another key."
         ),
-        404 => anyhow!("Speech endpoint or model was not found (HTTP 404)"),
-        413 => anyhow!("Recording exceeds the speech server upload limit (HTTP 413)"),
-        429 => anyhow!("Speech server rate limit or quota reached (HTTP 429)"),
-        500..=599 => anyhow!("Speech server is unavailable (HTTP {status})"),
-        _ => anyhow!("Speech server rejected the request (HTTP {status})"),
+        404 => anyhow!("The speech server doesn't have that address or model (HTTP 404). Check both in Models."),
+        413 => anyhow!("This recording is too large for the speech server (HTTP 413). Make a shorter one, or use a model on this computer."),
+        429 => anyhow!("The speech server's usage limit is reached (HTTP 429). Wait a few minutes, or check your plan."),
+        500..=599 => anyhow!("The speech server is having problems (HTTP {}). Try again in a few minutes.",
+            status.as_u16()
+        ),
+        _ => anyhow!("The speech server refused the request (HTTP {}). Check the server address and model in Models.",
+            status.as_u16()
+        ),
     }
 }
 

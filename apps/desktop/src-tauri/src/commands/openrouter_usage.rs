@@ -66,7 +66,10 @@ pub async fn get_openrouter_key_usage(app: AppHandle) -> Result<OpenRouterKeyUsa
         configured_openrouter_keys(stt_base_url.as_deref())
     })
     .await
-    .map_err(|_| "Could not access the system credential store".to_string())??;
+    .map_err(|_| {
+        "Could not reach your system's password store. Unlock it or start it, then try again."
+            .to_string()
+    })??;
 
     if keys.is_empty() {
         return Ok(OpenRouterKeyUsage::empty());
@@ -110,7 +113,10 @@ fn unique_openrouter_keys(keys: [Option<String>; 2]) -> Result<Vec<String>, Stri
             continue;
         }
         if key.chars().any(char::is_control) {
-            return Err("An OpenRouter API key is malformed".to_string());
+            return Err(
+                "A saved OpenRouter key has characters that can't be sent. Save that key again."
+                    .to_string(),
+            );
         }
         if !unique.iter().any(|existing| existing == key) {
             unique.push(key.to_string());
@@ -140,9 +146,12 @@ async fn fetch_key_usage(
         .bearer_auth(key)
         .send()
         .await
-        .map_err(|_| "OpenRouter usage request failed".to_string())?
+        .map_err(|_| {
+            "Could not reach OpenRouter. Check your internet connection, then try again."
+                .to_string()
+        })?
         .error_for_status()
-        .map_err(|_| "OpenRouter rejected the usage request".to_string())?;
+        .map_err(|_| "OpenRouter refused the usage request. Check your saved key.".to_string())?;
 
     let response = response
         .json::<Value>()

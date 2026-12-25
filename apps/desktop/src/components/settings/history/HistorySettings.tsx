@@ -263,7 +263,7 @@ export const HistorySettings: React.FC = () => {
       toast.error(
         t("murmur.history.folderError", {
           defaultValue:
-            "Could not open the recordings folder. Your transcripts are still available here.",
+            "The recordings folder did not open. Open it from your file manager. Your text is still here.",
         }),
       );
     }
@@ -303,7 +303,8 @@ export const HistorySettings: React.FC = () => {
         error instanceof Error
           ? error.message
           : t("murmur.history.archive.error", {
-              defaultValue: "Could not export history.",
+              defaultValue:
+                "Your history was not exported. Choose another folder and try again.",
             }),
       );
     } finally {
@@ -390,7 +391,7 @@ export const HistorySettings: React.FC = () => {
               <p role="alert" className="mb-2 text-sm text-text">
                 {t("murmur.history.loadError", {
                   defaultValue:
-                    "Could not load history. Your saved dictations have not been removed.",
+                    "Your history did not load, but nothing was deleted. Choose Retry loading.",
                 })}
               </p>
               <Button

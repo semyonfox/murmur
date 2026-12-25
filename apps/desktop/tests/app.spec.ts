@@ -23,7 +23,7 @@ test.describe("Murmur settings", () => {
     await input.fill("  PostgreSQL  ");
     await input.press("Enter");
 
-    await expect(page.getByText("1 terms saved")).toBeVisible();
+    await expect(page.getByText("Saved words: 1")).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Remove PostgreSQL" }),
     ).toBeVisible();
@@ -45,7 +45,7 @@ test.describe("Murmur settings", () => {
       .toEqual([["PostgreSQL"]]);
 
     await page.getByRole("button", { name: "Remove PostgreSQL" }).click();
-    await expect(page.getByText("1 terms saved")).toHaveCount(0);
+    await expect(page.getByText("Saved words: 1")).toHaveCount(0);
     await expect
       .poll(async () =>
         page.evaluate(() =>

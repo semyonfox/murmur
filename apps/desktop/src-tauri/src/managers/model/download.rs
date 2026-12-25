@@ -69,14 +69,14 @@ impl ModelManager {
                 );
                 let _ = fs::remove_file(path);
                 Err(anyhow::anyhow!(
-                    "Download verification failed for model {}: file is corrupt. Please retry.",
+                    "The download of {} was damaged on the way. Download it again.",
                     model_id
                 ))
             }
             Err(e) => {
                 let _ = fs::remove_file(path);
                 Err(anyhow::anyhow!(
-                    "Failed to verify download for model {}: {}. Please retry.",
+                    "Could not check the download of {} ({}). Download it again.",
                     model_id,
                     e
                 ))

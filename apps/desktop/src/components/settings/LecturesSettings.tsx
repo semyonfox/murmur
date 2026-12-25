@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/utils/errorText";
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -30,7 +31,7 @@ export default function LecturesSettings() {
         if (active && !receivedUpdate) setStatus(snapshot);
       })
       .catch((error) => {
-        if (active) toast.error(String(error));
+        if (active) toast.error(errorText(error));
       });
     return () => {
       active = false;
@@ -43,7 +44,7 @@ export default function LecturesSettings() {
     try {
       await invoke<number>("start_lecture_recording");
     } catch (error) {
-      toast.error(String(error));
+      toast.error(errorText(error));
     } finally {
       setPending(false);
     }
@@ -59,7 +60,7 @@ export default function LecturesSettings() {
         }),
       );
     } catch (error) {
-      toast.error(String(error));
+      toast.error(errorText(error));
     } finally {
       setPending(false);
     }
@@ -87,8 +88,8 @@ export default function LecturesSettings() {
     } catch (error) {
       toast.error(
         t("murmur.lectures.importFailed", {
-          defaultValue: "Import or transcription failed: {{error}}",
-          error: String(error),
+          defaultValue: "That audio was not imported. {{error}}",
+          error: errorText(error),
         }),
       );
     } finally {

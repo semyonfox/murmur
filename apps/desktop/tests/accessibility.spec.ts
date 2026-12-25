@@ -101,7 +101,7 @@ test("history cancellation restores focus and playback failure keeps recovery", 
   ).toHaveAttribute("aria-valuetext", "0:00 of 0:00");
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText(
-    "Recording playback is unavailable",
+    "This recording won't play",
   );
   await expect(
     page.getByText(sampleHistory.post_processed_text!, { exact: true }),
@@ -127,7 +127,9 @@ test("default reporting sends nothing through screen and error paths", async ({
     ),
   ).toBeVisible();
   await page.getByRole("button", { name: "History", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("Could not load history");
+  await expect(page.getByRole("alert")).toContainText(
+    "Your history did not load",
+  );
   expect(requests).toEqual([]);
 });
 

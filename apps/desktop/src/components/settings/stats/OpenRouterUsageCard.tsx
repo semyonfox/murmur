@@ -105,7 +105,7 @@ export function OpenRouterUsageCard() {
         >
           {t("murmur.stats.costStale", {
             defaultValue:
-              "Could not refresh provider usage. These figures may be out of date.",
+              "These costs may be old. Check your internet connection, then reopen this page.",
           })}
         </p>
       )}

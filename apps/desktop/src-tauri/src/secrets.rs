@@ -26,7 +26,8 @@ pub(crate) fn cleanup_origin(base_url: &str) -> Result<String, String> {
 fn cleanup_entry(provider_id: &str, custom_origin: Option<&str>) -> Result<Entry, String> {
     validate_provider_id(provider_id)?;
     let account = if provider_id == "custom" {
-        let origin = custom_origin.ok_or("Custom cleanup requires a server origin")?;
+        let origin =
+            custom_origin.ok_or("Enter the cleanup server's address before saving a key.")?;
         hashed_account_id(origin, "custom-origin")
     } else {
         provider_id.to_string()
@@ -58,16 +59,23 @@ pub(crate) fn retire_unscoped_custom_cleanup_key() {
 fn store_error(error: Error) -> String {
     match error {
         Error::NoStorageAccess(_) => {
-            "System credential store is locked or access was denied".into()
+            "Your system's password store is locked or refused access. Unlock it, then try again."
+                .into()
         }
-        Error::PlatformFailure(_) => "System credential store is unavailable".into(),
-        _ => "System credential store could not complete the request".into(),
+        Error::PlatformFailure(_) => {
+            "Could not reach your system's password store. Unlock it or start it, then try again."
+                .into()
+        }
+        _ => "Your system's password store refused the request. Unlock it, then try again.".into(),
     }
 }
 
 fn validate_key(key: &str) -> Result<(), String> {
     if key.trim().is_empty() || key.chars().any(char::is_control) {
-        return Err("API key must be non-empty and contain no control characters".to_string());
+        return Err(
+            "That API key is empty or has hidden characters. Copy it again and paste it here."
+                .to_string(),
+        );
     }
     Ok(())
 }
@@ -105,7 +113,10 @@ pub fn delete_cleanup_key(provider_id: &str, origin: Option<&str>) -> Result<(),
 fn stt_account_id(base_url: &str) -> Result<String, String> {
     if base_url.is_empty() || base_url.trim() != base_url || base_url.chars().any(char::is_control)
     {
-        return Err("Invalid speech server URL".to_string());
+        return Err(
+            "That speech server address isn't valid. Enter one like https://example.com/v1."
+                .to_string(),
+        );
     }
 
     // Keep the key tied to the exact configured endpoint, even when two URL forms resolve alike.

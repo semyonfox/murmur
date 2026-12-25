@@ -2085,7 +2085,7 @@ impl ModelManager {
             }
             if !completed {
                 return Err(anyhow::anyhow!(
-                    "Download failed from Hugging Face ({}) and {} mirror(s)",
+                    "Could not download the model from Hugging Face ({}) or {} other source(s). Check your internet connection, then try again.",
                     hf_error,
                     mirrors.len()
                 ));
@@ -2177,7 +2177,9 @@ impl ModelManager {
                 return Ok(());
             }
             ModelSource::Local => {
-                return Err(anyhow::anyhow!("No download source for model"));
+                return Err(anyhow::anyhow!(
+                    "This model can't be downloaded from inside Murmur. Choose another one."
+                ));
             }
         };
         let model_path = self.models_dir.join(&model_info.filename);
@@ -2241,7 +2243,7 @@ impl ModelManager {
             let mut archive = Archive::new(tar);
 
             archive.unpack(&temp_extract_dir).map_err(|e| {
-                let error_msg = format!("Failed to extract archive: {}", e);
+                let error_msg = format!("Could not unpack the model ({}). Check there is free disk space, then download it again.", e);
                 let _ = fs::remove_dir_all(&temp_extract_dir);
                 // Delete the corrupt partial file so the next download attempt starts fresh
                 // instead of resuming from a broken archive (issue #858).

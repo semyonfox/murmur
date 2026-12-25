@@ -51,7 +51,12 @@ fn truncated_wav_fails_before_creating_output() {
     drop(file);
 
     let result = convert_audio(&input, &output);
-    assert_eq!(result, Err("Audio file is an incomplete WAV".into()));
+    assert_eq!(
+        result,
+        Err(
+            "This WAV file is cut short. Copy or export it again, then import the new file.".into()
+        )
+    );
     assert!(!output.exists());
 }
 
@@ -132,7 +137,12 @@ fn cut_ogg_fails_before_creating_output() {
     std::fs::write(&input, bytes).unwrap();
 
     let result = convert_audio(&input, &output);
-    assert_eq!(result, Err("Audio file is an incomplete Ogg".into()));
+    assert_eq!(
+        result,
+        Err(
+            "This Ogg file is cut short. Copy or export it again, then import the new file.".into()
+        )
+    );
     assert!(!output.exists());
 }
 
@@ -169,7 +179,10 @@ fn audio_shorter_than_its_declared_length_fails() {
     let result = convert_audio(&input, &output);
     assert_eq!(
         result,
-        Err("Audio file ends before its declared length".into())
+        Err(
+            "This audio file is cut short. Copy or export it again, then import the new file."
+                .into()
+        )
     );
 }
 
