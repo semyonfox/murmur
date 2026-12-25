@@ -203,7 +203,7 @@ pub async fn finish_lecture_recording(
             .await
         }
         Ok(_) => Err(
-            "The recording is empty. Check your microphone in Settings, then record again.".into(),
+            "The recording is empty. Check your microphone in Dictation, then record again.".into(),
         ),
         Err(error) => Err(error),
     };

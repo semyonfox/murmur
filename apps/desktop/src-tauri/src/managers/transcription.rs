@@ -517,7 +517,7 @@ impl TranscriptionManager {
             Some(model_info) => model_info,
             None => {
                 let error_msg = format!(
-                    "The speech model {model_id} is not on this computer. Choose another in Settings > Models."
+                    "The speech model {model_id} is not on this computer. Choose another in Models."
                 );
                 let _ = self.app_handle.emit(
                     "model-state-changed",
@@ -547,7 +547,7 @@ impl TranscriptionManager {
         };
 
         if !model_info.is_downloaded {
-            let error_msg = "This model is not downloaded yet. Download it in Settings > Models.";
+            let error_msg = "This model is not downloaded yet. Download it in Models.";
             emit_loading_failed(error_msg);
             return Err(anyhow::anyhow!(error_msg));
         }
@@ -609,7 +609,7 @@ impl TranscriptionManager {
                     ..ModelOptions::default()
                 };
                 let model = Model::load_with(&model_path, &model_options).map_err(|e| {
-                    let error_msg = format!("Could not load {} ({}). Restart Murmur, or choose another model in Settings > Models.", model_id, e);
+                    let error_msg = format!("Could not load {} ({}). Restart Murmur, or choose another model in Models.", model_id, e);
                     emit_loading_failed(&error_msg);
                     anyhow::anyhow!(error_msg)
                 })?;
@@ -618,7 +618,7 @@ impl TranscriptionManager {
                 let bound_backend = model.backend();
                 let session = model.session().map_err(|e| {
                     let error_msg = format!(
-                        "Could not load {} ({}). Restart Murmur, or choose another model in Settings > Models.",
+                        "Could not load {} ({}). Restart Murmur, or choose another model in Models.",
                         model_id, e
                     );
                     emit_loading_failed(&error_msg);
@@ -666,7 +666,7 @@ impl TranscriptionManager {
                 let engine =
                     ParakeetModel::load(&model_path, &Quantization::Int8).map_err(|e| {
                         let error_msg =
-                            format!("Could not load {} ({}). Restart Murmur, or choose another model in Settings > Models.", model_id, e);
+                            format!("Could not load {} ({}). Restart Murmur, or choose another model in Models.", model_id, e);
                         emit_loading_failed(&error_msg);
                         anyhow::anyhow!(error_msg)
                     })?;
@@ -679,7 +679,7 @@ impl TranscriptionManager {
                     &Quantization::default(),
                 )
                 .map_err(|e| {
-                    let error_msg = format!("Could not load {} ({}). Restart Murmur, or choose another model in Settings > Models.", model_id, e);
+                    let error_msg = format!("Could not load {} ({}). Restart Murmur, or choose another model in Models.", model_id, e);
                     emit_loading_failed(&error_msg);
                     anyhow::anyhow!(error_msg)
                 })?;
@@ -689,7 +689,7 @@ impl TranscriptionManager {
                 let engine = StreamingModel::load(&model_path, 0, &Quantization::default())
                     .map_err(|e| {
                         let error_msg = format!(
-                            "Could not load {} ({}). Restart Murmur, or choose another model in Settings > Models.",
+                            "Could not load {} ({}). Restart Murmur, or choose another model in Models.",
                             model_id, e
                         );
                         emit_loading_failed(&error_msg);
@@ -701,7 +701,7 @@ impl TranscriptionManager {
                 let engine =
                     SenseVoiceModel::load(&model_path, &Quantization::Int8).map_err(|e| {
                         let error_msg =
-                            format!("Could not load {} ({}). Restart Murmur, or choose another model in Settings > Models.", model_id, e);
+                            format!("Could not load {} ({}). Restart Murmur, or choose another model in Models.", model_id, e);
                         emit_loading_failed(&error_msg);
                         anyhow::anyhow!(error_msg)
                     })?;
@@ -709,7 +709,7 @@ impl TranscriptionManager {
             }
             EngineType::GigaAM => {
                 let engine = GigaAMModel::load(&model_path, &Quantization::Int8).map_err(|e| {
-                    let error_msg = format!("Could not load {} ({}). Restart Murmur, or choose another model in Settings > Models.", model_id, e);
+                    let error_msg = format!("Could not load {} ({}). Restart Murmur, or choose another model in Models.", model_id, e);
                     emit_loading_failed(&error_msg);
                     anyhow::anyhow!(error_msg)
                 })?;
@@ -717,7 +717,7 @@ impl TranscriptionManager {
             }
             EngineType::Canary => {
                 let engine = CanaryModel::load(&model_path, &Quantization::Int8).map_err(|e| {
-                    let error_msg = format!("Could not load {} ({}). Restart Murmur, or choose another model in Settings > Models.", model_id, e);
+                    let error_msg = format!("Could not load {} ({}). Restart Murmur, or choose another model in Models.", model_id, e);
                     emit_loading_failed(&error_msg);
                     anyhow::anyhow!(error_msg)
                 })?;
@@ -725,7 +725,7 @@ impl TranscriptionManager {
             }
             EngineType::Cohere => {
                 let engine = CohereModel::load(&model_path, &Quantization::Int8).map_err(|e| {
-                    let error_msg = format!("Could not load {} ({}). Restart Murmur, or choose another model in Settings > Models.", model_id, e);
+                    let error_msg = format!("Could not load {} ({}). Restart Murmur, or choose another model in Models.", model_id, e);
                     emit_loading_failed(&error_msg);
                     anyhow::anyhow!(error_msg)
                 })?;
@@ -1232,7 +1232,7 @@ impl TranscriptionManager {
             let engine_guard = self.lock_engine();
             if engine_guard.is_none() {
                 return Err(anyhow::anyhow!(
-                    "No speech model is loaded. Choose one in Settings > Models."
+                    "No speech model is loaded. Choose one in Models."
                 ));
             }
         }
@@ -1287,7 +1287,7 @@ impl TranscriptionManager {
                 Some(e) => e,
                 None => {
                     return Err(anyhow::anyhow!(
-                        "The speech model did not load. Choose another in Settings > Models."
+                        "The speech model did not load. Choose another in Models."
                     ));
                 }
             };

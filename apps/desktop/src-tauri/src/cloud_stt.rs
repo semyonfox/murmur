@@ -121,7 +121,7 @@ pub async fn transcribe_wav_piece(
         .transpose()?;
     let api_key = api_key.trim();
     if api_key.chars().any(char::is_control) {
-        return Err(anyhow!("The speech API key has characters that can't be sent. Copy it again and save it in Settings."));
+        return Err(anyhow!("The speech API key has characters that can't be sent. Copy it again and save it in Models."));
     }
     let audio = validate_wav(&wav)?;
 
@@ -155,20 +155,20 @@ pub async fn transcribe_wav_piece(
         .is_some_and(|length| length > MAX_RESPONSE_BYTES)
     {
         return Err(anyhow!(
-            "The speech server sent back far too much data. Check the server address in Settings."
+            "The speech server sent back far too much data. Check the server address in Models."
         ));
     }
 
     let mut response_bytes = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(request_error)? {
         if chunk.len() > MAX_RESPONSE_BYTES.saturating_sub(response_bytes.len()) {
-            return Err(anyhow!("The speech server sent back far too much data. Check the server address in Settings."));
+            return Err(anyhow!("The speech server sent back far too much data. Check the server address in Models."));
         }
         response_bytes.extend_from_slice(&chunk);
     }
 
     let parsed: TranscriptionResponse = serde_json::from_slice(&response_bytes)
-        .map_err(|_| anyhow!("The speech server's reply wasn't a transcript. Check the server address and model in Settings."))?;
+        .map_err(|_| anyhow!("The speech server's reply wasn't a transcript. Check the server address and model in Models."))?;
     Ok(parsed.text)
 }
 
@@ -267,7 +267,7 @@ fn validate_wav(wav: &[u8]) -> Result<Duration> {
     })?;
     if reader.duration() == 0 {
         return Err(anyhow!(
-            "The recording is empty. Check your microphone in Settings, then try again."
+            "The recording is empty. Check your microphone in Dictation, then try again."
         ));
     }
     Ok(Duration::from_secs_f64(
@@ -326,7 +326,7 @@ fn request_error(error: reqwest::Error) -> anyhow::Error {
     if error.is_timeout() {
         anyhow::Error::new(Unreachable).context("The speech server took too long to answer. Try again, or use a model on this computer.")
     } else if error.is_connect() {
-        anyhow::Error::new(Unreachable).context("Could not reach the speech server. Check your internet connection and the server address.")
+        anyhow::Error::new(Unreachable).context("Could not reach the speech server. Check your internet connection, and the server address in Models.")
     } else {
         anyhow!("The connection to the speech server broke. Check your internet connection, then try again.")
     }
@@ -334,8 +334,8 @@ fn request_error(error: reqwest::Error) -> anyhow::Error {
 
 fn status_error(status: StatusCode) -> anyhow::Error {
     match status.as_u16() {
-        400 => anyhow!("The speech server refused the request (HTTP 400). Check the model name in Settings."),
-        401 | 403 => anyhow!("The speech server refused your API key (HTTP {}). Check the key in Settings.",
+        400 => anyhow!("The speech server refused the request (HTTP 400). Check the model name in Models."),
+        401 | 403 => anyhow!("The speech server refused your API key (HTTP {}). Check the key in Models.",
             status.as_u16()
         ),
         // openrouter also sends this while some balance is left, because it holds
@@ -343,13 +343,13 @@ fn status_error(status: StatusCode) -> anyhow::Error {
         402 => anyhow!(
             "Your speech provider account is out of credit (HTTP 402). Add credit, or use another key."
         ),
-        404 => anyhow!("The speech server doesn't have that address or model (HTTP 404). Check both in Settings."),
+        404 => anyhow!("The speech server doesn't have that address or model (HTTP 404). Check both in Models."),
         413 => anyhow!("This recording is too large for the speech server (HTTP 413). Make a shorter one, or use a model on this computer."),
         429 => anyhow!("The speech server's usage limit is reached (HTTP 429). Wait a few minutes, or check your plan."),
         500..=599 => anyhow!("The speech server is having problems (HTTP {}). Try again in a few minutes.",
             status.as_u16()
         ),
-        _ => anyhow!("The speech server refused the request (HTTP {}). Check the server address and model in Settings.",
+        _ => anyhow!("The speech server refused the request (HTTP {}). Check the server address and model in Models.",
             status.as_u16()
         ),
     }

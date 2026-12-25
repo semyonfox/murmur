@@ -476,7 +476,7 @@
       "delete": "Delete entry",
       "deleteError": "Couldn’t delete this dictation. It’s still saved. Try again.",
       "retranscribe": "Re-transcribe",
-      "retranscribeError": "No new text was made. Check your speech model in Settings, then try again.",
+      "retranscribeError": "No new text was made. Check your speech model in Models, then try again.",
       "transcribing": "Transcribing...",
       "transcriptionFailed": "No text came from this recording. Use the retry icon to try again."
     },
@@ -693,7 +693,7 @@
     },
     "noInputDeviceTitle": "No microphone found",
     "noInputDevice": "Connect a microphone or headset, then try again.",
-    "recordingFailed": "Recording did not start ({{error}}). Check your microphone in Settings, then try again.",
+    "recordingFailed": "Recording did not start ({{error}}). Check your microphone in Dictation, then try again.",
     "modelLoadFailed": "Could not load {{model}}",
     "modelLoadFailedUnknown": "the speech model",
     "pasteFailedTitle": "Your text was not inserted",
@@ -732,15 +732,15 @@
   "murmur": {
     "cleanup": {
       "errors": {
-        "authentication": "The cleanup provider refused your API key. Check the key in Settings.",
-        "credit": "Your cleanup provider account is out of credit. Add credit, or use another provider.",
+        "authentication": "The cleanup provider refused your API key. Check the key in Cleanup.",
+        "credit": "Your cleanup provider account is out of credit. Add credit, or choose another provider in Cleanup.",
         "rateLimit": "The cleanup provider's usage limit is reached. Wait a few minutes, then dictate again.",
         "server": "The cleanup provider is having problems. Try again in a few minutes.",
         "invalidOutput": "The cleanup model gave an unusable reply. If it keeps happening, choose another model.",
         "timeout": "The cleanup provider took too long. If it keeps happening, choose a faster model.",
         "reasoning": "This cleanup model can't run with reasoning off. Choose another model.",
         "credentialStore": "Could not reach your system's password store. Unlock it or start it, then try again.",
-        "configuration": "The cleanup provider refused the request. Check the provider and model in Settings."
+        "configuration": "The cleanup provider refused the request. Check the provider and model in Cleanup."
       },
       "failed": "Your text was not tidied up",
       "removeKey": "Remove key",
@@ -856,7 +856,7 @@
     "dictionary": {
       "saveError": "That word was not saved. Try again, or restart Murmur.",
       "search": "Search saved words",
-      "count": "{{count}} terms saved",
+      "count": "Saved words: {{count}}",
       "noMatches": "No matching words.",
       "title": "Your words",
       "description": "Used by on-device recognition and by AI cleanup to spell unusual names and terms."

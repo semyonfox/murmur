@@ -143,7 +143,7 @@ export const CustomWords: React.FC<CustomWordsProps> = React.memo(
             <p className="text-xs text-mid-gray">
               {t("murmur.dictionary.count", {
                 count: customWords.length,
-                defaultValue: "{{count}} terms saved",
+                defaultValue: "Saved words: {{count}}",
               })}
             </p>
             <div className="flex flex-wrap gap-1.5">
