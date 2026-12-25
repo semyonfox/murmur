@@ -894,6 +894,7 @@ pub fn change_paste_method_setting(app: AppHandle, method: String) -> Result<(),
         "ctrl_shift_v" => PasteMethod::CtrlShiftV,
         "external_script" => PasteMethod::ExternalScript,
         "match_app" => PasteMethod::MatchApp,
+        "input_method" => PasteMethod::InputMethod,
         _ => return Err("Unknown paste method".into()),
     };
     settings.paste_method = parsed;

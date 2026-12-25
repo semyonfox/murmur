@@ -336,6 +336,7 @@
           "clipboardCtrlShiftV": "לוח (Ctrl+Shift+V)",
           "clipboardShiftInsert": "לוח (Shift+Insert)",
           "clipboardMatchApp": "לוח (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "ישיר",
           "none": "ללא",
           "externalScript": "סקריפט חיצוני"

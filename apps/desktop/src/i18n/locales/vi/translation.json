@@ -336,6 +336,7 @@
           "clipboardCtrlShiftV": "Bảng nhớ tạm (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Bảng nhớ tạm (Shift+Insert)",
           "clipboardMatchApp": "Bảng nhớ tạm (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Trực tiếp",
           "none": "Không có",
           "externalScript": "Script bên ngoài"

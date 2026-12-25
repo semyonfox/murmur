@@ -336,6 +336,7 @@
           "clipboardCtrlShiftV": "クリップボード (Ctrl+Shift+V)",
           "clipboardShiftInsert": "クリップボード (Shift+Insert)",
           "clipboardMatchApp": "クリップボード (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "直接",
           "none": "なし",
           "externalScript": "外部スクリプト"

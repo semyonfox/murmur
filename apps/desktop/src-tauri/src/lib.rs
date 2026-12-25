@@ -15,6 +15,8 @@ mod http_client;
 mod hyprland_window;
 mod input;
 #[cfg(target_os = "linux")]
+mod input_method;
+#[cfg(target_os = "linux")]
 mod linux_modifier_guard;
 mod live_stt;
 mod llm_client;

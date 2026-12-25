@@ -877,6 +877,21 @@ fn avoid_typed_enter(method: PasteMethod, text: &str) -> PasteMethod {
     }
 }
 
+/// Try the input method first. Anything it could not take is pasted instead.
+fn insert_or_paste(method: PasteMethod, text: &str) -> Result<PasteMethod, String> {
+    if method != PasteMethod::InputMethod {
+        return Ok(method);
+    }
+    #[cfg(target_os = "linux")]
+    match crate::input_method::insert(text)? {
+        crate::input_method::Outcome::Sent => return Ok(method),
+        crate::input_method::Outcome::NotSent(reason) => {
+            info!("Pasting instead of using the input method: {reason}");
+        }
+    }
+    Ok(PasteMethod::MatchApp)
+}
+
 /// Returns the real method, and the terminal it was chosen for if there is one.
 fn resolve_paste_method(method: PasteMethod, text: &str) -> (PasteMethod, Option<String>) {
     let method = avoid_typed_enter(method, text);
@@ -896,7 +911,6 @@ fn should_send_auto_submit(auto_submit: bool, paste_method: PasteMethod) -> bool
 
 pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
     let settings = get_settings(&app_handle);
-    let (paste_method, terminal) = resolve_paste_method(settings.paste_method, &text);
     let paste_delay_ms = settings.paste_delay_ms;
     let paste_delay_after_ms = settings.paste_delay_after_ms;
 
@@ -906,6 +920,8 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
     } else {
         text
     };
+    let paste_method = insert_or_paste(settings.paste_method, &text)?;
+    let (paste_method, terminal) = resolve_paste_method(paste_method, &text);
 
     info!(
         "Using paste method: {:?}, delay before: {}ms, delay after: {}ms",
@@ -914,6 +930,9 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
 
     // Perform the paste operation
     match paste_method {
+        PasteMethod::InputMethod => {
+            info!("Text sent through the input method");
+        }
         PasteMethod::None => {
             info!("PasteMethod::None selected - skipping paste action");
         }

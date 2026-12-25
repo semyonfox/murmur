@@ -336,6 +336,7 @@
           "clipboardCtrlShiftV": "Clipboard (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Clipboard (Shift+Insert)",
           "clipboardMatchApp": "Clipboard (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Direct",
           "none": "None",
           "externalScript": "External Script"

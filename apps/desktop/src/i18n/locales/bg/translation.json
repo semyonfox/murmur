@@ -336,6 +336,7 @@
           "clipboardCtrlShiftV": "Клипборд (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Клипборд (Shift+Insert)",
           "clipboardMatchApp": "Клипборд (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Директно",
           "none": "Няма",
           "externalScript": "Външен скрипт"

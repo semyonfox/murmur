@@ -336,6 +336,7 @@
           "clipboardCtrlShiftV": "Schránka (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Schránka (Shift+Insert)",
           "clipboardMatchApp": "Schránka (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Přímé",
           "none": "Žádné",
           "externalScript": "Externí skript"

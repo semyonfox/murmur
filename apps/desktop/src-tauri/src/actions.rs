@@ -730,6 +730,7 @@ impl ShortcutAction for TranscribeAction {
                                         | crate::settings::PasteMethod::CtrlShiftV
                                         | crate::settings::PasteMethod::ShiftInsert
                                         | crate::settings::PasteMethod::MatchApp
+                                        | crate::settings::PasteMethod::InputMethod
                                 ) {
                                     match tokio::task::spawn_blocking(|| {
                                         crate::linux_modifier_guard::wait_for_release(

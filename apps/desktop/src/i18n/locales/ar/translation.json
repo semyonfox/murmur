@@ -312,6 +312,7 @@
           "clipboardCtrlShiftV": "الحافظة (Ctrl+Shift+V)",
           "clipboardShiftInsert": "الحافظة (Shift+Insert)",
           "clipboardMatchApp": "الحافظة (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "مباشر",
           "none": "بلا",
           "externalScript": "نص برمجي خارجي"

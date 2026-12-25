@@ -336,6 +336,7 @@
           "clipboardCtrlShiftV": "剪貼簿 (Ctrl+Shift+V)",
           "clipboardShiftInsert": "剪貼簿 (Shift+Insert)",
           "clipboardMatchApp": "剪貼簿 (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "直接",
           "none": "無",
           "externalScript": "外部腳本"

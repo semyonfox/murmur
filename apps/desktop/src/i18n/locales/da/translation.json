@@ -336,6 +336,7 @@
           "clipboardCtrlShiftV": "Udklipsholder (Ctrl+Shift+V)",
           "clipboardShiftInsert": "Udklipsholder (Shift+Insert)",
           "clipboardMatchApp": "Udklipsholder (Auto)",
+          "inputMethod": "No clipboard (Wayland)",
           "direct": "Direkte",
           "none": "Ingen",
           "externalScript": "Eksternt script"
