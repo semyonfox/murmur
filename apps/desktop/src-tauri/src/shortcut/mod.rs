@@ -115,7 +115,7 @@ pub fn change_binding(
     let mut settings = settings::get_settings(&app);
     let clearing = binding.trim().is_empty();
     if clearing && id != "paste_last" {
-        return Err("Binding cannot be empty".to_string());
+        return Err("Press at least one key for the shortcut.".to_string());
     }
 
     // Get the binding to modify, or create it from defaults if it doesn't exist
