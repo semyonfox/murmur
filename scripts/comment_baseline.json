@@ -173,5 +173,6 @@
   "apps/desktop/tests/app.spec.ts": 1,
   "apps/desktop/vite.config.ts": 4,
   "scripts/check_file_size.py": 4,
-  "scripts/verify_workspace.py": 1
+  "scripts/verify_workspace.py": 1,
+  "apps/desktop/src-tauri/src/snippets.rs": 2
 }

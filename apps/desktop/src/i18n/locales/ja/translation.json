@@ -1130,6 +1130,20 @@
       "metricCards": "音声入力の統計カード",
       "noAudioShort": "保持中の音声なし",
       "noAudio": "音声付きの録音が保持されていないため、録音時の速さと分数を計算できません。今週はまだ集計中です。"
+    },
+    "snippets": {
+      "title": "Snippets",
+      "description": "Say only these words, with nothing before or after, and Murmur inserts your saved text instead. In a longer sentence they stay as spoken.",
+      "trigger": "When I say",
+      "triggerExample": "my email",
+      "text": "Insert this text",
+      "add": "Add snippet",
+      "save": "Save snippet",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}"
     }
   }
 }

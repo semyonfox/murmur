@@ -1130,6 +1130,20 @@
       "metricCards": "डिक्टेशन आँकड़ों के कार्ड",
       "noAudioShort": "कोई सहेजा गया ऑडियो नहीं",
       "noAudio": "ऑडियो वाली कोई सहेजी गई रिकॉर्डिंग उपलब्ध नहीं है, इसलिए रिकॉर्ड की गई गति और मिनट नहीं निकाले जा सकते। यह हफ़्ता अभी चल रहा है।"
+    },
+    "snippets": {
+      "title": "Snippets",
+      "description": "Say only these words, with nothing before or after, and Murmur inserts your saved text instead. In a longer sentence they stay as spoken.",
+      "trigger": "When I say",
+      "triggerExample": "my email",
+      "text": "Insert this text",
+      "add": "Add snippet",
+      "save": "Save snippet",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}"
     }
   }
 }

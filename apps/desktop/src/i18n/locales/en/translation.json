@@ -816,7 +816,7 @@
         "description": "Tidy transcripts before they are inserted: filler words, the AI model and key, tone and instructions."
       },
       "dictionary": {
-        "description": "Names and terms Murmur should spell your way."
+        "description": "Names and terms Murmur should spell your way, and saved text you can insert by name."
       },
       "insertion": {
         "description": "How finished text reaches the app you are typing in, and what happens after."
@@ -1130,6 +1130,20 @@
       "metricCards": "Dictation stat cards",
       "noAudioShort": "No retained audio",
       "noAudio": "No retained recordings with audio are available, so recorded pace and minutes cannot be calculated. This week is still in progress."
+    },
+    "snippets": {
+      "title": "Snippets",
+      "description": "Say only these words, with nothing before or after, and Murmur inserts your saved text instead. In a longer sentence they stay as spoken.",
+      "trigger": "When I say",
+      "triggerExample": "my email",
+      "text": "Insert this text",
+      "add": "Add snippet",
+      "save": "Save snippet",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}"
     }
   }
 }

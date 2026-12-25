@@ -46,6 +46,7 @@ export const commands = {
 	deletePostProcessPrompt: (id: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("delete_post_process_prompt", { id }, options)),
 	setPostProcessSelectedPrompt: (id: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_post_process_selected_prompt", { id }, options)),
 	updateCustomWords: (words: string[], options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("update_custom_words", { words }, options)),
+	updateSnippets: (snippets: Snippet[], options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("update_snippets", { snippets }, options)),
 	/**
 	 *  Temporarily unregister all bindings while the user is recording a
 	 *  shortcut in the UI. This avoids firing actions while keys are recorded.
@@ -263,6 +264,7 @@ export type AppSettings = {
 	log_level?: LogLevel,
 	custom_words?: string[],
 	dismissed_word_suggestions?: string[],
+	snippets?: Snippet[],
 	model_unload_timeout?: ModelUnloadTimeout,
 	word_correction_threshold?: number | null,
 	history_limit?: number,
@@ -579,6 +581,12 @@ export type ShortcutBinding = {
 	description: string,
 	default_binding: string,
 	current_binding: string,
+};
+
+/**  Saved text that replaces a dictation made of the trigger and nothing else. */
+export type Snippet = {
+	trigger: string,
+	text: string,
 };
 
 export type SoundTheme = "marimba" | "pop" | "custom";

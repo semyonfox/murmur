@@ -1130,6 +1130,20 @@
       "metricCards": "Cartões de estatísticas de ditado",
       "noAudioShort": "Sem áudio mantido",
       "noAudio": "Não há gravações mantidas com áudio, por isso não é possível calcular o ritmo gravado nem os minutos. Esta semana ainda está a decorrer."
+    },
+    "snippets": {
+      "title": "Snippets",
+      "description": "Say only these words, with nothing before or after, and Murmur inserts your saved text instead. In a longer sentence they stay as spoken.",
+      "trigger": "When I say",
+      "triggerExample": "my email",
+      "text": "Insert this text",
+      "add": "Add snippet",
+      "save": "Save snippet",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}"
     }
   }
 }

@@ -323,6 +323,14 @@ fn suggests_only_terms_that_cleanup_keeps_correcting() {
     for (index, (heard, corrected)) in rows.iter().enumerate() {
         insert_entry(&conn, index as i64, heard, Some(corrected));
     }
+    conn.execute(
+        "UPDATE transcription_history SET post_process_prompt = 'x'",
+        [],
+    )
+    .expect("mark as cleaned");
+    for index in 10..12 {
+        insert_entry(&conn, index, "my address", Some("The Quays, Galway"));
+    }
 
     let suggest = |known: &[String]| {
         HistoryManager::suggest_words_with_conn(&conn, known).expect("suggestions")

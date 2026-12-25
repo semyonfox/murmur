@@ -192,7 +192,9 @@ async fn process_transcription_output_with_settings(
         final_text = converted_text;
     }
 
-    if post_process && !is_blank_transcription(&final_text) {
+    if let Some(text) = crate::snippets::find(&settings.snippets, &final_text) {
+        final_text = text.to_string();
+    } else if post_process && !is_blank_transcription(&final_text) {
         let failure = match post_process_transcription(settings, &final_text).await {
             Ok((text, prompt)) => {
                 final_text = text;

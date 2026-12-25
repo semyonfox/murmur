@@ -1130,6 +1130,20 @@
       "metricCards": "聽寫統計卡片",
       "noAudioShort": "沒有保留的音訊",
       "noAudio": "沒有保留含音訊的錄音，因此無法計算錄音語速和分鐘數。本週尚未結束。"
+    },
+    "snippets": {
+      "title": "Snippets",
+      "description": "Say only these words, with nothing before or after, and Murmur inserts your saved text instead. In a longer sentence they stay as spoken.",
+      "trigger": "When I say",
+      "triggerExample": "my email",
+      "text": "Insert this text",
+      "add": "Add snippet",
+      "save": "Save snippet",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}"
     }
   }
 }

@@ -1130,6 +1130,20 @@
       "metricCards": "Карточки статистики диктовки",
       "noAudioShort": "Нет сохранённого аудио",
       "noAudio": "Нет сохранённых записей с аудио, поэтому темп записей и минуты нельзя посчитать. Эта неделя ещё не закончилась."
+    },
+    "snippets": {
+      "title": "Snippets",
+      "description": "Say only these words, with nothing before or after, and Murmur inserts your saved text instead. In a longer sentence they stay as spoken.",
+      "trigger": "When I say",
+      "triggerExample": "my email",
+      "text": "Insert this text",
+      "add": "Add snippet",
+      "save": "Save snippet",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}"
     }
   }
 }
