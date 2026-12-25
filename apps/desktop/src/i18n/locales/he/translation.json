@@ -1153,6 +1153,18 @@
       "toneFor": "Tone in {{app}}",
       "remove": "Remove",
       "removeNamed": "Remove {{app}}"
+    },
+    "nearbyText": {
+      "label": "Use text near the cursor",
+      "description": "Helps cleanup spell names already on screen. Sends a little of the text around the cursor to your cleanup provider with each dictation in this app. Password boxes and terminals are never read.",
+      "try": "Try it",
+      "tryNamed": "Try it in {{app}}",
+      "waiting": "Click into a text box in {{app}} now. Nothing is sent.",
+      "found": "Just read from {{app}}. Cleanup would get this:",
+      "empty": "The text box is empty.",
+      "privacyTitle": "Text near the cursor",
+      "privacyCloud": "A little of the text around the cursor is sent for cleanup with each dictation in: {{apps}}.",
+      "privacyLocal": "A little of the text around the cursor is used for cleanup on this computer, in: {{apps}}."
     }
   }
 }

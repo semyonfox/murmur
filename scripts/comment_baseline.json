@@ -47,8 +47,8 @@
   "apps/desktop/src-tauri/Cargo.toml": 35,
   "apps/desktop/src-tauri/build.rs": 134,
   "apps/desktop/src-tauri/nsis/installer.nsi": 177,
-  "apps/desktop/src-tauri/src/actions.rs": 74,
-  "apps/desktop/src-tauri/src/actions/cleanup.rs": 14,
+  "apps/desktop/src-tauri/src/actions.rs": 75,
+  "apps/desktop/src-tauri/src/actions/cleanup.rs": 16,
   "apps/desktop/src-tauri/src/actions/cleanup/tests.rs": 1,
   "apps/desktop/src-tauri/src/apple_intelligence.rs": 2,
   "apps/desktop/src-tauri/src/audio_feedback.rs": 10,
@@ -175,5 +175,6 @@
   "scripts/check_file_size.py": 4,
   "scripts/verify_workspace.py": 1,
   "apps/desktop/src-tauri/src/snippets.rs": 2,
-  "apps/desktop/src-tauri/src/app_modes.rs": 6
+  "apps/desktop/src-tauri/src/app_modes.rs": 9,
+  "apps/desktop/src-tauri/src/nearby_text.rs": 11
 }

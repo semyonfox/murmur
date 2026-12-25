@@ -25,6 +25,8 @@ mod managers;
 mod memory;
 mod migration;
 mod native_i18n;
+#[cfg(target_os = "linux")]
+mod nearby_text;
 mod overlay;
 mod paste_last;
 mod paste_tx;
@@ -263,6 +265,10 @@ fn initialize_core_logic(
     signal_handle::setup_signal_handler(app_handle.clone());
     #[cfg(target_os = "linux")]
     status::serve();
+    #[cfg(target_os = "linux")]
+    if app_modes::any_reads_nearby(&get_settings(app_handle).app_modes) {
+        tauri::async_runtime::spawn(nearby_text::ask_apps_to_share());
+    }
 
     // The macOS activation policy for a start-hidden launch is applied before
     // the event loop runs (see `apply_startup_activation_policy`), not here:
@@ -728,6 +734,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::update_snippets,
             shortcut::update_app_modes,
             app_modes::list_open_apps,
+            app_modes::preview_nearby_text,
             shortcut::suspend_all_bindings,
             shortcut::resume_all_bindings,
             shortcut::change_mute_while_recording_setting,

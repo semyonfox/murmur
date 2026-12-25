@@ -11,30 +11,51 @@ pub struct AppMode {
     pub app: String,
     /// The tone from 1 to 5, or none to insert what was heard without AI cleanup.
     pub formality: Option<u8>,
+    /// Send cleanup a little of the text around the cursor in this app.
+    #[serde(default)]
+    pub read_nearby: bool,
 }
 
-fn apply(settings: &mut AppSettings, focused: &str) {
+/// Returns whether cleanup may use the text around the cursor.
+fn apply(settings: &mut AppSettings, focused: &str) -> bool {
     let mode = settings
         .app_modes
         .iter()
-        .find(|mode| mode.app.eq_ignore_ascii_case(focused));
-    match mode.map(|mode| mode.formality) {
-        Some(Some(formality)) => settings.post_process_formality = formality,
-        Some(None) => settings.post_process_enabled = false,
-        None => {}
+        .find(|mode| mode.app.eq_ignore_ascii_case(focused))
+        .cloned();
+    match mode {
+        Some(AppMode {
+            formality: Some(formality),
+            read_nearby,
+            ..
+        }) => {
+            settings.post_process_formality = formality;
+            read_nearby && settings.post_process_enabled
+        }
+        Some(_) => {
+            settings.post_process_enabled = false;
+            false
+        }
+        None => false,
     }
 }
 
 /// A mode only ever changes or skips cleanup. It never turns cleanup on, because
-/// that could send text to a provider the user has switched off.
-pub fn apply_to_focused_app(settings: &mut AppSettings) {
+/// that could send text to a provider the user has switched off. Returns
+/// the app whose text cleanup may use.
+pub fn apply_to_focused_app(settings: &mut AppSettings) -> Option<String> {
     if !settings.post_process_enabled || settings.app_modes.is_empty() {
-        return;
+        return None;
     }
     #[cfg(target_os = "linux")]
     if let Some(window) = crate::hyprland_window::focused_window() {
-        apply(settings, &window.class);
+        return apply(settings, &window.class).then_some(window.class);
     }
+    None
+}
+
+pub fn any_reads_nearby(modes: &[AppMode]) -> bool {
+    modes.iter().any(|mode| mode.read_nearby)
 }
 
 pub fn check(modes: &[AppMode]) -> Result<(), String> {
@@ -68,6 +89,17 @@ pub async fn list_open_apps() -> Option<Vec<String>> {
     None
 }
 
+#[tauri::command]
+#[specta::specta]
+pub async fn preview_nearby_text(app_name: String) -> Result<String, String> {
+    #[cfg(target_os = "linux")]
+    return crate::nearby_text::preview(&app_name).await;
+    #[cfg(not(target_os = "linux"))]
+    Err(format!(
+        "Murmur can't read text in {app_name} on this system."
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,27 +112,30 @@ mod tests {
             AppMode {
                 app: "discord".into(),
                 formality: Some(1),
+                read_nearby: true,
             },
             AppMode {
                 app: "kitty".into(),
                 formality: None,
+                read_nearby: true,
             },
         ];
         let used = |focused: &str| {
             let mut settings = saved.clone();
-            apply(&mut settings, focused);
+            let nearby = apply(&mut settings, focused);
             (
+                nearby,
                 settings.post_process_enabled,
                 settings.post_process_formality,
             )
         };
-        assert_eq!(used("Discord"), (true, 1));
-        assert!(!used("kitty").0);
-        assert_eq!(used("zen"), (true, saved.post_process_formality));
+        assert_eq!(used("Discord"), (true, true, 1));
+        assert!(!used("kitty").0 && !used("kitty").1);
+        assert_eq!(used("zen"), (false, true, saved.post_process_formality));
 
         saved.post_process_enabled = false;
         let mut settings = saved.clone();
-        apply(&mut settings, "discord");
+        assert!(!apply(&mut settings, "discord"));
         assert!(!settings.post_process_enabled);
     }
 }

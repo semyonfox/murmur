@@ -159,6 +159,12 @@ Hyprland's client list reported the settings window as a floating 680×570 nativ
 
 On Hyprland, Cleanup can give an app its own tone, or skip AI cleanup there. Murmur looks at the focused window once, when you start dictating, and uses its class such as `kitty`. This only changes or skips cleanup. If AI cleanup is off, no app turns it on. The list doesn't appear on other desktops, where Murmur can't see the focused app.
 
+### Text near the cursor
+
+An app in that list can also share a little of the text around the cursor, up to 400 characters before it and 100 after, so cleanup can spell names that are already on screen. It is off for every app until you turn it on there. The text goes to your cleanup provider with the transcript, so with a cloud provider it leaves the computer. Murmur doesn't log it or keep it in History. Try it shows what Murmur would read, without sending it.
+
+Murmur reads the text through AT-SPI, the service that screen readers use. It never reads password boxes or terminals. Turning this on also turns on accessibility for your desktop session, and some desktops remember that setting. Apps that were already open may need a restart, and some never share their text. If nothing can be read, cleanup works as before.
+
 ### Snippets
 
 Under Dictionary you can save text with a few words to say, such as "my email". When a dictation is only those words, Murmur inserts the saved text exactly as written. It skips AI cleanup, so the text goes to no provider. In a longer sentence the words stay as you said them.

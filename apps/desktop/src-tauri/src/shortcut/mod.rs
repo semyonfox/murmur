@@ -860,6 +860,10 @@ pub fn update_app_modes(
     modes: Vec<crate::app_modes::AppMode>,
 ) -> Result<(), String> {
     crate::app_modes::check(&modes)?;
+    #[cfg(target_os = "linux")]
+    if crate::app_modes::any_reads_nearby(&modes) {
+        tauri::async_runtime::spawn(crate::nearby_text::ask_apps_to_share());
+    }
     let mut settings = settings::get_settings(&app);
     settings.app_modes = modes;
     settings::write_settings(&app, settings);

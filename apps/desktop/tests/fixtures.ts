@@ -167,6 +167,8 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
               return null;
             case "list_open_apps":
               return fixture.openApps ?? null;
+            case "preview_nearby_text":
+              return "Hi Niamh, the regatta entries close on Friday.";
             case "update_app_modes":
               settings.app_modes = args.modes as AppSettings["app_modes"];
               return null;
