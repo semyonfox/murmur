@@ -155,6 +155,10 @@ On Linux, `murmur --status` prints `idle`, `recording`, `transcribing` or `off`.
 
 Hyprland's client list reported the settings window as a floating 680×570 native Wayland surface. A synthetic press of the configured shortcut started the microphone stream and created a `gtk-layer-shell` indicator; releasing it removed the indicator without a crash. Fractional scaling, multiple monitors, focus handling, desktop portals, clipboard restoration and insertion into different toolkits still need real desktop testing. Windows and macOS native overlays and insertion also remain untested in this fork.
 
+### Tone for each app
+
+On Hyprland, Cleanup can give an app its own tone, or skip AI cleanup there. Murmur looks at the focused window once, when you start dictating, and uses its class such as `kitty`. This only changes or skips cleanup. If AI cleanup is off, no app turns it on. The list doesn't appear on other desktops, where Murmur can't see the focused app.
+
 ### Snippets
 
 Under Dictionary you can save text with a few words to say, such as "my email". When a dictation is only those words, Murmur inserts the saved text exactly as written. It skips AI cleanup, so the text goes to no provider. In a longer sentence the words stay as you said them.

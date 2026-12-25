@@ -1144,6 +1144,15 @@
       "editNamed": "Edit {{name}}",
       "delete": "Delete",
       "deleteNamed": "Delete {{name}}"
+    },
+    "appModes": {
+      "title": "Tone for each app",
+      "description": "Used instead of the tone above when you start dictating in that app. If AI cleanup is off, it stays off everywhere.",
+      "noCleanup": "No AI cleanup",
+      "add": "Add an open app",
+      "toneFor": "Tone in {{app}}",
+      "remove": "Remove",
+      "removeNamed": "Remove {{app}}"
     }
   }
 }

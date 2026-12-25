@@ -481,6 +481,8 @@ pub struct AppSettings {
     // the deserialiser only range checks, the wire type is still u8
     #[specta(type = u8)]
     pub post_process_formality: u8,
+    #[serde(default)]
+    pub app_modes: Vec<crate::app_modes::AppMode>,
     #[serde(default = "default_post_process_provider_id")]
     pub post_process_provider_id: String,
     #[serde(default = "default_post_process_providers")]
@@ -1076,6 +1078,7 @@ pub fn get_default_settings() -> AppSettings {
         auto_submit_key: AutoSubmitKey::default(),
         post_process_enabled: default_post_process_enabled(),
         post_process_formality: default_post_process_formality(),
+        app_modes: Vec::new(),
         post_process_provider_id: default_post_process_provider_id(),
         post_process_providers: default_post_process_providers(),
         post_process_api_keys: default_post_process_api_keys(),

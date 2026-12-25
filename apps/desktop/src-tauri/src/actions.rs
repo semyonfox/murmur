@@ -258,7 +258,8 @@ impl ShortcutAction for TranscribeAction {
         let start_time = Instant::now();
         debug!("TranscribeAction::start called for binding: {}", binding_id);
 
-        let settings = get_settings(app);
+        let mut settings = get_settings(app);
+        crate::app_modes::apply_to_focused_app(&mut settings);
 
         let tm = app.state::<Arc<TranscriptionManager>>();
         let rm = app.state::<Arc<AudioRecordingManager>>();

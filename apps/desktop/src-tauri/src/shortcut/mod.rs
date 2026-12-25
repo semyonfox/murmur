@@ -855,6 +855,19 @@ pub fn update_snippets(
 
 #[tauri::command]
 #[specta::specta]
+pub fn update_app_modes(
+    app: AppHandle,
+    modes: Vec<crate::app_modes::AppMode>,
+) -> Result<(), String> {
+    crate::app_modes::check(&modes)?;
+    let mut settings = settings::get_settings(&app);
+    settings.app_modes = modes;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_word_correction_threshold_setting(
     app: AppHandle,
     threshold: f64,

@@ -482,3 +482,26 @@ test("a snippet can be added, changed and deleted", async ({ page }) => {
   await page.getByRole("button", { name: "Delete my email" }).click();
   await expect(page.getByText("niamh@example.org")).toHaveCount(0);
 });
+
+test("an open app can be given its own tone", async ({ page }) => {
+  await installFixture(page, { openApps: ["discord", "kitty"] });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Cleanup", exact: true }).click();
+  await page.getByRole("button", { name: /^Add an open app/ }).click();
+  await page.getByRole("button", { name: "discord", exact: true }).click();
+  await page.getByRole("button", { name: /^Tone in discord/ }).click();
+  await page
+    .getByRole("button", { name: "Very casual", exact: true })
+    .first()
+    .click();
+  await expect
+    .poll(() => commandsCalled(page, "update_app_modes"))
+    .toEqual([
+      { modes: [{ app: "discord", formality: null }] },
+      { modes: [{ app: "discord", formality: 1 }] },
+    ]);
+  await page.getByRole("button", { name: "Remove discord" }).click();
+  await expect(
+    page.getByRole("button", { name: /^Tone in discord/ }),
+  ).toHaveCount(0);
+});

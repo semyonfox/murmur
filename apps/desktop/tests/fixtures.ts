@@ -56,6 +56,7 @@ interface FixtureOptions {
   settings?: AppSettings;
   history?: HistoryEntry[];
   suggestions?: string[];
+  openApps?: string[];
   models?: ModelInfo[];
   historyFailure?: "returned" | "thrown";
   historyDelayMs?: number;
@@ -163,6 +164,11 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
             }
             case "update_snippets":
               settings.snippets = args.snippets as AppSettings["snippets"];
+              return null;
+            case "list_open_apps":
+              return fixture.openApps ?? null;
+            case "update_app_modes":
+              settings.app_modes = args.modes as AppSettings["app_modes"];
               return null;
             case "get_available_models":
               return fixture.models ?? [];
