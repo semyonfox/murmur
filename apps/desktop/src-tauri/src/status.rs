@@ -39,6 +39,10 @@ pub(crate) fn publish(state: TrayIconState) {
     }
 }
 
+pub(crate) fn is_busy() -> bool {
+    FEED.lock().unwrap_or_else(PoisonError::into_inner).state != "idle"
+}
+
 /// Only the app itself serves this, never a headless run, so an existing socket is a leftover.
 pub(crate) fn serve() {
     let Some(path) = socket_path() else { return };
@@ -70,6 +74,18 @@ fn line(state: &str, json: bool) -> String {
     } else {
         state.to_string()
     }
+}
+
+fn ask() -> Option<String> {
+    let stream = UnixStream::connect(socket_path()?).ok()?;
+    stream.set_read_timeout(Some(Duration::from_secs(1))).ok()?;
+    let mut state = String::new();
+    BufReader::new(stream).read_line(&mut state).ok()?;
+    (!state.is_empty()).then_some(state)
+}
+
+pub(crate) fn is_running() -> bool {
+    ask().is_some()
 }
 
 /// Print what the running app is doing. Returns the exit code.

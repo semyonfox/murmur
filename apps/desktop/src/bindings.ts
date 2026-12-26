@@ -51,6 +51,10 @@ export const commands = {
 	/**  Apps with an open window, or none where Murmur can't see which app is focused. */
 	listOpenApps: (options?: InvokeOptions) => __TAURI_INVOKE<string[] | null>("list_open_apps", undefined, options),
 	previewNearbyText: (appName: string, options?: InvokeOptions) => typedError<string, string>(__TAURI_INVOKE("preview_nearby_text", { appName }, options)),
+	getUpdateSupport: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateSupport>("get_update_support", undefined, options),
+	/**  The newer version, if there is one. */
+	checkForUpdate: (options?: InvokeOptions) => typedError<string | null, string>(__TAURI_INVOKE("check_for_update", undefined, options)),
+	installUpdate: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("install_update", undefined, options)),
 	/**
 	 *  Temporarily unregister all bindings while the user is recording a
 	 *  shortcut in the UI. This avoids firing actions while keys are recorded.
@@ -636,6 +640,12 @@ export type StreamTextEvent = {
 
 /**  Semantic kind of "working" phase, used to localize the spinner label. */
 export type StreamWorkKind = "transcribing" | "polishing";
+
+export type UpdateSupport = {
+	/**  Only an AppImage built with an update key can replace itself. */
+	available: boolean,
+	last_update_failed: boolean,
+};
 
 export type SttSource = "local" | "endpoint";
 

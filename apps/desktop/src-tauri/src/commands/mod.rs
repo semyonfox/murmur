@@ -4,6 +4,7 @@ pub mod lectures;
 pub mod models;
 pub mod openrouter_usage;
 pub mod transcription;
+pub mod updates;
 
 #[cfg(target_os = "linux")]
 use crate::settings::KeyboardImplementation;

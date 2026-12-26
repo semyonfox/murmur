@@ -74,4 +74,17 @@ pub struct CliArgs {
     #[cfg(target_os = "linux")]
     #[arg(long, requires = "status")]
     pub follow: bool,
+
+    /// Install the newest signed version (sent to running instance)
+    #[cfg(target_os = "linux")]
+    #[arg(long)]
+    pub update: bool,
+
+    #[cfg(target_os = "linux")]
+    #[arg(long, hide = true, num_args = 2, value_names = ["APPIMAGE", "DATA_FOLDER"])]
+    pub finish_update: Vec<PathBuf>,
+
+    #[cfg(target_os = "linux")]
+    #[arg(long, hide = true)]
+    pub update_failed: bool,
 }
