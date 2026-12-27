@@ -80,7 +80,7 @@ internal class MurmurReadyService : Service() {
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_murmur_notification)
             .setContentTitle("Murmur voice ready")
-            .setContentText("Tap the popup in a text field to dictate")
+            .setContentText("Tap the voice bubble in a text field to dictate")
             .setContentIntent(openIntent)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setVisibility(Notification.VISIBILITY_PRIVATE)

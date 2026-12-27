@@ -179,7 +179,7 @@ const Onboarding: React.FC<OnboardingProps> = ({
         <span className="block text-xs text-mid-gray mt-1">
           {t("onboarding.configureEndpointDescription", {
             defaultValue:
-              "Configure an online provider or a server you run in Models.",
+              "Set up an online provider or your own server in Models.",
           })}
         </span>
       </button>

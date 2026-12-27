@@ -146,7 +146,7 @@ internal fun CleanupScreen(model: AppModel, onBack: () -> Unit) {
                         Text(
                             when {
                                 dirty -> "Unsaved changes. Turn on to save and enable, or save below."
-                                enabled && failure != null -> "On · last cleanup failed: $failure"
+                                enabled && failure != null -> "On · $failure"
                                 else -> model.cleanupSummary()
                             },
                             style = MaterialTheme.typography.bodySmall,
@@ -233,7 +233,7 @@ internal fun CleanupScreen(model: AppModel, onBack: () -> Unit) {
                     Text(text, style = MaterialTheme.typography.bodySmall,
                         color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                 }
-                Hint("An online cleanup service may charge separately. A local server must run on this phone, localhost is not your computer.",
+                Hint("An online cleanup service may charge separately. A local server must run on this phone. Localhost is this phone, not your computer.",
                     Modifier.padding(0.dp))
             }
         }

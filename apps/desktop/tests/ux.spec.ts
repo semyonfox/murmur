@@ -66,7 +66,7 @@ test("ready dictation explains the saved hold activation", async ({
   });
   await page.goto("/");
   await expect(
-    page.getByText("Hold Ctrl + Space to dictate; release to finish"),
+    page.getByText("Hold Ctrl + Space to dictate, then release to finish"),
   ).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("desktop-dictation.png") });
 });
@@ -198,7 +198,7 @@ test("failed deletion preserves recovery text and reports the error", async ({
   await openHistory(page);
   await page.getByRole("button", { name: "Delete entry" }).click();
   await expect(page.getByRole("alert")).toContainText(
-    "Couldn’t delete this dictation. It’s still saved. Try again.",
+    "Couldn't delete this dictation. It's still saved. Try again.",
   );
   await expect(
     page.getByText(sampleHistory.post_processed_text!, { exact: true }),

@@ -1152,8 +1152,8 @@ impl TranscriptionManager {
             Err(mpsc::RecvTimeoutError::Timeout) => {
                 self.stream_active.store(false, Ordering::Release);
                 return Err(anyhow::anyhow!(
-                    "Live text did not finish within {:?}. Try again, or turn live text off.",
-                    STREAM_FINALIZE_REPLY_TIMEOUT
+                    "Live transcription did not finish within {} seconds. Try again, or choose a non-streaming model in Models.",
+                    STREAM_FINALIZE_REPLY_TIMEOUT.as_secs()
                 ));
             }
         };

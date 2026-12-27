@@ -453,7 +453,7 @@ internal class LectureService : Service() {
             if (!destroyed && !job.discarded) {
                 mutable.update { it.copy(failed = true,
                     message = describeFailure(error, "Lecture could not be transcribed").let { text ->
-                        if ("Retry" in text) text else text.trimEnd('.') + ". Retry from the lecture."
+                        if ("Retry" in text || "try again" in text.lowercase()) text else text.trimEnd('.') + ". Open the lecture to try again."
                     }) }
             }
         }
@@ -475,8 +475,8 @@ internal class LectureService : Service() {
     }
 
     private fun requireEndpoint(): TranscriptionEndpoint {
-        check(!settings.useOnDeviceRecognition) { "Select a downloaded model or endpoint in Settings → Recognition for lectures." }
-        return settings.activeEndpointOrNull() ?: error("Set up a speech model or transcription endpoint in Settings → Recognition.")
+        check(!settings.useOnDeviceRecognition) { "Choose a downloaded model or online service in Settings, Recognition for lectures." }
+        return settings.activeEndpointOrNull() ?: error("Choose a downloaded model or online service in Settings, Recognition.")
     }
 
     private fun finishWith(message: String, failed: Boolean) {
@@ -598,7 +598,7 @@ internal class LectureService : Service() {
         recorder?.stop()
         if (state.value.busy) {
             Diagnostics.warn("lecture", "service destroyed with lecture work still running")
-            mutable.value = LectureState(failed = true, message = "Lecture stopped. Retry from Lectures.")
+            mutable.value = LectureState(failed = true, message = "Lecture stopped. Open Lectures to try again.")
         }
         clearLevels()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -608,7 +608,7 @@ internal class LectureService : Service() {
     override fun onTimeout(startId: Int, fgsType: Int) {
         stopWorkers()
         Diagnostics.error("lecture", "android ended the foreground job (type $fgsType) at its time limit")
-        mutable.value = LectureState(failed = true, message = "Android stopped transcription for today. Retry from Lectures.")
+        mutable.value = LectureState(failed = true, message = "Android stopped transcription for today. Open Lectures to try again.")
         stopSelf()
     }
 

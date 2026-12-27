@@ -122,14 +122,14 @@ internal object LocalSpeechModels {
                 }
             }
             if (digest.digest().joinToString("") { "%02x".format(it) } == model.sha256) {
-                require(pending.renameTo(destination)) { "Could not save the model." }
+                require(pending.renameTo(destination)) { "Could not save the model. Check free storage and try again." }
                 return
             }
             pending.delete()
         }
         val existing = pending.length()
         require(destination.parentFile?.usableSpace ?: 0L > (model.bytes - existing) * 2) {
-            "Not enough free storage for this model."
+            "Not enough free storage for this model. Free up space and try again."
         }
         val request = URL(model.url).openConnection() as HttpURLConnection
         try {
@@ -138,10 +138,10 @@ internal object LocalSpeechModels {
             request.readTimeout = 30_000
             if (existing > 0) request.setRequestProperty("Range", "bytes=$existing-")
             val code = request.responseCode
-            require(code == 200 || code == 206) { "Model download returned HTTP $code." }
+            require(code == 200 || code == 206) { "Download failed (HTTP $code). Check your connection and try again." }
             val append = code == 206 && existing > 0 &&
                 request.getHeaderField("Content-Range")?.startsWith("bytes $existing-") == true
-            if (code == 206 && !append) throw IOException("Model server returned an invalid range.")
+            if (code == 206 && !append) throw IOException("Could not resume the download. Try downloading it again.")
             val digest = MessageDigest.getInstance("SHA-256")
             var received = if (append) existing else 0L
             if (append) FileInputStream(pending).use { input ->
@@ -163,7 +163,7 @@ internal object LocalSpeechModels {
                         received += count
                         if (received > model.bytes) {
                             pending.delete()
-                            throw IOException("Model download exceeded expected size.")
+                            throw IOException("The download was larger than expected and was discarded. Try again.")
                         }
                         digest.update(buffer, 0, count)
                         output.write(buffer, 0, count)
@@ -175,9 +175,9 @@ internal object LocalSpeechModels {
             if (received != model.bytes) throw IOException("Download stopped early. Tap Download to resume.")
             if (digest.digest().joinToString("") { "%02x".format(it) } != model.sha256) {
                 pending.delete()
-                throw IOException("Model checksum did not match. Try downloading it again.")
+                throw IOException("The downloaded file was damaged and removed. Try downloading it again.")
             }
-            require(pending.renameTo(destination)) { "Could not save the model." }
+            require(pending.renameTo(destination)) { "Could not save the model. Check free storage and try again." }
         } finally {
             request.disconnect()
             if (Thread.currentThread().isInterrupted) pending.delete()
@@ -287,7 +287,7 @@ internal object LocalWhisper {
     @Synchronized fun transcribe(model: File, wav: File, language: String, translate: Boolean,
                                  onLanguage: ((String) -> Unit)? = null): String {
         check(model.isFile) { "Download the selected model first." }
-        if (wav.length() > 16L * 1024 * 1024) throw IOException("Audio part is too large for local transcription.")
+        if (wav.length() > 16L * 1024 * 1024) throw IOException("This recording is too long for on-phone recognition.")
         val bytes = FileInputStream(wav).use { it.readBytes() }
         if (bytes.size < 44 || String(bytes, 0, 4) != "RIFF" || String(bytes, 8, 4) != "WAVE") {
             throw IOException("Expected a WAV recording.")
@@ -304,7 +304,7 @@ internal object LocalWhisper {
         return when (loadedEngine) {
             SpeechEngine.WHISPER -> (nativeTranscribe(context, samples, language.substringBefore('-'), translate, threads)
                 ?.toString(Charsets.UTF_8)?.trim()
-                ?: throw IOException("On-phone transcription failed."))
+                ?: throw IOException("On-phone recognition failed. Try again."))
                 .also { if (language == "auto") nativeDetectedLanguage(context)?.let { code -> onLanguage?.invoke(code) } }
             SpeechEngine.PARAKEET -> transcribeParakeet(samples)
         }
@@ -317,7 +317,7 @@ internal object LocalWhisper {
         splitAtPauses(samples, PARAKEET_PIECE_SAMPLES, PARAKEET_SEARCH_SAMPLES).joinToString(" ") { piece ->
             nativeTranscribeParakeet(context, samples.copyOfRange(piece.first, piece.last + 1), threads)
                 ?.toString(Charsets.UTF_8)?.trim()
-                ?: throw IOException("On-phone transcription failed.")
+                ?: throw IOException("On-phone recognition failed. Try again.")
         }.replace(Regex(" {2,}"), " ").trim()
 
 }

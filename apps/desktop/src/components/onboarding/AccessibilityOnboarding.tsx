@@ -380,7 +380,7 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
           <p role="alert" className="text-sm">
             {t("murmur.onboarding.checkFailed", {
               defaultValue:
-                "Permission checks failed. Use the permission action below to retry. Your system settings have not been changed.",
+                "Could not check permissions. Use the button below to try again. Your system settings have not changed.",
             })}
           </p>
         )}

@@ -16,7 +16,7 @@ pub struct CliArgs {
     #[arg(long)]
     pub toggle_transcription: bool,
 
-    /// Legacy alias for --toggle-transcription; cleanup follows its settings toggle
+    /// Legacy alias for --toggle-transcription. Cleanup follows its setting.
     #[arg(long)]
     pub toggle_post_process: bool,
 
@@ -33,7 +33,7 @@ pub struct CliArgs {
     pub debug: bool,
 
     /// Transcribe this WAV (16 kHz mono) headlessly and exit. Runs the same
-    /// batch transcription path as the app — no mic, no VAD, no download
+    /// batch transcription path as the app, with no mic, no VAD and no download
     /// (the model must already be installed).
     #[arg(short = 'f', long, value_name = "WAV")]
     pub transcribe_file: Option<PathBuf>,
@@ -53,7 +53,7 @@ pub struct CliArgs {
     pub list_devices: bool,
 
     /// List the available models (with ids) and exit. Pass an id to --model.
-    /// Honors --json for machine-readable output.
+    /// Honours --json for machine-readable output.
     #[arg(long)]
     pub list_models: bool,
 

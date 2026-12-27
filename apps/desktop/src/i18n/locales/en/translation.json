@@ -13,7 +13,7 @@
     "model": "Model",
     "quit": "Quit",
     "cancel": "Cancel",
-    "secureInputWarning": "⚠ Shortcuts blocked by Secure Input"
+    "secureInputWarning": "Shortcuts blocked by Secure Input"
   },
   "sidebar": {
     "general": "General",
@@ -25,7 +25,7 @@
     "about": "About"
   },
   "onboarding": {
-    "subtitle": "Choose a downloaded model or set up a speech endpoint",
+    "subtitle": "Choose an on-device model or set up a speech endpoint",
     "existingModelsTitle": "Compatible Models",
     "downloadModelsTitle": "Available to Download",
     "showAllModels": "Show all {{total}} models",
@@ -43,7 +43,7 @@
       },
       "medium": {
         "name": "Whisper Medium",
-        "description": "Good accuracy, medium speed"
+        "description": "Good accuracy, medium speed."
       },
       "turbo": {
         "name": "Whisper Turbo",
@@ -59,7 +59,7 @@
       },
       "parakeet-tdt-0.6b-v3": {
         "name": "Parakeet V3",
-        "description": "Fast and accurate"
+        "description": "Fast and accurate."
       },
       "moonshine-base": {
         "name": "Moonshine Base",
@@ -67,7 +67,7 @@
       },
       "moonshine-tiny-streaming-en": {
         "name": "Moonshine V2 Tiny",
-        "description": "Ultra-fast, English only"
+        "description": "Ultra-fast, English only."
       },
       "moonshine-small-streaming-en": {
         "name": "Moonshine V2 Small",
@@ -79,7 +79,7 @@
       },
       "breeze-asr": {
         "name": "Breeze ASR",
-        "description": "Optimized for Taiwanese Mandarin. Code-switching support."
+        "description": "Optimised for Taiwanese Mandarin. Supports code-switching."
       },
       "sense-voice-int8": {
         "name": "SenseVoice",
@@ -107,26 +107,26 @@
     },
     "permissions": {
       "title": "Permissions Required",
-      "description": "Murmur needs a couple of permissions to work properly.",
+      "description": "Allow the permissions below before you start dictating.",
       "microphone": {
         "title": "Microphone Access",
-        "description": "Required to hear your voice for transcription."
+        "description": "Needed to hear your voice when you dictate."
       },
       "accessibility": {
         "title": "Accessibility Access",
-        "description": "Required to type transcribed text into your applications."
+        "description": "Needed to insert text into the app you are using."
       },
       "grant": "Grant Permission",
       "granted": "Granted",
       "waiting": "Waiting...",
-      "allGranted": "All set!",
+      "allGranted": "Permissions granted",
       "errors": {
         "checkFailed": "Could not check your permissions. Try again, or restart Murmur.",
         "requestFailed": "Could not ask for permission. Open your system settings and allow Murmur there."
       }
     },
     "configureEndpoint": "Use a speech endpoint",
-    "configureEndpointDescription": "Configure an online provider or a server you run in Models.",
+    "configureEndpointDescription": "Set up an online provider or your own server in Models.",
     "noModels": "No downloadable models are listed right now."
   },
   "modelSelector": {
@@ -209,7 +209,7 @@
         "auto": "Auto"
       },
       "shortcutActivation": {
-        "title": "Shortcut behavior",
+        "title": "Shortcut behaviour",
         "description": "Choose how the transcribe shortcut starts and stops recording.",
         "options": {
           "holdOrToggle": "Auto",
@@ -231,7 +231,7 @@
       "yourModels": "Downloaded Models",
       "availableModels": "Available to Download",
       "deleteConfirm": "Are you sure you want to delete {{modelName}}? You will need to download it again to use it.",
-      "deleteActiveConfirm": "{{modelName}} is your active model. Deleting it will stop transcriptions until you select a new model. Are you sure?",
+      "deleteActiveConfirm": "{{modelName}} is your active model. If you delete it, dictation will stop until you choose another model. Delete it?",
       "deleteTitle": "Delete Model",
       "filters": {
         "allLanguages": "All Languages",
@@ -317,7 +317,7 @@
       "overlay": {
         "style": {
           "title": "Show indicator",
-          "description": "Choose the recording overlay: None hides it, Minimal shows a compact pill, Live shows transcription in real time as you speak (streaming-capable models only — look for the Streaming badge in the model picker). On Linux 'None' is recommended.",
+          "description": "Choose how the recording indicator looks. Off hides it, Minimal shows a small pill, and Live shows words as you speak with models marked Streaming.",
           "options": {
             "none": "Off",
             "minimal": "Minimal",
@@ -394,7 +394,7 @@
       },
       "customWords": {
         "title": "Add a word",
-        "description": "Help supported models recognize names and specialized terms. Fuzzy correction is currently limited to words using A–Z and numbers.",
+        "description": "Help supported models recognise names and specialised terms. Fuzzy matching currently works only with A-Z and numbers.",
         "placeholder": "Add a word",
         "add": "Add",
         "remove": "Remove {{word}}",
@@ -402,11 +402,11 @@
       },
       "voiceActivityDetection": {
         "title": "Filter out silence",
-        "description": "Filter silence from recordings. Streaming-capable models use a longer VAD tail; disabling VAD records raw audio."
+        "description": "Filter silence from recordings. Streaming-capable models keep a longer tail of silence, and turning this off records raw audio."
       },
       "vadBackend": {
         "title": "Voice activity backend",
-        "description": "Choose the detector used to filter silence. Earshot is experimental; switch back to Silero if speech is clipped or noise is retained.",
+        "description": "Choose the detector used to filter silence. Earshot is experimental. Switch back to Silero if speech is clipped or noise is kept.",
         "options": {
           "silero": "Silero",
           "earshot": "Earshot"
@@ -475,13 +475,13 @@
       "title": "History",
       "openFolder": "Open Recordings Folder",
       "loading": "Loading history...",
-      "empty": "No transcriptions yet. Start recording to build your history!",
+      "empty": "No transcriptions yet. Dictate something and it will appear here.",
       "copyToClipboard": "Copy transcription to clipboard",
       "copyError": "The text was not copied. Try again, or select it and copy it yourself.",
       "save": "Save transcription",
       "unsave": "Remove from saved",
       "delete": "Delete entry",
-      "deleteError": "Couldn’t delete this dictation. It’s still saved. Try again.",
+      "deleteError": "Couldn't delete this dictation. It's still saved. Try again.",
       "retranscribe": "Re-transcribe",
       "retranscribeError": "No new text was made. Check your speech model in Models, then try again.",
       "transcribing": "Transcribing...",
@@ -499,7 +499,7 @@
       },
       "liveLogs": {
         "title": "Live Logs",
-        "description": "Stream application logs in real time to diagnose issues without opening the log file. Only logs emitted while this panel is open are shown; respects the Log Level setting above.",
+        "description": "Stream application logs in real time to diagnose issues without opening the log file. Only logs written while this panel is open are shown, using the Log Level above.",
         "live": "Live",
         "paused": "Paused",
         "pause": "Pause",
@@ -590,11 +590,11 @@
       },
       "holdThreshold": {
         "title": "Hold Threshold",
-        "description": "Auto mode only: how long (in milliseconds) the shortcut must be held before it counts as a hold instead of a tap. Lower if short holds keep leaving recording on; raise if deliberate taps get treated as holds."
+        "description": "Auto mode only: how long (in milliseconds) the shortcut must be held before it counts as a hold instead of a tap. Lower this if short holds leave recording on, or raise it if quick taps act like holds."
       },
       "reliablePaste": {
         "title": "Reliable Paste (Beta)",
-        "description": "Restore the clipboard only after the target app actually reads the transcription, instead of after a fixed delay. Intended to fix old clipboard content being pasted under system load. Requires a clipboard paste method; macOS and Windows only."
+        "description": "Restore the clipboard only after the target app reads the transcription, instead of after a fixed delay. Helps prevent old clipboard text from pasting under load. Needs a clipboard insertion method, on macOS and Windows only."
       },
       "recordingBuffer": {
         "title": "Extra Recording Buffer",
@@ -614,10 +614,10 @@
         "keyUp": "Key up",
         "flagsChanged": "Modifiers",
         "mouse": "Mouse",
-        "verdictBlocked": "Secure Input is blocking key events — keyed shortcuts cannot work until it is resolved.",
-        "verdictSuspicious": "Modifier events arrived but no key events — something is suppressing keys even though Secure Input reports disabled. Please report this on GitHub.",
+        "verdictBlocked": "Secure Input is blocking key events, so keyboard shortcuts cannot work until it is turned off.",
+        "verdictSuspicious": "Modifier events arrived, but no key events did. Something is blocking keys even though Secure Input reports off. Please report this on GitHub.",
         "verdictOk": "Key events are reaching Murmur normally.",
-        "verdictNoEvents": "No events captured — did you press any keys during the test?",
+        "verdictNoEvents": "No events captured. Did you press any keys during the test?",
         "failed": "The keyboard check stopped ({{error}}). Close it and run it again."
       }
     },
@@ -646,7 +646,7 @@
         "button": "Donate"
       },
       "acknowledgments": {
-        "title": "Acknowledgments",
+        "title": "Acknowledgements",
         "ggml": {
           "title": "ggml",
           "description": "High-performance tensor library for on-device machine learning inference",
@@ -665,9 +665,9 @@
     "preparing": "Preparing...",
     "checkForUpdates": "Check for updates",
     "portableUpdateTitle": "Manual update required",
-    "portableUpdateMessage": "Portable installs cannot be updated automatically. Download the installer for your system below, run it, and install to the same folder — your Data/ folder (settings, models, recordings) is kept in place.",
+    "portableUpdateMessage": "Portable installs cannot update themselves. Download the installer for your system below, run it, and install to the same folder. Your Data/ folder (settings, models and recordings) stays in place.",
     "portableUpdateButton": "Download installer",
-    "portableUpdateBrowseMessage": "Portable installs cannot be updated automatically. Download the latest version for your system from GitHub Releases and install it to the same folder — your Data/ folder (settings, models, recordings) is kept in place.",
+    "portableUpdateBrowseMessage": "Portable installs cannot update themselves. Download the latest version for your system from GitHub Releases and install it to the same folder. Your Data/ folder (settings, models and recordings) stays in place.",
     "portableUpdateBrowseButton": "Open GitHub Releases"
   },
   "whatsNew": {
@@ -686,7 +686,7 @@
     "cancel": "Cancel"
   },
   "accessibility": {
-    "permissionsDescription": "Murmur needs accessibility permissions to type transcribed text.",
+    "permissionsDescription": "Murmur needs accessibility permission to insert text into other apps.",
     "openSettings": "Open System Settings"
   },
   "errors": {
@@ -694,8 +694,8 @@
     "micPermissionDeniedTitle": "Murmur can't use your microphone",
     "micPermissionDenied": {
       "generic": "Allow microphone access for Murmur in your system settings, then try again.",
-      "windows": "Enable microphone access in Settings → Privacy & security → Microphone (including desktop app access).",
-      "macos": "Grant microphone access in System Settings → Privacy & Security → Microphone.",
+      "windows": "Allow microphone access in Settings, Privacy & security, Microphone (including desktop apps), then try again.",
+      "macos": "Allow microphone access in System Settings, Privacy & Security, Microphone, then try again.",
       "linux": "Allow microphone access in your system's sound or privacy settings, then try again."
     },
     "noInputDeviceTitle": "No microphone found",
@@ -842,7 +842,7 @@
     },
     "onboarding": {
       "checking": "Checking permissions…",
-      "checkFailed": "Permission checks failed. Use the permission action below to retry. Your system settings have not been changed.",
+      "checkFailed": "Could not check permissions. Use the button below to try again. Your system settings have not changed.",
       "microphoneWaiting": "Enable microphone access in system settings, then return here. Murmur will check again automatically.",
       "recheck": "Check again",
       "accessibilityWaiting": "Enable Murmur in system accessibility settings, then return here. Murmur will check again automatically."
@@ -959,8 +959,8 @@
       },
       "previewSounds": "Preview sound theme: start then stop",
       "status": {
-        "hold": "Hold {{shortcut}} to dictate; release to finish",
-        "toggle": "Press {{shortcut}} to start; press again to finish",
+        "hold": "Hold {{shortcut}} to dictate, then release to finish",
+        "toggle": "Press {{shortcut}} to start, then press again to finish",
         "holdOrToggle": "Hold {{shortcut}}, or tap to start and tap again to finish",
         "speechCloud": "Audio is sent to {{host}} for transcription",
         "speechLocal": "Audio stays on this device ({{model}})",
@@ -972,7 +972,7 @@
         "chooseModel": "Choose a recognition model to start",
         "checking": "Checking dictation status…",
         "change": "Change models",
-        "captureOnly": "Microphone capture is off. Recognition or cleanup may still be running; check the recording indicator or History for the result.",
+        "captureOnly": "Microphone capture is off. Recognition or cleanup may still be running. Check the recording indicator or History for the result.",
         "release": "Release the shortcut to finish.",
         "pressAgain": "Press the shortcut again to finish.",
         "releaseOrPress": "Release if holding, or tap the shortcut again to finish."

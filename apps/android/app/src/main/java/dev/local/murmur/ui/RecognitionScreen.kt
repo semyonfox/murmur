@@ -82,7 +82,7 @@ internal fun RecognitionScreen(model: AppModel, onBack: () -> Unit) {
                 val phoneAvailable = model.onDeviceAvailable
                 GroupItem(
                     "Phone speech service",
-                    if (phoneAvailable) "Uses the phone's offline recogniser, and Google's newer on-device model when the phone has one. Dictation only, it cannot transcribe lectures."
+                    if (phoneAvailable) "Uses the phone's offline recogniser, or Google's newer on-device model when available. Works for dictation only, not lectures."
                     else "This phone has no on-device speech service.",
                     leading = { RadioButton(selected = settings.useOnDeviceRecognition && phoneAvailable, onClick = null, enabled = phoneAvailable) },
                     onClick = if (phoneAvailable) {
@@ -163,7 +163,7 @@ private fun ModelRow(
             installed -> "On this phone · $size"
             resumable -> "Partly downloaded · $size"
             selected -> "Not downloaded · $size"
-            else -> "Download · $size"
+            else -> "Ready to download · $size"
         },
         leading = { RadioButton(selected = selected, onClick = null, enabled = installed && supported) },
         trailing = {

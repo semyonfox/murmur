@@ -246,7 +246,11 @@ private fun DictationCard(setup: SetupStatus, voice: VoiceControls, onRecognitio
         !setup.micAllowed -> { title = "Allow the microphone to start"; action = "Allow microphone"; run = voice.requestMicrophone }
         setup.remoteKeyMissing -> { title = "Add your API key"; action = "Add API key"; run = onRecognition }
         !setup.recognitionReady -> { title = setup.recognitionIssue ?: "Choose speech recognition"; action = "Choose recognition"; run = onRecognition }
-        setup.bubbleSupported && !setup.bubbleEnabled -> { title = "Turn on the voice bubble"; action = "Enable voice bubble"; run = voice.enableBubble }
+        setup.bubbleSupported && !setup.bubbleEnabled -> {
+            title = if (setup.bubbleWasEnabled) "Voice bubble was turned off" else "Allow the voice bubble"
+            action = "Enable voice bubble"
+            run = voice.enableBubble
+        }
         setup.bubbleSupported && !setup.voiceReady -> { title = "Voice bubble is off"; action = "Turn on voice bubble"; run = voice.start }
         setup.bubbleSupported -> { title = "Ready to dictate"; action = "Turn off"; run = voice.stop; primary = false }
         else -> { title = "The voice bubble needs Android 13 or newer"; action = null; run = {} }
@@ -276,7 +280,12 @@ private fun DictationCard(setup: SetupStatus, voice: VoiceControls, onRecognitio
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (ready) "Tap the bubble in any text field to dictate. ${setup.audioDestination}" else setup.audioDestination,
+                        when {
+                            ready -> "Tap the bubble in any text field to dictate. ${setup.audioDestination}"
+                            setup.bubbleSupported && !setup.bubbleEnabled && setup.bubbleWasEnabled ->
+                                "After an update, Android can turn the voice bubble off. Open Settings, Apps, Murmur, tap the three-dot menu, choose \"Allow restricted settings\", then switch Murmur voice bubble on again."
+                            else -> setup.audioDestination
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -323,14 +332,14 @@ private fun ChecklistRow(label: String, done: Boolean, detail: String) {
 internal fun StatTiles(stats: DictationStats?, onClick: (() -> Unit)? = null) {
     val numbers = NumberFormat.getIntegerInstance()
     val tiles = listOf(
-        Triple("Retained words", stats?.let { numbers.format(it.totalWords) } ?: "—", "In saved dictations"),
-        Triple("This week", stats?.let { numbers.format(it.thisWeekWords) } ?: "—", "Since Monday"),
-        Triple("Recorded pace", stats?.recordedWpm?.let { "${numbers.format(it)} wpm" } ?: "—", "Including pauses"),
+        Triple("Retained words", stats?.let { numbers.format(it.totalWords) } ?: "-", "In saved dictations"),
+        Triple("This week", stats?.let { numbers.format(it.thisWeekWords) } ?: "-", "Since Monday"),
+        Triple("Recorded pace", stats?.recordedWpm?.let { "${numbers.format(it)} wpm" } ?: "-", "Including pauses"),
         Triple(
             "Recorded time",
             stats?.takeIf { it.recordingsWithDuration > 0 }?.let {
                 "${NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }.format(it.recordedMinutes)} min"
-            } ?: "—",
+            } ?: "-",
             "Dictations with duration",
         ),
     )

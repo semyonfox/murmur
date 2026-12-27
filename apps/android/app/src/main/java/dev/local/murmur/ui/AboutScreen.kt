@@ -74,9 +74,9 @@ internal fun AboutScreen(model: AppModel, onBack: () -> Unit) {
                         BuildConfig.UPDATE_MANIFEST_URL.isBlank() -> "Updates are not configured in this build."
                         update is UpdateState.Checking -> "Checking for updates…"
                         update is UpdateState.UpToDate -> "Murmur is up to date."
-                        update is UpdateState.Available -> "Version ${update.update.versionName} is available (${update.update.sizeBytes / 1_000_000} MB)."
+                        update is UpdateState.Available -> "Version ${update.update.versionName} is available (${update.update.sizeBytes / 1_000_000} MB). After an update, Android can turn the voice bubble off. If it does, open Settings, Apps, Murmur, tap the three-dot menu, choose \"Allow restricted settings\", then switch the bubble on again."
                         update is UpdateState.Downloading -> "Downloading update… ${update.percent}%"
-                        update is UpdateState.Ready -> "Download verified. Android will ask you to confirm the update."
+                        update is UpdateState.Ready -> "Download verified. Android will ask you to confirm the update. If Android turns the voice bubble off afterwards, open Settings, Apps, Murmur, tap the three-dot menu, choose \"Allow restricted settings\", then switch the bubble on again."
                         update is UpdateState.Failed -> update.message
                         else -> "Check for a newer signed version."
                     },

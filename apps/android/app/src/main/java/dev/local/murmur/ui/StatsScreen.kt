@@ -143,7 +143,7 @@ private fun WeeklyCard(stats: DictationStats?) {
         Text("Recorded pace each week", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
         Row(Modifier.fillMaxWidth()) {
             stats.weeks.forEach { week ->
-                Text(week.recordedWpm?.toString() ?: "—", style = MaterialTheme.typography.labelMedium,
+                Text(week.recordedWpm?.toString() ?: "-", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             }
         }

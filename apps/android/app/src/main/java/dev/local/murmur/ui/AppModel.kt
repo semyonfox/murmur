@@ -41,6 +41,7 @@ internal data class SetupStatus(
     val remoteKeyMissing: Boolean,
     val bubbleSupported: Boolean,
     val bubbleEnabled: Boolean,
+    val bubbleWasEnabled: Boolean,
     val voiceReady: Boolean,
     val audioDestination: String,
 ) {
@@ -83,11 +84,13 @@ internal class AppModel(val context: Context) {
         return if (hostedProvider && !settings.hasApiKey) "Add an API key for ${endpoint.uri.host}." else null
     }
 
+    val bubbleDisclosureAccepted: Boolean
+        get() = context.getSharedPreferences("murmur", Context.MODE_PRIVATE)
+            .getBoolean("bubble_disclosure_accepted", false)
+
     val bubbleEnabled: Boolean
         get() {
-            if (Build.VERSION.SDK_INT < 33 ||
-                !context.getSharedPreferences("murmur", Context.MODE_PRIVATE).getBoolean("bubble_disclosure_accepted", false)
-            ) return false
+            if (Build.VERSION.SDK_INT < 33 || !bubbleDisclosureAccepted) return false
             val component = ComponentName(context, MurmurAccessibilityService::class.java)
             return Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
                 .orEmpty().split(':').any { ComponentName.unflattenFromString(it) == component }
@@ -112,6 +115,7 @@ internal class AppModel(val context: Context) {
                 runCatching { settings.endpointOrNull()?.uri?.host?.lowercase() }.getOrNull() in HOSTED_STT && !settings.hasApiKey,
             bubbleSupported = Build.VERSION.SDK_INT >= 33,
             bubbleEnabled = bubbleEnabled,
+            bubbleWasEnabled = bubbleDisclosureAccepted,
             voiceReady = MurmurReadyService.isActive,
             audioDestination = if (audioStaysLocal) "Audio stays on this phone."
                 else "Audio goes to $host for transcription.",
