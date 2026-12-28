@@ -93,12 +93,13 @@ const StatusCard: React.FC = () => {
     activation === "push_to_talk"
       ? t("murmur.dictation.status.hold", {
           shortcut: shortcutLabel,
-          defaultValue: "Hold {{shortcut}} to dictate; release to finish",
+          defaultValue: "Hold {{shortcut}} to dictate, then release to finish",
         })
       : activation === "toggle"
         ? t("murmur.dictation.status.toggle", {
             shortcut: shortcutLabel,
-            defaultValue: "Press {{shortcut}} to start; press again to finish",
+            defaultValue:
+              "Press {{shortcut}} to start, then press again to finish",
           })
         : t("murmur.dictation.status.holdOrToggle", {
             shortcut: shortcutLabel,
@@ -197,7 +198,7 @@ const StatusCard: React.FC = () => {
         <p className="mt-1 text-xs text-mid-gray">
           {t("murmur.dictation.status.captureOnly", {
             defaultValue:
-              "Microphone capture is off. Recognition or cleanup may still be running; check the recording indicator or History for the result.",
+              "Microphone capture is off. Recognition or cleanup may still be running. Check the recording indicator or History for the result.",
           })}
         </p>
       )}

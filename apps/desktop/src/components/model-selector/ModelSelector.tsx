@@ -62,7 +62,7 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
           }
         } catch {
           setModelStatus("error");
-          setModelError("Failed to check model status");
+          setModelError(t("modelSelector.modelError"));
         }
       } else {
         setModelStatus("none");
@@ -88,7 +88,7 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
             break;
           case "loading_failed":
             setModelStatus("error");
-            setModelError(error || "Failed to load model");
+            setModelError(error || t("modelSelector.modelError"));
             setPendingModelId(null);
             break;
           case "unloaded":
@@ -147,10 +147,11 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
     setShowModelDropdown(false);
     const success = await selectModel(modelId);
     if (!success) {
+      const message = t("onboarding.errors.selectModel");
       setPendingModelId(null);
       setModelStatus("error");
-      setModelError("Failed to switch model");
-      onError?.("Failed to switch model");
+      setModelError(message);
+      onError?.(message);
     }
   };
 

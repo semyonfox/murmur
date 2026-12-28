@@ -204,11 +204,11 @@ function App() {
       const messages = {
         authentication: t("murmur.cleanup.errors.authentication", {
           defaultValue:
-            "The cleanup provider refused your API key. Check the key in Settings.",
+            "The cleanup provider refused your API key. Check the key in Cleanup.",
         }),
         credit: t("murmur.cleanup.errors.credit", {
           defaultValue:
-            "Your cleanup provider account is out of credit. Add credit, or use another provider.",
+            "Your cleanup provider account is out of credit. Add credit, or choose another provider in Cleanup.",
         }),
         rate_limit: t("murmur.cleanup.errors.rateLimit", {
           defaultValue:
@@ -236,7 +236,7 @@ function App() {
         }),
         configuration: t("murmur.cleanup.errors.configuration", {
           defaultValue:
-            "The cleanup provider refused the request. Check the provider and model in Settings.",
+            "The cleanup provider refused the request. Check the provider and model in Cleanup.",
         }),
       };
       const descriptions = new Map(Object.entries(messages));

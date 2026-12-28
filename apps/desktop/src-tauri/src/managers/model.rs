@@ -2055,9 +2055,8 @@ impl ModelManager {
             let mirrors = crate::catalog::mirror_fallbacks(&model_id);
             if mirrors.is_empty() {
                 return Err(anyhow::anyhow!(
-                    "Hugging Face download failed after {} attempt(s): {}",
-                    attempt,
-                    hf_error
+                    "Could not download {} from Hugging Face. Check your internet connection and free disk space, then try again.",
+                    model_info.name
                 ));
             }
             let mut completed = false;
@@ -2084,10 +2083,14 @@ impl ModelManager {
                 }
             }
             if !completed {
+                let sources = if mirrors.len() == 1 {
+                    "its backup source"
+                } else {
+                    "its backup sources"
+                };
                 return Err(anyhow::anyhow!(
-                    "Could not download the model from Hugging Face ({}) or {} other source(s). Check your internet connection, then try again.",
-                    hf_error,
-                    mirrors.len()
+                    "Could not download {} from Hugging Face or {sources}. Check your internet connection and free disk space, then try again.",
+                    model_info.name
                 ));
             }
         }

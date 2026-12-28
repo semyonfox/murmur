@@ -251,7 +251,7 @@ class MurmurAccessibilityService : AccessibilityService() {
             return
         }
         if (endpoint == null) {
-            showMessage("Set a transcription endpoint")
+            showMessage("Choose recognition in Murmur")
             return
         }
         if (endpoint.uri.host.equals("openrouter.ai", ignoreCase = true) && endpoint.apiKey == null) {
@@ -292,11 +292,11 @@ class MurmurAccessibilityService : AccessibilityService() {
         } catch (error: SecurityException) {
             Diagnostics.warn("bubble", "microphone access was denied", error)
             endTrace(recordingSession, SpanStatus.PERMISSION_DENIED, "microphone denied")
-            showMessage("Microphone access was denied")
+            showMessage("Allow microphone in Murmur")
         } catch (error: Exception) {
             Diagnostics.error("bubble", "microphone could not start", error)
             endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "microphone failed")
-            showMessage("Microphone could not start")
+            showMessage("Microphone failed · try again")
         }
     }
 
@@ -340,7 +340,7 @@ class MurmurAccessibilityService : AccessibilityService() {
                 val noSpeech = code == OnDeviceSpeechSession.NO_SPEECH || code == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT
                 if (noSpeech) endTrace(recordingSession, SpanStatus.NOT_FOUND, "no speech")
                 else endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "recognition failed $code")
-                renderMessage(if (noSpeech) "No speech heard" else "On-device recognition failed")
+                renderMessage(if (noSpeech) "No speech heard" else "Recognition failed · try again")
             }, onSpeechEnd = {
                 if (recordingSession == session && recordingEndedAt == 0L) recordingEndedAt = SystemClock.elapsedRealtime()
             })
@@ -354,7 +354,7 @@ class MurmurAccessibilityService : AccessibilityService() {
             endTrace(recordingSession, SpanStatus.UNAVAILABLE, "recognition unavailable")
             onDeviceSession?.close()
             onDeviceSession = null
-            showMessage("On-device recognition unavailable")
+            showMessage("Phone speech unavailable")
         }
     }
 
@@ -391,7 +391,7 @@ class MurmurAccessibilityService : AccessibilityService() {
                             if (recordingSession == session && !destroyed) {
                                 Diagnostics.warn("bubble", "ml kit dictation failed ${SystemClock.elapsedRealtime() - stoppedAt} ms after stopping", error)
                                 endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "transcription failed")
-                                showMessage("On-device recognition failed")
+                                showMessage("Recognition failed · try again")
                             }
                         }
                         return@submit
@@ -416,12 +416,12 @@ class MurmurAccessibilityService : AccessibilityService() {
             speech.cancel()
             Diagnostics.warn("bubble", "microphone access was denied", error)
             endTrace(recordingSession, SpanStatus.PERMISSION_DENIED, "microphone denied")
-            showMessage("Microphone access was denied")
+            showMessage("Allow microphone in Murmur")
         } catch (error: Exception) {
             speech.cancel()
             Diagnostics.error("bubble", "microphone could not start", error)
             endTrace(recordingSession, SpanStatus.INTERNAL_ERROR, "microphone failed")
-            showMessage("Microphone could not start")
+            showMessage("Microphone failed · try again")
         }
     }
 
@@ -530,7 +530,7 @@ class MurmurAccessibilityService : AccessibilityService() {
             if (cleaner != null) settings.lastCleanupFailure = cleanupFailure
             cleanupRequest = null
             if (client == null) requestTask = null
-            val suffix = if (cleaner != null && cleaned == null) " · online cleanup failed" else ""
+            val suffix = if (cleaner != null && cleaned == null) " · raw text used" else ""
             dictation?.phase("insert")
             val inserted = insertAtCursor(target, transcript)
             dictation?.tag("target_app", target.editor.packageName.orEmpty())
@@ -541,7 +541,7 @@ class MurmurAccessibilityService : AccessibilityService() {
                     "$readyMs ms after stopping, ${if (inserted) "inserted" else "field changed"}")
             }
             dictation?.finish(SpanStatus.OK, if (inserted) "inserted" else "field changed")
-            renderMessage((if (inserted) "Sent to field · saved" else "Saved in Murmur · field changed") + suffix)
+            renderMessage((if (inserted) "Inserted · saved" else "Saved in History · field changed") + suffix)
         }
     }
 

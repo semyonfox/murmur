@@ -832,12 +832,18 @@ impl ShortcutAction for TranscribeAction {
                             error!("Transcription failed: {}", err);
                             // Surface the failure to the UI (toast). The full
                             // message is also in murmur.log via the line above.
+                            let err_text = err.to_string();
+                            let sep = if err_text.ends_with(['.', '!', '?']) {
+                                " "
+                            } else {
+                                ". "
+                            };
                             let _ = ah.emit(
                                 "transcription-error",
                                 if pending_wav.is_some() {
-                                    format!("{err} Your recording is in History, where you can try it again.")
+                                    format!("{err_text}{sep}Your recording is in History, where you can try it again.")
                                 } else {
-                                    format!("{err} Your recording was not saved, so dictate it again.")
+                                    format!("{err_text}{sep}Your recording was not saved, so dictate it again.")
                                 },
                             );
                             // Save entry with empty text so user can retry

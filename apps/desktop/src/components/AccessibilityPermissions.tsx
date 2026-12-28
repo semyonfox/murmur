@@ -68,7 +68,7 @@ const AccessibilityPermissions: React.FC = () => {
         "px-2 py-1 text-sm font-semibold bg-mid-gray/10 border  border-line/48 hover:bg-logo-primary/10 rounded cursor-pointer hover:border-logo-primary",
     },
     verify: {
-      text: t("accessibility.openSettings"),
+      text: t("murmur.onboarding.recheck", { defaultValue: "Check again" }),
       className:
         "bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-1 px-3 rounded-md text-sm flex items-center justify-center cursor-pointer",
     },

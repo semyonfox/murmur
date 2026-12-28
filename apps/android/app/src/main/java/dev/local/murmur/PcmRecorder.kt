@@ -111,7 +111,7 @@ internal class PcmRecorder private constructor(
                 // android feeds silenced zeros instead of failing when it blocks a
                 // background app's microphone, so catch that before uploading it
                 if (!preserveOnFailure && peak < SILENT_PEAK) {
-                    error("Microphone was blocked. Open Murmur and turn voice on again.")
+                    error("Microphone was blocked. Open Murmur and turn the voice bubble on again.")
                 }
                 // once pieces went out, the consumer joins them and needs the tail too
                 if (chunks > 0) chunker?.finish()?.let(::emitChunk)

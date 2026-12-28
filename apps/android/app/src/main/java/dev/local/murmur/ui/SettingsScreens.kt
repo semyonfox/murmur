@@ -240,12 +240,15 @@ internal fun BubbleScreen(model: AppModel, onBack: () -> Unit) {
             }
         }
         item { Hint("The bubble stays above the keyboard and remembers where you leave it. It hides itself in password, number and phone fields.") }
-        item { TextButton(onClick = { restrictedHelp = true }) { Text("Android says “Restricted setting”?") } }
+        if (setup.bubbleSupported && !setup.bubbleEnabled) item {
+            Hint("After Murmur updates itself, Android can turn the voice bubble off. Open Settings, Apps, Murmur, tap the three-dot menu, choose \"Allow restricted settings\", then switch Murmur voice bubble on again.")
+        }
+        item { TextButton(onClick = { restrictedHelp = true }) { Text("Voice bubble blocked or turned off?") } }
     }
     if (restrictedHelp) AlertDialog(
         onDismissRequest = { restrictedHelp = false },
         title = { Text("Allow restricted settings") },
-        text = { Text("Open Settings → Apps → Murmur → ⋮ → Allow restricted settings. Then return to Accessibility and enable Murmur voice bubble. Android applies this restriction to some sideloaded apps.") },
+        text = { Text("After Murmur updates itself, or on a first install, Android can turn the voice bubble off or block the switch. Open Settings, Apps, Murmur, tap the three-dot menu, and choose \"Allow restricted settings\". Then return to Accessibility and switch Murmur voice bubble on again.") },
         confirmButton = { TextButton(onClick = { restrictedHelp = false }) { Text("Close") } },
     )
 }
