@@ -107,10 +107,10 @@ The Linux modifier guard in [linux_modifier_guard.rs](../apps/desktop/src-tauri/
 
 The landing page in [apps/site](../apps/site) bundles two fonts under the SIL Open Font License 1.1. Both are the unmodified Latin subsets served by Google Fonts, downloaded in December 2026, with their licence files beside them.
 
-| File                     | Source                                                                                                                                         | SHA-256                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `figtree-latin.woff2`    | [Figtree v9](https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DQ.woff2), [notice](../apps/site/fonts/Figtree-OFL.txt)                | `4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd` |
-| `newsreader-latin.woff2` | [Newsreader v26](https://fonts.gstatic.com/s/newsreader/v26/cY9AfjOCX1hbuyalUrK4397yjA.woff2), [notice](../apps/site/fonts/Newsreader-OFL.txt) | `6e4f2958c3a7c4a80acde4e5a679abe7e01bc1e30b92be3c7a8b696ef401d101` |
+| File                        | Source                                                                                                                                                | SHA-256                                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `figtree-latin.woff2`       | [Figtree v9](https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DQ.woff2), [notice](../apps/site/fonts/Figtree-OFL.txt)                       | `4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd` |
+| `bagel-fat-one-latin.woff2` | [Bagel Fat One v2](https://fonts.gstatic.com/s/bagelfatone/v2/hYkPPucsQOr5dy02WmQr5Zkd4Blsvw.woff2), [notice](../apps/site/fonts/BagelFatOne-OFL.txt) | `115ac5b80f2bd487ab5d5af59dd374261b6e81d00eda8361dd70e671d5aa35e4` |
 
 ## Record each implementation import
 
