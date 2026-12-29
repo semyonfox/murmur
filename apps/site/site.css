@@ -24,7 +24,6 @@
     --booth: light-dark(var(--coral), #3a1522);
     --booth-loud: light-dark(var(--ink), #ff8a82);
     --floor: light-dark(var(--white), #17151d);
-    --wall: light-dark(#fff, #211e29);
     --master: light-dark(var(--yellow), #372a08);
     --master-loud: light-dark(var(--ink), var(--yellow));
     --room: light-dark(var(--cyan), #0d2c3a);
@@ -105,49 +104,21 @@ nav a { padding-block: .6rem; text-decoration: none; }
 
 .see, .why { padding-block: clamp(3rem, 7vw, 6.5rem); }
 .why { padding-top: 0; }
-.pictures { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(2rem, 4vw, 4rem); margin-top: 2.5rem; }
+.pictures { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); margin-top: 2.5rem; }
 .pictures figcaption { margin-top: 1.3rem; max-width: 34rem; }
 .pictures figcaption p { margin-top: .4rem; color: var(--quiet); }
-.screen, .phone { position: relative; height: 25rem; overflow: hidden; border-radius: 1.5rem; }
-.screen { background: light-dark(var(--cyan), #174657); }
+.states { display: grid; align-content: space-between; gap: 1.2rem 1.5rem; min-height: 20rem; padding: 2rem; border-radius: 1.5rem; }
+.states li { display: grid; gap: .45rem; justify-items: start; }
+.states span { font-size: 1rem; }
+.states img { display: block; max-width: 100%; height: auto; }
+.screen { grid-template-columns: repeat(auto-fit, minmax(174px, max-content)); background: light-dark(var(--cyan), #174657); }
+.screen li:first-child { grid-column: 1 / -1; }
 .phone { background: light-dark(var(--yellow), #5c4610); }
-.note { position: absolute; inset: 2.5rem 12% 0; padding: 1.8rem 2rem; border-radius: .8rem .8rem 0 0; background: var(--wall); }
-.note b { font-size: 1.4rem; }
-.note p { margin-top: .7rem; }
-.typing::before { content: ""; display: block; width: 2px; height: 1.4rem; background: var(--ink); }
-/* sizes and colours of .overlay and .bubble come from the desktop RecordingOverlay.css and the Android createBubble */
-.overlay {
-    --accent: light-dark(oklch(51.1% .08 170.9), oklch(76% .082 167));
-    position: absolute;
-    left: 50%;
-    bottom: 1.6rem;
-    translate: -50%;
-    width: min(392px, 100% - 2rem);
-    border: 1px solid light-dark(#0000001f, #ffffff1f);
-    border-radius: 21px;
-    background: light-dark(oklch(96.6% .002 145.6), oklch(21% .005 173.9));
-    color: light-dark(oklch(23.4% .007 164.3), oklch(92.8% .004 157.2));
-    font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    box-shadow: 0 .8rem 2rem #0003;
-}
-.overlay p { padding: 12px 14px 0; font-style: italic; }
-.overlay p i { display: inline-block; width: 2px; height: 1.02em; margin-left: 1px; translate: 0 3px; background: var(--accent); }
-.overlay div { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 40px; padding: 0 9px 0 15px; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.overlay div > svg { width: 60px; height: 18px; }
-.overlay div > svg path { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
-.time { justify-self: end; display: flex; align-items: center; gap: 10px; font-size: 12px; color: light-dark(oklch(53.8% .008 164.5), oklch(70.6% .009 164.5)); }
-.time svg { width: 22px; }
-.time circle { fill: light-dark(#00000012, #ffffff12); }
-.time path { stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
-.phone > div { position: absolute; inset: 2.2rem 0 0; width: min(19rem, 100% - 2.5rem); margin-inline: auto; padding: 1.3rem .9rem 0; border-radius: 2.2rem 2.2rem 0 0; background: var(--wall); box-shadow: 0 0 0 .5rem #10211e; }
-.chat { width: 78%; padding: .7rem 1rem; border-radius: 1.1rem 1.1rem 1.1rem .2rem; background: light-dark(#e4eae5, #37323f); font-size: 1rem; line-height: 1.35; }
-.bubble { display: flex; align-items: center; width: fit-content; height: 48px; margin: 2.2rem 0 .7rem auto; padding: 4px; border: 1px solid #8d959155; border-radius: 28px; background: light-dark(#fff, #1e2220); color: light-dark(#1b1f1d, #e5e8e6); font: 13px/1 Roboto, system-ui, sans-serif; box-shadow: 0 .4rem 1rem #0003; }
-.bubble img { margin-right: 8px; }
-.bubble span { width: 40px; text-align: center; font-size: 24px; }
-.entry { padding: .55rem 1rem; border: 1px solid light-dark(#707973, #89938c); border-radius: 2rem; color: var(--quiet); font-size: 1rem; }
-.keys { display: block; width: 100%; margin-top: .9rem; }
-.keys path { stroke: light-dark(#d5dcd7, #45404f); stroke-width: 22; stroke-linecap: round; }
+.phone li { grid-template-columns: 11.2rem 1fr; align-items: center; gap: .8rem; line-height: 1.3; }
+/* sizes and colours from createBubble in the Android app */
+.bubble { display: flex; align-items: center; white-space: nowrap; height: 48px; padding: 4px; border-radius: 24px; background: light-dark(#fff, #1e2220); color: light-dark(#1b1f1d, #e5e8e6); box-shadow: inset 0 0 0 1px light-dark(#626a6626, #8d959126), 0 4px 8px #0003; opacity: .9; font: 13px/1.2 Roboto, system-ui, sans-serif; }
+.bubble b { margin: 0 4px 0 8px; font-weight: 400; }
+.bubble i { width: 40px; text-align: center; font-size: 24px; font-style: normal; }
 
 .takes { display: grid; gap: 2.2rem; margin-top: 3rem; }
 .take { display: grid; grid-template-columns: 1.35fr 1fr; gap: .8rem 2rem; align-items: center; }
@@ -274,9 +245,6 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
 .join + .piece { padding-left: 1em; }
 .join { display: none; }
     .floor { gap: 1.4em; }
-    .screen { height: 17rem; }
-    .note { inset: 1.5rem 1.2rem 0; padding: 1.2rem; }
-    .phone { height: 19.5rem; }
-    .phone > div { inset-block-start: 1.5rem; }
-    .bubble { margin-top: .9rem; }
+    .states { min-height: 0; gap: 1.1rem .8rem; padding: 1.3rem 1.1rem; }
+    .phone li { grid-template-columns: 10.8rem 1fr; }
 }

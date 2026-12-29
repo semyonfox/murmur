@@ -58,24 +58,21 @@
             <h2 id="see-title">This is all you see</h2>
             <div class="pictures">
                 <figure>
-                    <div class="screen" role="img" aria-label="A note open on a Linux desktop, with Murmur’s recording indicator at the bottom showing the words so far, a waveform, the time and a cancel button">
-                        <div class="note" aria-hidden="true"><b>Sunday walk</b><p>Meet at the car park at ten. Bring a coat, it was baltic last time.</p><p class="typing"></p></div>
-                        <div class="overlay" aria-hidden="true">
-                            <p>and somebody bring the, uh, the big flask<i></i></p>
-                            <div><span class="dot"></span><svg viewBox="0 0 60 18"><path d="M2 7v4M9 5v8M16 3v12M23 6v6M30 2v14M37 4v10M44 2v14M51 6v6M58 7v4"/></svg><span class="time">0:07<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11"/><path d="M7.7 7.7l6.6 6.6m0-6.6-6.6 6.6"/></svg></span></div>
-                        </div>
-                    </div>
+                    <ul class="states screen">
+                        <li><picture><source srcset="overlay-live-dark.png" media="(prefers-color-scheme: dark)" /><img src="overlay-live-light.png" width="394" height="96" alt="Murmur’s indicator showing the words so far, a waveform, 0:04 and a cancel button" /></picture><span>Listening, with a Streaming model</span></li>
+                        <li><picture><source srcset="overlay-listening-dark.png" media="(prefers-color-scheme: dark)" /><img src="overlay-listening-light.png" width="174" height="42" alt="A smaller indicator with a dot, a waveform and a cancel button" /></picture><span>Listening, with other models</span></li>
+                        <li><picture><source srcset="overlay-transcribing-dark.png" media="(prefers-color-scheme: dark)" /><img src="overlay-transcribing-light.png" width="218" height="42" alt="The indicator reading Transcribing" /></picture><span>Turning speech into text</span></li>
+                        <li><picture><source srcset="overlay-processing-dark.png" media="(prefers-color-scheme: dark)" /><img src="overlay-processing-light.png" width="218" height="42" alt="The indicator reading Processing" /></picture><span>Cleaning up</span></li>
+                    </ul>
                     <figcaption><h3>On Linux, hold <kbd>Ctrl</kbd> <kbd>Space</kbd></h3><p>Speak, then let go. Speech models marked Streaming show the words as you say them. The rest show the waveform.</p></figcaption>
                 </figure>
                 <figure>
-                    <div class="phone" role="img" aria-label="An Android phone with a message being written. Murmur’s bubble sits above the keyboard, recording, with a Done label and a cancel button">
-                        <div aria-hidden="true">
-                            <p class="chat">Are you still bringing the cake?</p>
-                            <p class="bubble"><img src="bubble-recording.png" alt="" width="36" height="36" />0:04&nbsp; Done<span>×</span></p>
-                            <p class="entry">Message</p>
-                            <svg class="keys" viewBox="0 0 300 118"><path d="M16 14h0M46 14h0M76 14h0M106 14h0M136 14h0M166 14h0M196 14h0M226 14h0M256 14h0M286 14h0M31 44h0M61 44h0M91 44h0M121 44h0M151 44h0M181 44h0M211 44h0M241 44h0M271 44h0M61 74h0M91 74h0M121 74h0M151 74h0M181 74h0M211 74h0M241 74h0M16 74h8M278 74h8M16 104h20M90 104h122M266 104h20"/></svg>
-                        </div>
-                    </div>
+                    <ul class="states phone">
+                        <li><div class="bubble"><img src="bubble-idle.png" width="40" height="40" alt="Murmur’s bubble, a small waveform icon" /></div><span>Ready</span></li>
+                        <li><div class="bubble"><img src="bubble-recording.png" width="40" height="40" alt="" /><b>0:04&nbsp; Done</b><i>×</i></div><span>Listening</span></li>
+                        <li><div class="bubble"><img src="bubble-transcribing.png" width="40" height="40" alt="" /><b>Transcribing…</b><i>×</i></div><span>Turning speech into text</span></li>
+                        <li><div class="bubble"><img src="bubble-transcribing.png" width="40" height="40" alt="" /><b>Cleaning…</b><i>×</i></div><span>Cleaning up</span></li>
+                    </ul>
                     <figcaption><h3>On Android, tap the bubble</h3><p>It sits beside the text field and you can drag it out of the way. Tap again when you’re done. Your own keyboard stays put.</p></figcaption>
                 </figure>
             </div>
@@ -99,7 +96,7 @@
                 </div>
                 <p class="small">Both need cleanup switched on. The result depends on the text model you choose for it.</p>
                 <ul class="more">
-                    <li><h3>Your words, not a rewrite</h3><p>Cleanup is told to fix punctuation and slips and leave your phrasing alone. Five tone settings run from casual to formal.</p></li>
+                    <li><h3>Your words, not a rewrite</h3><p>Cleanup is told to fix punctuation and slips and leave your phrasing alone. Five settings run from very casual to formal.</p></li>
                     <li><h3>It spells your names right</h3><p>Add the names, places and jargon you use, and Murmur uses your spelling when it hears them.</p></li>
                     <li><h3>It does long recordings too</h3><p>Record a lecture or import an audio file on either device. The transcript stays with the audio.</p></li>
                     <li><h3>You pick the engine</h3><p>Use a model downloaded to your device, your own server, or an online service with your own key.</p></li>
@@ -117,10 +114,10 @@
                 </svg></div>
                 <div>
                     <h2 id="master-title">The master tape is kept</h2>
-                    <p>History holds the original beside the cleaned-up text. If cleanup fails, you get your raw words. If a paste misses, the text is still in History to copy.</p>
+                    <p>History holds both the original and the cleaned-up text. If cleanup fails, you get your raw words. If a paste misses, the text is still in History to copy.</p>
                     <dl>
-                        <div><dt>Original</dt><dd>um the plumber is coming at nine, no, half nine, on Monday</dd></div>
-                        <div><dt>Cleaned up</dt><dd>The plumber is coming at half nine on Monday.</dd></div>
+                        <div><dt>Raw transcript</dt><dd>um the plumber is coming at nine, no, half nine, on Monday</dd></div>
+                        <div><dt>Cleaned transcript</dt><dd>The plumber is coming at half nine on Monday.</dd></div>
                     </dl>
                 </div>
             </div>
@@ -156,14 +153,14 @@
                             <li>In Models, download a speech model or add an online service.</li>
                             <li>Click into an empty note, hold <kbd>Ctrl</kbd> <kbd>Space</kbd> and talk.</li>
                         </ol>
-                        <p class="small">Runs on CachyOS with Hyprland. Other distributions haven’t been tested yet.</p>
+                        <p class="small">Version 0.1.28 has been run on CachyOS with Wayland. Other distributions haven’t been tested yet.</p>
                     </article>
                     <article>
-                        <a class="box" href="https://github.com/semyonfox/murmur/releases"><i></i><span><strong>Android</strong>APK for Android 13 or later</span></a>
+                        <a class="box" href="https://github.com/semyonfox/murmur/releases"><i></i><span><strong>Android</strong>APK. The bubble needs Android 13</span></a>
                         <ol>
                             <li>Download the file ending in <b>.apk</b> and install it.</li>
                             <li>In Recognition, download a model or add an online service.</li>
-                            <li>Allow the microphone, turn on the voice bubble, then tap it beside any text field.</li>
+                            <li>Allow the microphone, turn on the voice bubble, then tap it beside a text field.</li>
                         </ol>
                         <p class="small">Android may block the bubble at first. In Android’s settings for Murmur, open the ⋮ menu and choose Allow restricted settings.</p>
                     </article>
