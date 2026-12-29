@@ -105,6 +105,13 @@ Research into FreeFlow's cleanup behavior, OpenWhispr's provider and statistics 
 
 The Linux modifier guard in [linux_modifier_guard.rs](../apps/desktop/src-tauri/src/linux_modifier_guard.rs) adapts the approach in [Voxtype's modifier guard at the pinned revision](https://github.com/peteonrails/voxtype/blob/9c35b72b4fa3635028dfe70b444ca0dc9dcfb389/src/output/modifier_guard.rs). It reads current evdev modifier state before Murmur injects text. The implementation was written for Murmur rather than copied as a file, but it is close enough in purpose and structure that the conservative treatment is to preserve Voxtype's MIT notice. [Voxtype-MIT.txt](../apps/desktop/src-tauri/resources/licenses/Voxtype-MIT.txt) is bundled with the desktop resources. The Wayland clipboard input change was informed by [whispers' injection code](https://github.com/OneNoted/whispers/blob/5f0763109f9dde6c780bd2ef50cbd22e310c28c3/src/inject/clipboard.rs); Murmur uses an unnamed temporary file and a bounded child process, with no source file imported. Its MIT notice is also bundled in [whispers-MIT.txt](../apps/desktop/src-tauri/resources/licenses/whispers-MIT.txt) for clear provenance. These notices do not resolve the separate model, sound, or dependency checks above.
 
+The landing page in [apps/site](../apps/site) bundles two fonts under the SIL Open Font License 1.1. Both are the unmodified Latin subsets served by Google Fonts, downloaded in December 2026, with their licence files beside them.
+
+| File                     | Source                                                                                                                                         | SHA-256                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `figtree-latin.woff2`    | [Figtree v9](https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DQ.woff2), [notice](../apps/site/fonts/Figtree-OFL.txt)                | `4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd` |
+| `newsreader-latin.woff2` | [Newsreader v26](https://fonts.gstatic.com/s/newsreader/v26/cY9AfjOCX1hbuyalUrK4397yjA.woff2), [notice](../apps/site/fonts/Newsreader-OFL.txt) | `6e4f2958c3a7c4a80acde4e5a679abe7e01bc1e30b92be3c7a8b696ef401d101` |
+
 ## Record each implementation import
 
 Before taking a file or substantial excerpt, record:

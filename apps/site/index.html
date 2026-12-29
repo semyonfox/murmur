@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-GB">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <meta name="referrer" content="no-referrer" />
+        <title>Murmur | Dictation for Linux and Android</title>
+        <meta name="description" content="Turn speech into text with local recognition and optional cleanup. Compare a fictional message with its original, then find it in sample history." />
+        <link rel="icon" href="mark.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="site.css" />
+        <script defer src="demo.js"></script>
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to content</a>
+        <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2.5"/><path d="M15.5 5.2A2.2 2.2 0 0 0 13.3 3H5.5A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16"/></symbol>
+            <symbol id="tick" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+            <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+            <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+            <symbol id="bubble" viewBox="0 0 24 24"><path d="M20.5 11.6c0 4.7-3.8 8.4-8.6 8.4a9 9 0 0 1-4.1-1L3 20.5l1.5-4.7a8.6 8.6 0 1 1 16-4.2Z"/><path d="M8.2 11.6h.1m3.7 0h.1m3.7 0h.1"/></symbol>
+            <symbol id="note" viewBox="0 0 24 24"><path d="M7 3h10a3 3 0 0 1 3 3v9l-6 6H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm13 12h-4a2 2 0 0 0-2 2v4M8 8h8m-8 4h6"/></symbol>
+            <symbol id="mail" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m3.5 6.5 8.5 7 8.5-7"/></symbol>
+            <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+        </svg>
+
+        <div class="sky" id="top">
+            <header class="wrap">
+                <a class="brand" href="#top" aria-label="Murmur home">
+                    <svg viewBox="0 0 258 64" width="164" height="41" aria-hidden="true">
+                        <rect x="3" y="3" width="58" height="58" rx="18" fill="#183631" />
+                        <path d="M16 27v10m8-17v24m8-31v38m8-25v12m8-9v6" stroke="#8CE8C5" stroke-width="5.5" stroke-linecap="round"/>
+                        <path d="M76 45V27c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18m0-18c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18M113 22v14c0 6 3.2 9.5 8.5 9.5S130 42 130 36V22m0 14v9m13 0V22m0 12c0-8 4.2-13 12.5-13M168 45V27c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18m0-18c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18M205 22v14c0 6 3.2 9.5 8.5 9.5S222 42 222 36V22m0 14v9m13 0V22m0 12c0-8 4.2-13 12.5-13" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+                <nav aria-label="Main">
+                    <a href="#history">History demo</a>
+                    <a href="#how">How it works</a>
+                    <a href="#privacy">Privacy</a>
+                    <a class="small-get" href="#get">Get Murmur</a>
+                    <button id="theme" class="icon-button" aria-label="Dark theme" aria-pressed="false" hidden>
+                        <svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+                        <svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg>
+                    </button>
+                </nav>
+            </header>
+            <main id="main">
+                <div class="hero wrap">
+                    <div class="intro">
+                        <h1>Your voice,<br />in writing</h1>
+                        <p>Dictate a message or a note. Murmur can turn speech into text on your computer, tidy it up and keep the original in History.</p>
+                        <div class="action">
+                            <a class="primary" href="#get">Get Murmur
+                                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                            </a>
+                            <span>Linux and Android</span>
+                        </div>
+                    </div>
+                    <section class="sample" id="demo" aria-label="Dictation demo">
+                        <div class="sample-top">
+                            <h2><svg class="icon" aria-hidden="true"><use id="kind" href="#bubble" /></svg><span id="sample-name">Sample message</span></h2>
+                            <div class="pager" hidden>
+                                <button class="icon-button" id="previous" aria-label="Previous sample"><svg class="icon back" aria-hidden="true"><use href="#arrow" /></svg></button>
+                                <span id="position">1 / 3</span>
+                                <button class="icon-button" id="next" aria-label="Next sample"><svg class="icon" aria-hidden="true"><use href="#arrow" /></svg></button>
+                            </div>
+                        </div>
+                        <svg class="wave" id="wave" aria-hidden="true" viewBox="0 0 420 60" preserveAspectRatio="none"></svg>
+                        <p class="transcript" id="transcript" aria-live="polite">Um, can we meet by the lighthouse on Thursday, sorry, Friday at six?</p>
+                        <div class="controls" hidden>
+                            <fieldset class="versions">
+                                <legend class="sr">Transcript version</legend>
+                                <label><input type="radio" name="version" value="raw" checked />Original</label>
+                                <label><input type="radio" name="version" value="cleaned" />Cleaned up</label>
+                            </fieldset>
+                            <button id="copy-sample" class="copy" type="button"><svg class="icon" aria-hidden="true"><use href="#copy" /></svg><span>Copy</span></button>
+                        </div>
+                        <p id="feedback" role="status"></p>
+                        <p class="caption">Fictional text demo. No microphone or model runs.</p>
+                        <noscript>Enable JavaScript to compare versions and search the samples.</noscript>
+                    </section>
+                </div>
+                <div class="coast" aria-hidden="true"></div>
+            </main>
+        </div>
+
+        <section class="wrap split history" id="history" aria-labelledby="history-title">
+            <div class="lead">
+                <h2 id="history-title">Find a lost line</h2>
+                <p>Missed a paste? Open History and copy the words you need. This preview adds search across the original and cleaned text.</p>
+                <p>Try <button id="example" hidden>“Thursday”</button><noscript>“Thursday”</noscript> to find the day you corrected mid-sentence.</p>
+                <p class="aside">Search is a preview here. The released apps already let you revisit retained text.</p>
+            </div>
+            <div class="history-demo" hidden>
+                <label for="query">Search sample history</label>
+                <div class="field">
+                    <svg class="icon" aria-hidden="true"><use href="#search" /></svg>
+                    <input type="search" id="query" placeholder="Search either version" autocomplete="off" spellcheck="false" />
+                    <button id="clear" hidden>Clear</button>
+                </div>
+                <p id="matches" role="status"></p>
+                <ul id="results"></ul>
+                <template id="result">
+                    <li>
+                        <button class="result">
+                            <span class="result-label"></span>
+                            <span class="excerpt"></span>
+                            <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+                        </button>
+                    </li>
+                </template>
+            </div>
+        </section>
+
+        <section class="guide" id="how" aria-labelledby="how-title">
+            <div class="wrap split">
+                <div class="lead">
+                    <h2 id="how-title">Your first dictation</h2>
+                    <p>Start in an empty note so you can check what lands before using Murmur in another app.</p>
+                </div>
+                <div class="steps">
+                    <details open>
+                        <summary>On Linux</summary>
+                        <p>In Models, download a local speech model or choose an endpoint. Allow microphone access. Focus your note, hold <kbd>Ctrl</kbd> + <kbd>Space</kbd>, speak and release. You can change the shortcut in Dictation.</p>
+                        <p>If the words don’t appear, check History before trying again. Insertion depends on your desktop and the receiving app.</p>
+                    </details>
+                    <details>
+                        <summary>On Android</summary>
+                        <p>On Android 13 or later, choose a speech provider, allow microphone access and enable the accessibility bubble in Murmur. Tap the bubble beside a text field to start and again to finish.</p>
+                        <p>An update can switch the bubble off. The Android release notes explain how to restore it.</p>
+                    </details>
+                    <details id="privacy">
+                        <summary>Where do my words go?</summary>
+                        <p>For local dictation, use a downloaded model and leave cloud cleanup off. A remote speech endpoint receives audio. A remote cleanup provider receives text, even when recognition runs locally. Your provider may charge for either step.</p>
+                        <p>On desktop, cleanup starts off. If it fails, you still have the raw transcript. By default, desktop History keeps recordings and text on this computer until you delete them or shorten retention.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <footer class="wrap split" id="get">
+            <div class="lead">
+                <h2>Get Murmur</h2>
+                <p>Choose your build on GitHub. Both links open the release notes before you download.</p>
+                <p class="aside">Windows and macOS builds are unverified. There’s no iOS app yet.</p>
+            </div>
+            <div class="releases">
+                <a href="https://github.com/semyonfox/murmur/releases/tag/v0.1.30">Linux <span>AppImage for x86-64, 0.1.30</span><svg class="icon" aria-hidden="true"><use href="#external" /></svg></a>
+                <a href="https://github.com/semyonfox/murmur/releases/tag/v0.1.31">Android <span>APK, 0.1.31</span><svg class="icon" aria-hidden="true"><use href="#external" /></svg></a>
+                <a class="to-top" href="#top">Back to the demo <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg></a>
+            </div>
+        </footer>
+    </body>
+</html>
