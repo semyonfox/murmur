@@ -7,6 +7,7 @@ import {
   Copy,
   FolderOpen,
   RotateCcw,
+  Search,
   Star,
   Trash2,
 } from "lucide-react";
@@ -25,6 +26,7 @@ import { useOsType } from "@/hooks/useOsType";
 import { formatDate, formatDateTime } from "@/utils/dateFormat";
 import { AudioPlayer, AudioPlayerGroup } from "../../ui/AudioPlayer";
 import { Button } from "../../ui/Button";
+import { Input } from "../../ui/Input";
 import { copyToClipboard } from "./clipboard";
 import { RecordingRetentionPeriodSelector } from "../RecordingRetentionPeriod";
 import { HistoryLimit } from "../HistoryLimit";
@@ -55,6 +57,10 @@ const IconButton: React.FC<{
 
 const PAGE_SIZE = 30;
 
+function searchable(text: string) {
+  return text.normalize().toLowerCase().trim().replace(/\s+/g, " ");
+}
+
 interface OpenRecordingsButtonProps {
   onClick: () => void;
   label: string;
@@ -81,6 +87,10 @@ export const HistorySettings: React.FC = () => {
   const { getSetting } = useSettings();
   const osType = useOsType();
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
+  const [search, setSearch] = useState("");
+  const query = searchable(search);
+  const searching = query.length > 0;
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const [loading, setLoading] = useState(true);
   const longLoad = useDelayedFlag(loading, 3000);
   const [hasMore, setHasMore] = useState(true);
@@ -105,6 +115,7 @@ export const HistorySettings: React.FC = () => {
       document.activeElement?.hasAttribute("data-history-retry");
 
     if (isFirstPage) setLoading(true);
+    else setLoadingOlder(true);
 
     try {
       const result = await commands.getHistoryEntries(
@@ -135,6 +146,7 @@ export const HistorySettings: React.FC = () => {
       anonymousTelemetry.error("storage_failed", "settings");
     } finally {
       setLoading(false);
+      setLoadingOlder(false);
       loadingRef.current = false;
     }
   }, []);
@@ -145,7 +157,8 @@ export const HistorySettings: React.FC = () => {
   }, [loadPage]);
 
   useEffect(() => {
-    if (loading || loadError) return;
+    // a short list of matches would otherwise keep pulling in older pages
+    if (loading || loadError || searching) return;
 
     const sentinel = sentinelRef.current;
     if (!sentinel || !hasMore) return;
@@ -165,7 +178,7 @@ export const HistorySettings: React.FC = () => {
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [loading, loadError, hasMore, loadPage]);
+  }, [loading, loadError, hasMore, loadPage, searching]);
 
   useEffect(() => {
     const unlisten = events.historyUpdatePayload.listen((event) => {
@@ -312,6 +325,14 @@ export const HistorySettings: React.FC = () => {
     }
   };
 
+  const results = searching
+    ? entries.filter(
+        (entry) =>
+          searchable(entry.transcription_text).includes(query) ||
+          searchable(entry.post_processed_text ?? "").includes(query),
+      )
+    : entries;
+  const searchLabel = t("murmur.history.search");
   let content: React.ReactNode;
 
   if (loading) {
@@ -335,13 +356,65 @@ export const HistorySettings: React.FC = () => {
   } else {
     content = (
       <>
+        {entries.length > 0 && (
+          <div className="space-y-2 px-4 py-3">
+            <div className="relative">
+              <Search
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-mid-gray"
+              />
+              <Input
+                type="search"
+                aria-label={searchLabel}
+                placeholder={searchLabel}
+                value={search}
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(event) => setSearch(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" && !event.nativeEvent.isComposing)
+                    setSearch("");
+                }}
+                className="w-full ps-9 border-mid-gray/70 placeholder:text-mid-gray max-sm:min-h-11 max-sm:text-[16px]"
+              />
+            </div>
+            {searching && (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p role="status" className="text-sm text-mid-gray">
+                  {t("murmur.history.matches", {
+                    matches: results.length,
+                    loaded: entries.length,
+                  })}
+                  {!results.length && ` ${t("murmur.history.noMatches")}`}
+                </p>
+                {hasMore && !loadError && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="max-sm:min-h-11"
+                    aria-busy={loadingOlder}
+                    disabled={loadingOlder}
+                    onClick={() =>
+                      void loadPage(entries[entries.length - 1].id)
+                    }
+                  >
+                    {loadingOlder
+                      ? t("settings.history.loading")
+                      : t("murmur.history.searchOlder")}
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
         <AudioPlayerGroup>
           <div>
-            {entries.map((entry, index) => {
+            {results.map((entry, index) => {
               const day = new Date(entry.timestamp * 1000).toDateString();
               const previousDay =
                 index > 0
-                  ? new Date(entries[index - 1].timestamp * 1000).toDateString()
+                  ? new Date(results[index - 1].timestamp * 1000).toDateString()
                   : null;
               return (
                 <React.Fragment key={entry.id}>
@@ -353,6 +426,7 @@ export const HistorySettings: React.FC = () => {
                   <div className="border-b border-line/9 last:border-b-0">
                     <HistoryEntryComponent
                       entry={entry}
+                      query={query}
                       onToggleSaved={() => toggleSaved(entry.id)}
                       onCopyText={copyToClipboard}
                       getAudioUrl={getAudioUrl}
@@ -365,7 +439,7 @@ export const HistorySettings: React.FC = () => {
             })}
           </div>
         </AudioPlayerGroup>
-        <div ref={sentinelRef} className="h-1" />
+        {!searching && <div ref={sentinelRef} className="h-1" />}
       </>
     );
   }
@@ -492,6 +566,7 @@ function HistorySkeleton() {
 
 interface HistoryEntryProps {
   entry: HistoryEntry;
+  query: string;
   onToggleSaved: () => void;
   onCopyText: (text: string) => Promise<boolean>;
   getAudioUrl: (fileName: string) => Promise<string | null>;
@@ -501,6 +576,7 @@ interface HistoryEntryProps {
 
 const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   entry,
+  query,
   onToggleSaved,
   onCopyText,
   getAudioUrl,
@@ -514,13 +590,21 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   const longRetry = useDelayedFlag(retrying, 5000);
   const [deleting, setDeleting] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
-  const [showRaw, setShowRaw] = useState(false);
-
   const processedText =
     entry.post_processed_text?.trim() &&
     entry.post_processed_text.trim() !== entry.transcription_text.trim()
       ? entry.post_processed_text
       : null;
+  const rawMatchOnly =
+    !!query && !!processedText && !searchable(processedText).includes(query);
+  const [showRaw, setShowRaw] = useState(rawMatchOnly);
+  const [actionStatus, setActionStatus] = useState("");
+  useEffect(() => {
+    setShowRaw(rawMatchOnly);
+    setShowCopied(false);
+    setActionStatus("");
+  }, [query, rawMatchOnly]);
+
   const cleanupSucceeded =
     entry.cleanup_succeeded ??
     (entry.post_process_requested || !!entry.post_process_prompt);
@@ -540,7 +624,6 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
     [getAudioUrl, entry.file_name],
   );
 
-  const [actionStatus, setActionStatus] = useState("");
   const confirmationPending = useRef(false);
 
   const handleCopyText = async () => {

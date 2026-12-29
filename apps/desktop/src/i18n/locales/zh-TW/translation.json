@@ -913,6 +913,10 @@
       "showCleaned": "顯示潤飾後的文字",
       "showProcessed": "顯示處理後的文字",
       "showRaw": "顯示原始文字",
+      "search": "搜尋原文和潤飾後的文字",
+      "matches": "已載入 {{loaded}} 筆，其中 {{matches}} 筆符合條件。",
+      "noMatches": "請試試更短的詞組。",
+      "searchOlder": "搜尋更早的記錄",
       "rawFallback": "此筆紀錄無法使用 AI 潤飾。",
       "stats": {
         "noPreviousWeek": "沒有可比較的上一週",

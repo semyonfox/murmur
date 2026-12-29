@@ -913,6 +913,10 @@
       "showCleaned": "Hiện văn bản đã chỉnh sửa",
       "showProcessed": "Hiện văn bản đã xử lý",
       "showRaw": "Hiện văn bản gốc",
+      "search": "Tìm trong văn bản gốc và đã chỉnh sửa",
+      "matches": "{{matches}} trong số {{loaded}} mục đã tải khớp với tìm kiếm.",
+      "noMatches": "Hãy thử cụm từ ngắn hơn.",
+      "searchOlder": "Tìm trong các mục cũ hơn",
       "rawFallback": "Mục này không dùng được tính năng chỉnh sửa văn bản bằng AI.",
       "stats": {
         "noPreviousWeek": "Không có tuần trước để so sánh",

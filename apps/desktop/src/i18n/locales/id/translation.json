@@ -913,6 +913,10 @@
       "showCleaned": "Tampilkan teks yang dirapikan",
       "showProcessed": "Tampilkan teks yang telah diproses",
       "showRaw": "Tampilkan teks mentah",
+      "search": "Cari di teks asli dan hasil suntingan",
+      "matches": "{{matches}} dari {{loaded}} entri yang dimuat cocok.",
+      "noMatches": "Coba frasa yang lebih singkat.",
+      "searchOlder": "Cari di entri lama",
       "rawFallback": "Perbaikan teks dengan AI tidak tersedia untuk entri ini.",
       "stats": {
         "noPreviousWeek": "Tidak ada minggu sebelumnya untuk dibandingkan",

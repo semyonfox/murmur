@@ -171,7 +171,7 @@ Under Dictionary you can save text with a few words to say, such as "my email". 
 
 ## History and statistics
 
-History stores transcripts in `history.db` and WAV files in `recordings/` inside the application data directory. Use the app-data directory control in settings to locate it. Entries support playback, copying, retranscription, saving and deletion.
+History stores transcripts in `history.db` and WAV files in `recordings/` inside the application data directory. Use the app-data directory control in settings to locate it. Entries support playback, copying, retranscription, saving and deletion. Search looks through the raw and cleaned text of the entries loaded so far, and a button loads older ones.
 
 Fresh installations retain transcripts and WAV audio indefinitely until you delete them or change retention. Existing saved retention choices remain in effect. Saved entries are exempt from automatic deletion. The History page offers age limits for dictations and finished lectures, or a count limit for dictations only. The count starts at 1,000 for fresh installs and applies when Latest is selected. Active recordings and transcription jobs are protected from pruning. Reducing retention can immediately delete older unsaved entries and reduce the history available for statistics, so the UI asks before applying it.
 

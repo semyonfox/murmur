@@ -913,6 +913,10 @@
       "showCleaned": "Vis rettet tekst",
       "showProcessed": "Vis behandlet tekst",
       "showRaw": "Vis rå tekst",
+      "search": "Søg i original og redigeret tekst",
+      "matches": "{{matches}} af {{loaded}} indlæste poster matcher.",
+      "noMatches": "Prøv en kortere sætning.",
+      "searchOlder": "Søg i ældre poster",
       "rawFallback": "Tekstrettelse med AI var ikke tilgængelig for dette element.",
       "stats": {
         "noPreviousWeek": "Ingen tidligere uge at sammenligne med",

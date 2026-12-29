@@ -913,6 +913,10 @@
       "showCleaned": "Düzeltilmiş metni göster",
       "showProcessed": "İşlenmiş metni göster",
       "showRaw": "Ham metni göster",
+      "search": "Ham ve düzenlenmiş metinde ara",
+      "matches": "Yüklenen {{loaded}} kayıttan {{matches}} tanesi eşleşiyor.",
+      "noMatches": "Daha kısa bir ifade deneyin.",
+      "searchOlder": "Eski kayıtlarda ara",
       "rawFallback": "Bu kayıt için yapay zekâyla metin düzeltme kullanılamadı.",
       "stats": {
         "noPreviousWeek": "Karşılaştırılacak önceki hafta yok",

@@ -913,6 +913,10 @@
       "showCleaned": "Pokaż poprawiony tekst",
       "showProcessed": "Pokaż przetworzony tekst",
       "showRaw": "Pokaż surowy tekst",
+      "search": "Szukaj w tekście oryginalnym i poprawionym",
+      "matches": "Dopasowania wśród wczytanych wpisów: {{matches}} z {{loaded}}.",
+      "noMatches": "Spróbuj krótszej frazy.",
+      "searchOlder": "Szukaj w starszych wpisach",
       "rawFallback": "Korekta tekstu przez AI nie była dostępna dla tego wpisu.",
       "stats": {
         "noPreviousWeek": "Brak poprzedniego tygodnia do porównania",

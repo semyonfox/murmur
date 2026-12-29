@@ -142,7 +142,7 @@
   "apps/desktop/src/components/settings/debug/LiveLogViewer.tsx": 11,
   "apps/desktop/src/components/settings/debug/ReliablePaste.tsx": 1,
   "apps/desktop/src/components/settings/dictation/DictationSettings.tsx": 2,
-  "apps/desktop/src/components/settings/history/HistorySettings.tsx": 2,
+  "apps/desktop/src/components/settings/history/HistorySettings.tsx": 3,
   "apps/desktop/src/components/settings/models/LocalModels.tsx": 6,
   "apps/desktop/src/components/settings/models/ModelsSettings.tsx": 1,
   "apps/desktop/src/components/settings/models/SavedApiKeys.tsx": 6,

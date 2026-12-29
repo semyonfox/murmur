@@ -913,6 +913,10 @@
       "showCleaned": "Mostra el text corregit",
       "showProcessed": "Mostra el text processat",
       "showRaw": "Mostra el text original",
+      "search": "Cerca al text original i al revisat",
+      "matches": "Coincidències entre les entrades carregades: {{matches}} de {{loaded}}.",
+      "noMatches": "Prova una frase més curta.",
+      "searchOlder": "Cerca en entrades anteriors",
       "rawFallback": "La correcció amb IA no estava disponible per a aquesta entrada.",
       "stats": {
         "noPreviousWeek": "No hi ha cap setmana anterior per comparar",
