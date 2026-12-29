@@ -14,6 +14,7 @@ import java.net.UnknownHostException
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 import okhttp3.Call
@@ -170,6 +171,15 @@ internal class TranscriptionClient {
             })
         }
     }
+}
+
+internal fun prepareWhileRecording(worker: ExecutorService, endpoint: TranscriptionEndpoint?, cleanup: CleanupEndpoint?) {
+    runCatching {
+        val model = endpoint?.localModel
+        if (model != null) worker.submit { LocalWhisper.preload(model) }
+        endpoint?.uri?.takeIf { model == null }?.let(TranscriptionClient::warmUp)
+        cleanup?.uri?.let(CleanupClient::warmUp)
+    }.onFailure { Diagnostics.warn("speech", "could not prepare recognition", it) }
 }
 
 internal class SpeechConnectionDropped(cause: IOException) : IOException(cause.message, cause)
