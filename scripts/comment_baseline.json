@@ -163,7 +163,7 @@
   "apps/desktop/src/lib/utils/rtl.ts": 6,
   "apps/desktop/src/lib/utils/theme.ts": 8,
   "apps/desktop/src/main.tsx": 5,
-  "apps/desktop/src/overlay/RecordingOverlay.css": 31,
+  "apps/desktop/src/overlay/RecordingOverlay.css": 32,
   "apps/desktop/src/overlay/RecordingOverlay.tsx": 34,
   "apps/desktop/src/overlay/main.tsx": 4,
   "apps/desktop/src/stores/modelStore.ts": 11,

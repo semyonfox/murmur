@@ -432,8 +432,10 @@
 }
 
 .sspinner {
-    width: 13px;
-    height: 13px;
+    /* 16px with the border. an odd size lands on half a pixel in the 40px row
+     and wobbles as it turns */
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     border: 2px solid var(--s-hair);
     border-top-color: var(--s-accent);
