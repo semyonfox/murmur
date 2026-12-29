@@ -354,7 +354,7 @@ impl ShortcutAction for TranscribeAction {
         let mut recording_error: Option<String> = None;
         let recording_start_time = Instant::now();
         let audio_feedback = settings.audio_feedback;
-        match rm.try_start_recording(&binding_id, vad_policy, settings.audio_feedback) {
+        match rm.try_start_recording(&binding_id, vad_policy) {
             Ok(readiness) => {
                 self.sessions_by_binding
                     .lock()
@@ -396,22 +396,9 @@ impl ShortcutAction for TranscribeAction {
                         return;
                     }
 
-                    if cue_stays_out_of_microphone {
-                        // on headphones the microphone cannot hear the cue, so capture
-                        // opens now and words spoken over the cue are kept
-                        let Some(resumed) = rm_clone.resume_recording_after_feedback(generation)
-                        else {
-                            return;
-                        };
-                        if resumed.recv().is_err() {
-                            return;
-                        }
-                        debug!("Output is private; recording through the start cue");
-                        utils::emit_recording_ready(&app_clone);
-                        rm_clone.quiet_other_audio(generation);
-                        play_feedback_sound(&app_clone, SoundType::Start);
-                        return;
-                    }
+                    // capture is already running, so speech over the cue is kept
+                    debug!("Microphone is receiving samples; recording is ready");
+                    utils::emit_recording_ready(&app_clone);
 
                     // pausing media before the cue keeps the cue audible, a
                     // system mute would swallow it so that waits until after
@@ -420,29 +407,21 @@ impl ShortcutAction for TranscribeAction {
                     }
 
                     if audio_feedback {
-                        // warm the microphone without saving audio while the cue plays.
-                        // the wait is bounded: a Bluetooth output switching profile
-                        // can stall playback for seconds and must not hold capture
+                        let microphone_hears_cue = !cue_stays_out_of_microphone;
+                        if microphone_hears_cue {
+                            rm_clone.set_cue_audible(generation, true);
+                        }
+                        // bounded because a Bluetooth output switching profile
+                        // can stall playback for seconds
                         play_feedback_sound_bounded(
                             &app_clone,
                             SoundType::Start,
                             START_CUE_MAX_WAIT,
                         );
-                        std::thread::sleep(Duration::from_millis(60));
-                        let Some(resumed) = rm_clone.resume_recording_after_feedback(generation)
-                        else {
-                            return;
-                        };
-                        if resumed.recv().is_err() {
-                            return;
+                        if microphone_hears_cue {
+                            rm_clone.set_cue_audible(generation, false);
                         }
                     }
-
-                    if !rm_clone.is_recording_readiness_current(generation) {
-                        return;
-                    }
-                    debug!("Microphone is receiving samples; recording is ready");
-                    utils::emit_recording_ready(&app_clone);
 
                     if !cfg!(target_os = "linux") {
                         rm_clone.quiet_other_audio(generation);

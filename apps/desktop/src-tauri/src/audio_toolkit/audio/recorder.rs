@@ -30,9 +30,9 @@ enum Cmd {
         Instant,
         mpsc::Sender<()>,
         Option<WavWriter<std::io::BufWriter<std::fs::File>>>,
-        bool,
     ),
-    ResumeAfterFeedback(mpsc::Sender<()>),
+    /// The start cue began (true) or stopped (false) playing where the microphone hears it.
+    CueAudible(bool),
     Stop(mpsc::Sender<Result<CaptureOutput, String>>),
     Shutdown,
 }
@@ -53,6 +53,13 @@ enum CaptureTarget {
 }
 
 impl CaptureTarget {
+    fn samples(&self) -> usize {
+        match self {
+            Self::Memory(samples) => samples.len(),
+            Self::File { samples, .. } => *samples,
+        }
+    }
+
     fn append(&mut self, frame: &[f32]) {
         match self {
             Self::Memory(samples) => samples.extend_from_slice(frame),
@@ -115,6 +122,10 @@ const PAUSE_ACK_TIMEOUT: Duration = Duration::from_secs(2);
 /// real samples, but a muted or gated mic that only ever sends zeros must not
 /// hold the recording forever.
 const LIVE_AUDIO_WAIT_CAP: Duration = Duration::from_secs(3);
+
+/// VAD can take the start cue for a voice and keeps up to 450ms after it. A
+/// recording with less than this after the cue holds nothing but the cue.
+const MIN_KEPT_AFTER_CUE: usize = constants::WHISPER_SAMPLE_RATE as usize * 6 / 10;
 
 /// Atomics shared by the callback and consumer; audio uses a wait-free SPSC ring.
 /// The callback must remain allocation-, lock-, logging-, and blocking-free.
@@ -472,31 +483,20 @@ impl AudioRecorder {
     pub fn start(
         &self,
         vad_policy: VadPolicy,
-        suspend_for_feedback: bool,
     ) -> Result<mpsc::Receiver<()>, Box<dyn std::error::Error>> {
         let tx = self
             .cmd_tx
             .as_ref()
             .ok_or_else(|| Error::other("Recorder is not open"))?;
         let (ready_tx, ready_rx) = mpsc::channel();
-        tx.send(Cmd::Start(
-            vad_policy,
-            Instant::now(),
-            ready_tx,
-            None,
-            suspend_for_feedback,
-        ))?;
+        tx.send(Cmd::Start(vad_policy, Instant::now(), ready_tx, None))?;
         Ok(ready_rx)
     }
 
-    pub fn resume_after_feedback(&self) -> Result<mpsc::Receiver<()>, Box<dyn std::error::Error>> {
-        let tx = self
-            .cmd_tx
-            .as_ref()
-            .ok_or_else(|| Error::other("Recorder is not open"))?;
-        let (reply_tx, reply_rx) = mpsc::channel();
-        tx.send(Cmd::ResumeAfterFeedback(reply_tx))?;
-        Ok(reply_rx)
+    pub fn set_cue_audible(&self, audible: bool) {
+        if let Some(tx) = &self.cmd_tx {
+            let _ = tx.send(Cmd::CueAudible(audible));
+        }
     }
 
     pub fn start_to_file(
@@ -522,7 +522,6 @@ impl AudioRecorder {
             Instant::now(),
             ready_tx,
             Some(writer),
-            false,
         ))?;
         Ok(ready_rx)
     }
@@ -868,10 +867,11 @@ struct CaptureProcessor {
     /// Set once the stream delivers any non-zero sample. Stream-scoped, so a
     /// warm stream is ready immediately on the next recording.
     live_audio_seen: bool,
-    capture_suspended: bool,
 
     vad_policy: VadPolicy,
     target: Option<CaptureTarget>,
+    /// Samples kept when the audible start cue ended, `usize::MAX` while it plays.
+    cue_ended_at: Option<usize>,
     awaiting_first_captured_chunk: Option<Instant>,
     capture_ready_tx: Option<mpsc::Sender<()>>,
     ready_armed_at: Instant,
@@ -924,9 +924,9 @@ impl CaptureProcessor {
             max_drain_samples,
             first_chunk_logged: false,
             live_audio_seen: false,
-            capture_suspended: false,
             vad_policy: VadPolicy::Offline,
             target: None,
+            cue_ended_at: None,
             awaiting_first_captured_chunk: None,
             capture_ready_tx: None,
             ready_armed_at: stream_running_at,
@@ -941,13 +941,13 @@ impl CaptureProcessor {
         ready_tx: mpsc::Sender<()>,
         writer: Option<WavWriter<std::io::BufWriter<std::fs::File>>>,
     ) {
-        self.capture_suspended = false;
         self.awaiting_first_captured_chunk = Some(Instant::now());
         self.capture_ready_tx = Some(ready_tx);
         self.ready_armed_at = Instant::now();
         self.total_dropped_samples = 0;
         self.overrun_warning_logged = false;
         self.vad_policy = policy;
+        self.cue_ended_at = None;
         self.target = Some(match writer {
             Some(writer) => CaptureTarget::File {
                 writer,
@@ -966,6 +966,11 @@ impl CaptureProcessor {
                 detector.reset();
             }
         }
+    }
+
+    fn set_cue_audible(&mut self, audible: bool) {
+        let kept = self.target.as_ref().map_or(0, CaptureTarget::samples);
+        self.cue_ended_at = Some(if audible { usize::MAX } else { kept });
     }
 
     /// Drop a pending first-sample acknowledgement. If Stop was queued before
@@ -1004,12 +1009,6 @@ impl CaptureProcessor {
         }
 
         if disposition == ChunkDisposition::Discard {
-            return;
-        }
-
-        if self.capture_suspended {
-            // readiness probes the live microphone, but cue audio is never saved or streamed
-            self.signal_ready_once_live();
             return;
         }
 
@@ -1121,8 +1120,19 @@ impl CaptureProcessor {
                 self.total_dropped_samples
             );
         }
-        self.target
-            .take()
+        let target = self.target.take();
+        if let (Some(cue_ended_at), Some(CaptureTarget::Memory(samples))) =
+            (self.cue_ended_at, &target)
+        {
+            // without VAD everything is kept, so the length says nothing
+            if vad_policy != VadPolicy::Disabled
+                && samples.len().saturating_sub(cue_ended_at) < MIN_KEPT_AFTER_CUE
+            {
+                log::debug!("Nothing was said after the start cue; dropping the recording");
+                return Ok(CaptureOutput::Samples(Vec::new()));
+            }
+        }
+        target
             .map(CaptureTarget::finish)
             .unwrap_or_else(|| Ok(CaptureOutput::Samples(Vec::new())))
     }
@@ -1158,7 +1168,7 @@ fn run_consumer(
         loop {
             if let Some(cmd) = command.take() {
                 match cmd {
-                    Cmd::Start(policy, sent_at, ready_tx, writer, suspend_for_feedback) => {
+                    Cmd::Start(policy, sent_at, ready_tx, writer) => {
                         log::debug!(
                             "Cmd::Start processed {:?} after send; capture begins with {} samples",
                             sent_at.elapsed(),
@@ -1172,18 +1182,9 @@ fn run_consumer(
                         // was idle; only active-capture loss is relevant.
                         transport.overrun_samples.store(0, Ordering::Release);
                         processor.begin_recording(policy, ready_tx, writer);
-                        processor.capture_suspended = suspend_for_feedback;
                         recording = true;
                     }
-                    Cmd::ResumeAfterFeedback(reply_tx) => {
-                        if recording && processor.capture_suspended {
-                            // discard queued cue audio before opening the recording boundary
-                            let pending = sample_consumer.slots();
-                            let _ = drain_available_samples(&mut sample_consumer, pending, |_| {});
-                            processor.capture_suspended = false;
-                            let _ = reply_tx.send(());
-                        }
-                    }
+                    Cmd::CueAudible(audible) => processor.set_cue_audible(audible),
                     Cmd::Stop(reply_tx) => {
                         processor
                             .observe_overrun(transport.overrun_samples.swap(0, Ordering::AcqRel));

@@ -186,14 +186,13 @@ fn play_system_audio_file(_path: &Path) -> Result<(), String> {
 }
 
 /// Whether sound is playing somewhere the microphone cannot hear it, such as
-/// headphones or a headset. The start cue then needs no gap in the recording.
-/// Anything unknown counts as speakers, which keeps the cue out of the audio.
+/// headphones or a headset. Anything unknown counts as speakers.
 #[cfg(target_os = "linux")]
 pub fn output_is_private() -> bool {
     use std::process::Command;
 
-    // the answer gates the start of capture, so a sound server that does not
-    // reply is treated as speakers rather than waited for
+    // the cue waits for the answer, so a sound server that does not reply is
+    // treated as speakers
     const MAX_WAIT: Duration = Duration::from_millis(200);
 
     let (answer_tx, answer_rx) = mpsc::channel();
