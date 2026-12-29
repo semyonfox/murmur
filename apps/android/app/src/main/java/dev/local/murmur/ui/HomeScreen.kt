@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import dev.local.murmur.AnonymousTelemetry
 import dev.local.murmur.DictationStats
 import dev.local.murmur.LectureService
+import dev.local.murmur.LocalSpeechModels
 import dev.local.murmur.MurmurReadyService
 import dev.local.murmur.R
 import dev.local.murmur.TelemetryError
@@ -156,7 +157,12 @@ internal fun HomeScreen(
     val stats = remember(revision) { runCatching { model.history.stats() }.getOrNull() }
 
     ScreenScaffold(title = "Murmur") {
-        item(key = "status") { DictationCard(setup, voice, onRecognition = { navigate(Route.Page.RECOGNITION) }) }
+        item(key = "status") {
+            val pendingModel = LocalSpeechModels.catalog.firstOrNull { it.id == model.settings.localModelId }
+                ?.takeUnless { LocalSpeechModels.isInstalled(model.context, it) }
+            if (pendingModel != null) LocalModelSetup(model, pendingModel, onRecognition = { navigate(Route.Page.RECOGNITION) })
+            else DictationCard(setup, voice, onRecognition = { navigate(Route.Page.RECOGNITION) })
+        }
 
         val update = model.update
         if (update is UpdateState.Available || update is UpdateState.Ready) item(key = "update") {

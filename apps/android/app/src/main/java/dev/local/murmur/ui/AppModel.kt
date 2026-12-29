@@ -126,7 +126,7 @@ internal class AppModel(val context: Context) {
         val issue = recognitionIssue(forSavedAudio = false)
         return when {
             settings.useOnDeviceRecognition && onDeviceAvailable -> "Phone speech service"
-            settings.localModelId != null -> selectedLocalModel()?.let { "On this phone · ${it.label}" } ?: "Downloaded model unavailable"
+            settings.localModelId != null -> selectedLocalModel()?.let { "On this phone · ${it.label}" } ?: "On this phone · download a speech model"
             issue != null -> issue
             else -> "$speechHost · ${settings.model}"
         }

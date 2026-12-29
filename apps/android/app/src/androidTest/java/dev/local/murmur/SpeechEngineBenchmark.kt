@@ -46,16 +46,16 @@ class SpeechEngineBenchmark {
     fun mlKit() {
         MlKitSpeech.prewarm(LANGUAGE)
         val started = SystemClock.elapsedRealtime()
-        var ready = MlKitSpeech.cached(LANGUAGE)
+        var ready = MlKitSpeech.startLive(LANGUAGE)
         // the first run may download the model
         while (ready == null && !MlKitSpeech.isUnsupported(LANGUAGE) && SystemClock.elapsedRealtime() - started < 180_000) {
             Thread.sleep(250)
-            ready = MlKitSpeech.cached(LANGUAGE)
+            ready = MlKitSpeech.startLive(LANGUAGE)
         }
         assumeTrue("ml kit speech recognition is unavailable on this phone", ready != null)
         Log.i(TAG, "ml kit ready after ${SystemClock.elapsedRealtime() - started} ms (${ready!!.label})")
-        report(ready.label, List(TRIALS) {
-            val session = MlKitSpeech.LiveSession(ready)
+        report(ready.label, List(TRIALS) { index ->
+            val session = if (index == 0) ready else checkNotNull(MlKitSpeech.startLive(LANGUAGE))
             replay { buffer, count -> session.feed(buffer, count) }
             val stopped = SystemClock.elapsedRealtime()
             val text = session.finish()

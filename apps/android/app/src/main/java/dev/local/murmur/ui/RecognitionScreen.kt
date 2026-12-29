@@ -73,6 +73,7 @@ internal fun RecognitionScreen(model: AppModel, onBack: () -> Unit) {
     }
     val online = remember(revision) { !settings.useOnDeviceRecognition && settings.localModelId == null }
     var deleting by remember { mutableStateOf<DownloadableSpeechModel?>(null) }
+    var downloading by remember { mutableStateOf<DownloadableSpeechModel?>(null) }
 
     ScreenScaffold(title = "Recognition", onBack = onBack) {
         item { Hint("Choose where speech is turned into text. Local options keep audio on this phone, and Murmur never falls back to the cloud on its own.") }
@@ -96,7 +97,8 @@ internal fun RecognitionScreen(model: AppModel, onBack: () -> Unit) {
                 )
                 LocalSpeechModels.catalog.forEach { speechModel ->
                     GroupDivider()
-                    ModelRow(model, speechModel, downloadingId, revision, onDelete = { deleting = speechModel }, onChanged = { poll++ })
+                    ModelRow(model, speechModel, downloadingId, revision, onDelete = { deleting = speechModel },
+                        onDownload = { downloading = speechModel }, onChanged = { poll++ })
                 }
                 GroupDivider()
                 GroupItem(
@@ -136,6 +138,9 @@ internal fun RecognitionScreen(model: AppModel, onBack: () -> Unit) {
             onDismiss = { deleting = null },
         )
     }
+    downloading?.let { speechModel ->
+        ModelDownloadDialog(speechModel, onDismiss = { downloading = null }, onStarted = { poll++ })
+    }
 }
 
 @Composable
@@ -145,6 +150,7 @@ private fun ModelRow(
     downloadingId: String?,
     revision: Int,
     onDelete: () -> Unit,
+    onDownload: () -> Unit,
     onChanged: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -153,7 +159,7 @@ private fun ModelRow(
     val resumable = remember(revision) { File(LocalSpeechModels.file(context, speechModel).absolutePath + ".part").length() > 0 }
     val selected = model.settings.localModelId == speechModel.id
     val downloading = downloadingId == speechModel.id
-    val size = "${speechModel.bytes / 1_000_000} MB"
+    val size = speechModel.downloadSize
     GroupItem(
         speechModel.label,
         when {
@@ -175,10 +181,7 @@ private fun ModelRow(
                     }
                 }
                 installed -> IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Delete ${speechModel.label}") }
-                supported -> IconButton(onClick = {
-                    LocalSpeechModels.startDownload(context, speechModel)
-                    onChanged()
-                }, enabled = downloadingId == null) {
+                supported -> IconButton(onClick = onDownload, enabled = downloadingId == null) {
                     // the upload arrow flipped vertically reads as a download arrow
                     Icon(painterResource(R.drawable.ic_upload), contentDescription = "Download ${speechModel.label}",
                         modifier = Modifier.graphicsLayer(scaleY = -1f))

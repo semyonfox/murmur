@@ -25,6 +25,8 @@ internal data class DownloadableSpeechModel(
     val minimumRamGb: Int,
     val engine: SpeechEngine = SpeechEngine.WHISPER,
 ) {
+    val downloadSize: String get() = "${(bytes + 999_999) / 1_000_000} MB"
+    val storageNeeded: String get() = "${(bytes * 2 + 999_999) / 1_000_000} MB"
     val url: String get() = when (engine) {
         SpeechEngine.WHISPER -> "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-$id.bin"
         SpeechEngine.PARAKEET -> "https://huggingface.co/ggml-org/parakeet-GGUF/resolve/35156454d1a39de06863303dd209fd2bed6ee079/ggml-$id.bin"
@@ -69,6 +71,9 @@ internal object LocalSpeechModels {
         DownloadableSpeechModel("parakeet-tdt-0.6b-v3-q4_0", "Parakeet v3 · 356 MB", 355_615_679, "aa7fe2f5fb47d863ca23e8b1d490632d63a2599f515268b6d6bd656158dad45e", 3, SpeechEngine.PARAKEET),
         DownloadableSpeechModel("parakeet-tdt-0.6b-v3-q8_0", "Parakeet v3 · 669 MB", 668_757_119, "4d64e9e96c2792186d072fde0034df0ad670cf680a2f53069052ead827fd600e", 4, SpeechEngine.PARAKEET),
     )
+
+    // a small first download that fits the catalog's lowest supported RAM tier
+    val starter: DownloadableSpeechModel get() = catalog.first()
 
     fun engineOf(model: File): SpeechEngine =
         catalog.firstOrNull { it.id == model.name.removePrefix("ggml-").removeSuffix(".bin") }?.engine

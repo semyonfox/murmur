@@ -39,6 +39,17 @@ internal class AppSettings(context: Context) {
     private val preferences = context.getSharedPreferences("murmur", Context.MODE_PRIVATE)
 
     init {
+        // an old install may have used OpenRouter without saving any preferences
+        // package timestamps distinguish that update from a genuinely new install
+        if (!preferences.contains(RECOGNITION_INITIALIZED)) {
+            @Suppress("DEPRECATION")
+            val installed = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
+            val fresh = preferences.all.isEmpty() && installed.firstInstallTime == installed.lastUpdateTime
+            preferences.edit().apply {
+                if (fresh) putString(LOCAL_MODEL_ID, LocalSpeechModels.starter.id)
+                putBoolean(RECOGNITION_INITIALIZED, true)
+            }.commit()
+        }
         val speech = preferences.getString(API_KEY, null)
         val cleanup = preferences.getString(CLEANUP_KEY, null)
         val speechModel = preferences.getString(MODEL, null)
@@ -350,7 +361,10 @@ internal class AppSettings(context: Context) {
             .putFloat(BUBBLE_X, snapshot.getDouble("bubble_x_fraction").toFloat().coerceIn(0f, 1f))
             .putFloat(BUBBLE_Y, snapshot.getDouble("bubble_y_fraction").toFloat().coerceIn(0f, 1f))
             .putBoolean(ON_DEVICE_RECOGNITION, snapshot.getBoolean("on_device_recognition"))
-            .apply { snapshot.optString("local_model_id").takeIf { id -> LocalSpeechModels.catalog.any { it.id == id } }?.let { putString(LOCAL_MODEL_ID, it) } }
+            .apply {
+                val localId = snapshot.optString("local_model_id").takeIf { id -> LocalSpeechModels.catalog.any { it.id == id } }
+                if (localId == null) remove(LOCAL_MODEL_ID) else putString(LOCAL_MODEL_ID, localId)
+            }
             .putString(SPEECH_LANGUAGE, snapshot.optString("speech_language", "auto"))
             .putBoolean(TRANSLATE_TO_ENGLISH, snapshot.optBoolean("translate_to_english"))
             .putBoolean(REMOVE_FILLER_WORDS, snapshot.optBoolean("remove_filler_words", true))
@@ -436,6 +450,7 @@ internal class AppSettings(context: Context) {
         private const val BUBBLE_Y = "bubble_y_fraction"
         private const val ON_DEVICE_RECOGNITION = "on_device_recognition"
         private const val LOCAL_MODEL_ID = "local_model_id"
+        private const val RECOGNITION_INITIALIZED = "recognition_initialized"
         private const val SPEECH_LANGUAGE = "speech_language"
         private const val TRANSLATE_TO_ENGLISH = "translate_to_english"
         private const val REMOVE_FILLER_WORDS = "remove_filler_words"
