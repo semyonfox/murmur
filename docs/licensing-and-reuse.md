@@ -107,10 +107,10 @@ The Linux modifier guard in [linux_modifier_guard.rs](../apps/desktop/src-tauri/
 
 The landing page in [apps/site](../apps/site) bundles two fonts under the SIL Open Font License 1.1. Both are the unmodified Latin subsets served by Google Fonts, downloaded in December 2026, with their licence files beside them.
 
-| File                        | Source                                                                                                                                                | SHA-256                                                            |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `figtree-latin.woff2`       | [Figtree v9](https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DQ.woff2), [notice](../apps/site/fonts/Figtree-OFL.txt)                       | `4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd` |
-| `bagel-fat-one-latin.woff2` | [Bagel Fat One v2](https://fonts.gstatic.com/s/bagelfatone/v2/hYkPPucsQOr5dy02WmQr5Zkd4Blsvw.woff2), [notice](../apps/site/fonts/BagelFatOne-OFL.txt) | `115ac5b80f2bd487ab5d5af59dd374261b6e81d00eda8361dd70e671d5aa35e4` |
+| File                  | Source                                                                                                                            | SHA-256                                                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `figtree-latin.woff2` | [Figtree v9](https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DQ.woff2), [notice](../apps/site/fonts/Figtree-OFL.txt)   | `4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd` |
+| `anybody-latin.woff2` | [Anybody v13](https://fonts.gstatic.com/s/anybody/v13/VuJxdNvK2Ib2ppdWSKHdOQ.woff2), [notice](../apps/site/fonts/Anybody-OFL.txt) | `041c675622919a7a380210851ecb00be81458a886441dab13269e1339b492354` |
 
 ## Record each implementation import
 
