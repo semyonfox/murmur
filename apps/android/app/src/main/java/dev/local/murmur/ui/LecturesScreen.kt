@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -97,7 +96,7 @@ internal fun rememberLectureActions(model: AppModel, onRecording: () -> Unit, on
     }
 
     setupIssue?.let { issue ->
-        AlertDialog(
+        SheetDialog(
             onDismissRequest = { setupIssue = null },
             title = { Text("Set up lecture transcription") },
             text = { Text("$issue Lectures and imported audio need a downloaded model or a configured endpoint.") },

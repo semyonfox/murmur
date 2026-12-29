@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -156,7 +155,7 @@ internal fun LectureDetailScreen(model: AppModel, id: Long, onBack: () -> Unit, 
         actions = {
             IconButton(onClick = { renaming = true }) { Icon(Icons.Filled.Edit, contentDescription = "Rename") }
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More options") }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            SheetMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 val plain = LectureTranscript.plain(record.finalText.ifBlank { record.raw })
                 DropdownMenuItem(
                     text = { Text("Copy text") },
@@ -359,7 +358,7 @@ private fun SegmentRow(segment: TranscriptSegment, current: Boolean, onSeek: ((L
 @Composable
 private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var value by rememberSaveable { mutableStateOf(current) }
-    AlertDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text("Rename lecture") },
         text = { OutlinedTextField(value = value, onValueChange = { value = it }, singleLine = true, label = { Text("Title") }) },

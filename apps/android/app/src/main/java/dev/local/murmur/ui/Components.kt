@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -211,8 +210,7 @@ internal fun copyText(context: Context, label: String, text: String) {
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
 }
 
-// picks a recognition language from the list whisper handles well. a plain menu
-// rather than the exposed dropdown keeps clear of its changing anchor api
+// picks a recognition language from the list whisper handles well
 @Composable
 internal fun LanguagePicker(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
@@ -221,10 +219,9 @@ internal fun LanguagePicker(value: String, onChange: (String) -> Unit, modifier:
             Text(dev.local.murmur.SpeechLanguages.label(value), Modifier.weight(1f))
             Icon(androidx.compose.material.icons.Icons.Filled.ArrowDropDown, contentDescription = null)
         }
-        androidx.compose.material3.DropdownMenu(
+        SheetMenu(
             expanded = open,
             onDismissRequest = { open = false },
-            modifier = Modifier.heightIn(max = 360.dp),
         ) {
             dev.local.murmur.SpeechLanguages.options(value).forEach { code ->
                 androidx.compose.material3.DropdownMenuItem(

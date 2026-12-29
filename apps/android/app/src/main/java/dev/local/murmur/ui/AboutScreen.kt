@@ -7,9 +7,6 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -140,10 +137,10 @@ internal fun AboutScreen(model: AppModel, onBack: () -> Unit) {
     }
     if (licence) {
         val notice = remember { context.assets.open("licenses/whisper.cpp.txt").bufferedReader().use { it.readText() } }
-        AlertDialog(
+        SheetDialog(
             onDismissRequest = { licence = false },
             title = { Text("whisper.cpp licence") },
-            text = { Text(notice, Modifier.verticalScroll(rememberScrollState())) },
+            text = { Text(notice) },
             confirmButton = { TextButton(onClick = { licence = false }) { Text("Close") } },
         )
     }
