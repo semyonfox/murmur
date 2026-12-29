@@ -6,21 +6,15 @@
         <meta name="color-scheme" content="light dark" />
         <meta name="referrer" content="no-referrer" />
         <title>Murmur | Dictation for Linux and Android</title>
-        <meta name="description" content="Turn speech into text with local recognition and optional cleanup. Compare a fictional message with its original, then find it in sample history." />
+        <meta name="description" content="Murmur turns speech into text on Linux and Android, with local recognition and optional cleanup. The original stays in History." />
         <link rel="icon" href="mark.svg" type="image/svg+xml" />
         <link rel="stylesheet" href="site.css" />
-        <script defer src="demo.js"></script>
+        <script defer src="theme.js"></script>
     </head>
     <body>
         <a class="skip" href="#main">Skip to content</a>
         <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-            <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2.5"/><path d="M15.5 5.2A2.2 2.2 0 0 0 13.3 3H5.5A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16"/></symbol>
-            <symbol id="tick" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
-            <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
             <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-            <symbol id="bubble" viewBox="0 0 24 24"><path d="M20.5 11.6c0 4.7-3.8 8.4-8.6 8.4a9 9 0 0 1-4.1-1L3 20.5l1.5-4.7a8.6 8.6 0 1 1 16-4.2Z"/><path d="M8.2 11.6h.1m3.7 0h.1m3.7 0h.1"/></symbol>
-            <symbol id="note" viewBox="0 0 24 24"><path d="M7 3h10a3 3 0 0 1 3 3v9l-6 6H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm13 12h-4a2 2 0 0 0-2 2v4M8 8h8m-8 4h6"/></symbol>
-            <symbol id="mail" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m3.5 6.5 8.5 7 8.5-7"/></symbol>
             <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
         </svg>
 
@@ -34,7 +28,7 @@
                     </svg>
                 </a>
                 <nav aria-label="Main">
-                    <a href="#history">History demo</a>
+                    <a href="#history">History</a>
                     <a href="#how">How it works</a>
                     <a href="#privacy">Privacy</a>
                     <a class="small-get" href="#get">Get Murmur</a>
@@ -56,59 +50,51 @@
                             <span>Linux and Android</span>
                         </div>
                     </div>
-                    <section class="sample" id="demo" aria-label="Dictation demo">
-                        <div class="sample-top">
-                            <h2><svg class="icon" aria-hidden="true"><use id="kind" href="#bubble" /></svg><span id="sample-name">Sample message</span></h2>
-                            <div class="pager" hidden>
-                                <button class="icon-button" id="previous" aria-label="Previous sample"><svg class="icon back" aria-hidden="true"><use href="#arrow" /></svg></button>
-                                <span id="position">1 / 3</span>
-                                <button class="icon-button" id="next" aria-label="Next sample"><svg class="icon" aria-hidden="true"><use href="#arrow" /></svg></button>
-                            </div>
+                    <section class="pair" aria-label="A sample email before and after cleanup">
+                        <div>
+                            <h2>Original</h2>
+                            <p>hi Jo thanks for the map could you send the ferry times too</p>
                         </div>
-                        <svg class="wave" id="wave" aria-hidden="true" viewBox="0 0 420 60" preserveAspectRatio="none"></svg>
-                        <p class="transcript" id="transcript" aria-live="polite">Um, can we meet at the library on Thursday, sorry, Friday at six?</p>
-                        <div class="controls" hidden>
-                            <fieldset class="versions">
-                                <legend class="sr">Transcript version</legend>
-                                <label><input type="radio" name="version" value="raw" checked />Original</label>
-                                <label><input type="radio" name="version" value="cleaned" />Cleaned up</label>
-                            </fieldset>
-                            <button id="copy-sample" class="copy" type="button"><svg class="icon" aria-hidden="true"><use href="#copy" /></svg><span>Copy</span></button>
+                        <div>
+                            <h2>Cleaned up</h2>
+                            <p>Hi Jo,<br />Thanks for the map. Could you send the ferry times too?</p>
                         </div>
-                        <p id="feedback" role="status"></p>
-                        <p class="caption">Fictional text demo. No microphone or model runs.</p>
-                        <noscript>Enable JavaScript to compare versions and search the samples.</noscript>
                     </section>
                 </div>
-                <div class="coast" aria-hidden="true"></div>
+                <figure class="spoken wrap" role="img" aria-label="Speech becoming text. Murmur hears: Um, can we meet at the library on Thursday, sorry, Friday at six? Cleanup removes the words Um, Thursday and sorry.">
+                    <div aria-hidden="true">
+                        <del><svg viewBox="0 0 30 44" width="30" height="44"><path d="M3 15.5v13.0M9 11.8v20.4M15 7.6v28.8M21 11.4v21.2M27 16.0v12.0"/></svg>Um,</del>
+                        <span><svg viewBox="0 0 30 44" width="30" height="44"><path d="M3 14.9v14.2M9 5.399999999999999v33.2M15 3.8999999999999986v36.2M21 6.6v30.8M27 15.5v13.0"/></svg>can</span>
+                        <span><svg viewBox="0 0 18 44" width="18" height="44"><path d="M3 12.0v20.0M9 8.8v26.4M15 13.9v16.2"/></svg>we</span>
+                        <span><svg viewBox="0 0 42 44" width="42" height="44"><path d="M3 16.7v10.6M9 12.5v19.0M15 4.0v36.0M21 3.6000000000000014v36.8M27 5.0v34.0M33 8.8v26.4M39 16.5v11.0"/></svg>meet</span>
+                        <span><svg viewBox="0 0 18 44" width="18" height="44"><path d="M3 13.1v17.8M9 5.5v33.0M15 10.9v22.2"/></svg>at</span>
+                        <span><svg viewBox="0 0 30 44" width="30" height="44"><path d="M3 13.4v17.2M9 5.699999999999999v32.6M15 10.5v23.0M21 7.800000000000001v28.4M27 14.0v16.0"/></svg>the</span>
+                        <span><svg viewBox="0 0 78 44" width="78" height="44"><path d="M3 17.2v9.6M9 15.2v13.6M15 11.5v21.0M21 12.3v19.4M27 4.199999999999999v35.6M33 3.6000000000000014v36.8M39 6.199999999999999v31.6M45 8.8v26.4M51 4.399999999999999v35.2M57 8.8v26.4M63 9.1v25.8M69 12.6v18.8M75 17.2v9.6"/></svg>library</span>
+                        <span><svg viewBox="0 0 18 44" width="18" height="44"><path d="M3 12.6v18.8M9 5.800000000000001v32.4M15 12.5v19.0"/></svg>on</span>
+                        <del><svg viewBox="0 0 102 44" width="102" height="44"><path d="M3 18.0v8.0M9 15.6v12.8M15 11.3v21.4M21 13.7v16.6M27 12.7v18.6M33 7.199999999999999v29.6M39 9.3v25.4M45 6.5v31.0M51 6.9v30.2M57 8.3v27.4M63 3.0v38.0M69 10.7v22.6M75 10.0v24.0M81 12.8v18.4M87 12.2v19.6M93 15.7v12.6M99 17.7v8.6"/></svg>Thursday,</del>
+                        <del><svg viewBox="0 0 66 44" width="66" height="44"><path d="M3 16.5v11.0M9 14.0v16.0M15 10.0v24.0M21 5.0v34.0M27 10.7v22.6M33 10.8v22.4M39 9.5v25.0M45 6.199999999999999v31.6M51 9.6v24.8M57 14.4v15.2M63 17.1v9.8"/></svg>sorry,</del>
+                        <span><svg viewBox="0 0 66 44" width="66" height="44"><path d="M3 17.4v9.2M9 13.4v17.2M15 13.3v17.4M21 6.699999999999999v30.6M27 3.5v37.0M33 2.3999999999999986v39.2M39 5.0v34.0M45 4.600000000000001v34.8M51 13.5v17.0M57 14.1v15.8M63 16.1v11.8"/></svg>Friday</span>
+                        <span><svg viewBox="0 0 18 44" width="18" height="44"><path d="M3 10.7v22.6M9 7.5v29.0M15 9.9v24.2"/></svg>at</span>
+                        <span><svg viewBox="0 0 42 44" width="42" height="44"><path d="M3 15.4v13.2M9 8.7v26.6M15 9.5v25.0M21 9.6v24.8M27 8.2v27.6M33 13.0v18.0M39 16.0v12.0"/></svg>six?</span>
+                    </div>
+                    <figcaption aria-hidden="true">What you say, as text. Cleanup can drop the crossed-out words.</figcaption>
+                </figure>
             </main>
         </div>
 
         <section class="wrap split history" id="history" aria-labelledby="history-title">
             <div class="lead">
                 <h2 id="history-title">Find a lost line</h2>
-                <p>Missed a paste? Open History and copy the words you need. This preview adds search across the original and cleaned text.</p>
-                <p>Try <button id="example" hidden>“Thursday”</button><noscript>“Thursday”</noscript> to find the day you corrected mid-sentence.</p>
-                <p class="aside">Search is a preview here. The released apps already let you revisit retained text.</p>
+                <p>Missed a paste? Your words are still in History. Search covers the original as well as the cleaned text, so you can find a line by a word that cleanup took out.</p>
+                <p class="aside">Search is new and isn’t in a release yet. Released versions already keep your past text in History.</p>
             </div>
-            <div class="history-demo" hidden>
-                <label for="query">Search sample history</label>
-                <div class="field">
-                    <svg class="icon" aria-hidden="true"><use href="#search" /></svg>
-                    <input type="search" id="query" placeholder="Search either version" autocomplete="off" spellcheck="false" />
-                    <button id="clear" hidden>Clear</button>
-                </div>
-                <p id="matches" role="status"></p>
-                <ul id="results"></ul>
-                <template id="result">
-                    <li>
-                        <button class="result">
-                            <span class="result-label"></span>
-                            <span class="excerpt"></span>
-                            <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
-                        </button>
-                    </li>
-                </template>
+            <div class="found">
+                <p class="field"><svg class="icon" aria-hidden="true"><use href="#search" /></svg><span class="sr">Sample search for </span>Tuesday</p>
+                <ul>
+                    <li><span>Reminder (original)</span>Um, the dentist is on <mark>Tuesday</mark>, no, Wednesday at ten.</li>
+                    <li><span>Note (cleaned up)</span>Bring the blue notebook and a spare pencil for <mark>Tuesday</mark>’s sketch walk.</li>
+                </ul>
+                <p class="caption">All the examples on this page are made up.</p>
             </div>
         </section>
 
@@ -119,21 +105,21 @@
                     <p>Start in an empty note so you can check what lands before using Murmur in another app.</p>
                 </div>
                 <div class="steps">
-                    <details open>
-                        <summary>On Linux</summary>
+                    <section>
+                        <h3>On Linux</h3>
                         <p>In Models, download a local speech model or choose an endpoint. Allow microphone access. Focus your note, hold <kbd>Ctrl</kbd> + <kbd>Space</kbd>, speak and release. You can change the shortcut in Dictation.</p>
                         <p>If the words don’t appear, check History before trying again. Insertion depends on your desktop and the receiving app.</p>
-                    </details>
-                    <details>
-                        <summary>On Android</summary>
+                    </section>
+                    <section>
+                        <h3>On Android</h3>
                         <p>On Android 13 or later, choose a speech provider, allow microphone access and enable the accessibility bubble in Murmur. Tap the bubble beside a text field to start and again to finish.</p>
                         <p>An update can switch the bubble off. The Android release notes explain how to restore it.</p>
-                    </details>
-                    <details id="privacy">
-                        <summary>Where do my words go?</summary>
+                    </section>
+                    <section id="privacy">
+                        <h3>Where do my words go?</h3>
                         <p>For local dictation, use a downloaded model and leave cloud cleanup off. A remote speech endpoint receives audio. A remote cleanup provider receives text, even when recognition runs locally. Your provider may charge for either step.</p>
                         <p>On desktop, cleanup starts off. If it fails, you still have the raw transcript. By default, desktop History keeps recordings and text on this computer until you delete them or shorten retention.</p>
-                    </details>
+                    </section>
                 </div>
             </div>
         </section>
@@ -147,7 +133,6 @@
             <div class="releases">
                 <a href="https://github.com/semyonfox/murmur/releases">Linux <span>AppImage for x86-64</span><svg class="icon" aria-hidden="true"><use href="#external" /></svg></a>
                 <a href="https://github.com/semyonfox/murmur/releases">Android <span>APK</span><svg class="icon" aria-hidden="true"><use href="#external" /></svg></a>
-                <a class="to-top" href="#top">Back to the demo <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg></a>
             </div>
         </footer>
     </body>
