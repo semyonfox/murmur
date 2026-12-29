@@ -1,0 +1,82 @@
+# Murmur
+
+> Dictation for Linux and Android. Hold a key or tap a bubble, speak, and the text goes into the app you were typing in.
+
+Speech recognition can run on the device, on your own server or through an online service with your own key. Optional cleanup uses a text model you choose to remove filler and apply spoken corrections. It is off by default.
+
+## When to use it
+
+- You want to dictate into other apps on Linux or Android.
+- You want speech recognition to stay on the device.
+- You want the original words kept beside the cleaned-up text.
+- You want to record a lecture or import an audio file and get a transcript.
+
+## When not to use it
+
+- You need Windows, macOS or iOS. There are no downloads for them.
+- You need a package from a distribution or an app store. There is only an AppImage and an APK.
+- You can't grant microphone access. The Android bubble also needs an accessibility service.
+
+## Install
+
+There is no install package or account. Some [releases](https://github.com/semyonfox/murmur/releases) carry only one of the two files, so `releases/latest` may not have the one you need. That is why the versions below differ. Check the releases page for a newer version first.
+
+### Linux, x86-64
+
+Newest AppImage when this was written: version 0.1.30.
+
+```sh
+curl -LO https://github.com/semyonfox/murmur/releases/download/v0.1.30/Murmur-linux-x86_64.AppImage
+chmod +x Murmur-linux-x86_64.AppImage
+./Murmur-linux-x86_64.AppImage
+```
+
+1. In Models, download a speech model or add an online service.
+2. Click into an empty note, hold `Ctrl+Space` and talk. Let go to finish. `Escape` cancels.
+
+Version 0.1.28 has been run on CachyOS with Wayland. Other distributions haven't been tested. On Wayland, the shortcut needs permission to read the keyboard under `/dev/input`. The [Linux guide](https://github.com/semyonfox/murmur/blob/v0.1.30/apps/desktop/README.md) covers this.
+
+### Android
+
+Newest APK when this was written: [murmur-0.1.31.apk](https://github.com/semyonfox/murmur/releases/download/v0.1.31/murmur-0.1.31.apk). It installs on Android 8.0 or later. The voice bubble needs Android 13 or later.
+
+1. Download the APK on the phone and install it.
+2. In Recognition, download a model or add an online service.
+3. Allow the microphone, turn on the voice bubble, then tap it beside a text field.
+
+If Android blocks the bubble, open Android's settings for Murmur, open the ⋮ menu and choose Allow restricted settings. The [Android guide](https://github.com/semyonfox/murmur/blob/v0.1.31/apps/android/README.md) has every step.
+
+## Clean up the text
+
+On Linux, open Transcript cleanup, turn it on, pick a provider and choose a model. Ollama is preselected and keeps the text on your machine, but you have to install it and download a model yourself. On Android, use Settings, Transcript cleanup.
+
+Said: `Send it Tuesday, oh no, Thursday before lunch`
+Returned by Murmur 0.1.30 with `qwen/qwen3.7-flash`: `Send it Thursday before lunch`
+
+## What leaves the device
+
+- On-device speech model, cleanup off: no audio or text.
+- Online cleanup: the text and your saved words, not the audio.
+- Online speech service: the audio.
+
+Murmur does not switch to an online service by itself if a local model fails. On Android an online service is selected first and needs a key. Online services may charge for use.
+
+## What it changes on the machine
+
+- Linux: the AppImage is one file. Settings, history, recordings and downloaded models go in `~/.local/share/ie.semyon.murmur`. Keys go in the desktop's Secret Service, such as GNOME Keyring or KWallet. Murmur does not change keyboard permissions itself.
+- Android: everything stays in the app's private storage. The bubble is an accessibility service that you turn on.
+- History is kept until you delete it or set a time limit. On Linux that includes the recordings.
+
+## Undo it
+
+- Linux: quit Murmur and delete the AppImage. To remove its data too, delete `~/.local/share/ie.semyon.murmur`. That deletes all history and recordings, so ask the user first. Saved keys stay in the secret store under names starting `io.murmur.desktop`. If you gave your account access to `/dev/input`, take that back yourself.
+- Android: uninstall the app. That deletes its history too.
+
+## Links
+
+- [This page in Markdown](https://murmur.semyon.ie/index.md)
+- [Source](https://github.com/semyonfox/murmur)
+- [Releases](https://github.com/semyonfox/murmur/releases)
+- [Linux guide](https://github.com/semyonfox/murmur/blob/v0.1.30/apps/desktop/README.md)
+- [Android guide](https://github.com/semyonfox/murmur/blob/v0.1.31/apps/android/README.md)
+- [Licensing](https://github.com/semyonfox/murmur/blob/main/docs/licensing-and-reuse.md): the desktop app is a fork of Handy, which is MIT licensed. The repository has no licence of its own yet.

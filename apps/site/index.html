@@ -7,35 +7,67 @@
         <meta name="referrer" content="no-referrer" />
         <title>Murmur | Dictation for Linux and Android</title>
         <meta name="description" content="You talk, Murmur types. Dictation for Linux and Android that can cut the ums, keep the original and run on your own device." />
+        <link rel="canonical" href="https://murmur.semyon.ie/" />
+        <link rel="alternate" type="text/markdown" href="index.md" title="This page in Markdown" />
         <link rel="icon" href="mark.svg" type="image/svg+xml" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Murmur" />
+        <meta property="og:locale" content="en_GB" />
+        <meta property="og:url" content="https://murmur.semyon.ie/" />
+        <meta property="og:title" content="Murmur | Dictation for Linux and Android" />
+        <meta property="og:description" content="You talk, Murmur types. It can cut the ums, keep the original and run on your own device." />
+        <meta property="og:image" content="https://murmur.semyon.ie/card.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="A recording drawn as tape. The words Um and Thursday, sorry have been cut out, leaving Can we meet at the library on Friday at six?" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="stylesheet" href="site.css" />
+        <script src="page.js"></script>
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "SoftwareApplication",
+                "name": "Murmur",
+                "url": "https://murmur.semyon.ie/",
+                "description": "Dictation for Linux and Android. Speech recognition can run on the device, and optional cleanup with a text model you choose removes filler and applies spoken corrections.",
+                "applicationCategory": "UtilitiesApplication",
+                "operatingSystem": "Linux x86-64, Android 8.0 or later",
+                "downloadUrl": "https://github.com/semyonfox/murmur/releases",
+                "sameAs": "https://github.com/semyonfox/murmur",
+                "image": "https://murmur.semyon.ie/card.png",
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+            }
+        </script>
     </head>
     <body>
         <a class="skip" href="#main">Skip to content</a>
-        <div class="booth" id="top">
-            <header class="wrap">
-                <a class="brand" href="#top" aria-label="Murmur home">
-                    <svg viewBox="0 0 258 64" aria-hidden="true">
-                        <rect x="3" y="3" width="58" height="58" rx="18" fill="#183631" />
-                        <path d="M16 27v10m8-17v24m8-31v38m8-25v12m8-9v6" stroke="#8CE8C5" stroke-width="5.5" stroke-linecap="round"/>
-                        <path d="M76 45V27c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18m0-18c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18M113 22v14c0 6 3.2 9.5 8.5 9.5S130 42 130 36V22m0 14v9m13 0V22m0 12c0-8 4.2-13 12.5-13M168 45V27c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18m0-18c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18M205 22v14c0 6 3.2 9.5 8.5 9.5S222 42 222 36V22m0 14v9m13 0V22m0 12c0-8 4.2-13 12.5-13" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </a>
-                <nav aria-label="Main">
-                    <a href="#why">Why Murmur</a>
-                    <a href="#privacy">Privacy</a>
-                    <a href="#get">Get Murmur</a>
-                </nav>
-            </header>
-            <main id="main" class="wrap opening">
+        <header class="wrap" id="top">
+            <a class="brand" href="#top" aria-label="Murmur home">
+                <svg viewBox="0 0 258 64" aria-hidden="true">
+                    <rect x="3" y="3" width="58" height="58" rx="18" fill="#183631" />
+                    <path d="M16 27v10m8-17v24m8-31v38m8-25v12m8-9v6" stroke="#8CE8C5" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M76 45V27c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18m0-18c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18M113 22v14c0 6 3.2 9.5 8.5 9.5S130 42 130 36V22m0 14v9m13 0V22m0 12c0-8 4.2-13 12.5-13M168 45V27c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18m0-18c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18M205 22v14c0 6 3.2 9.5 8.5 9.5S222 42 222 36V22m0 14v9m13 0V22m0 12c0-8 4.2-13 12.5-13" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+            <nav aria-label="Main">
+                <a href="#why">Why Murmur</a>
+                <a href="#privacy">Privacy</a>
+                <a href="#get">Get Murmur</a>
+                <a href="https://github.com/semyonfox/murmur">GitHub</a>
+            </nav>
+</header>
+        <main id="main">
+        <div class="booth">
+            <div class="wrap opening">
                 <h1><span>You talk.</span> <span>Murmur types.</span> <span>The ums end up on the floor.</span></h1>
                 <div>
                     <p>Murmur is dictation for Linux and Android. Hold a key or tap a bubble, say what you mean, and the text lands in the app you were already typing in.</p>
-                    <a class="button" href="#get">Get Murmur</a>
+                    <p class="starts"><a class="button" href="#linux">Get it for Linux</a> <a class="button" href="#android">Get it for Android</a></p>
                 </div>
-            </main>
+            </div>
             <figure class="bench">
-                <div class="tape" role="img" aria-label="A recording drawn as tape. It said: Um, can we meet at the library on Thursday, sorry, Friday at six? The pieces saying Um and Thursday, sorry have been cut out and dropped on the floor.">
+                <div class="tape" role="img" aria-label="A recording drawn as tape. It said: Um, can we meet at the library on Thursday, sorry, Friday at six? The pieces saying Um and Thursday, sorry are cut out and drop on the floor.">
                     <i class="leader"></i>
                     <div class="piece" aria-hidden="true"><span><svg viewBox="0 0 36 48"><path d="M3 17v14M9 9v30M15 11v26M21 9v30M27 17v14M33 17v14"/></svg>Can</span> <span><svg viewBox="0 0 24 48"><path d="M3 17v14M9 6v36M15 7v34M21 14v20"/></svg>we</span> <span><svg viewBox="0 0 48 48"><path d="M3 21v6M9 11v26M15 8v32M21 12v24M27 4v40M33 10v28M39 10v28M45 18v12"/></svg>meet</span> <span><svg viewBox="0 0 24 48"><path d="M3 17v14M9 5v38M15 14v20M21 16v16"/></svg>at</span></div>
                     <div class="piece" aria-hidden="true"><span><svg viewBox="0 0 36 48"><path d="M3 18v12M9 16v16M15 8v32M21 7v34M27 13v22M33 19v10"/></svg>the</span> <span><svg viewBox="0 0 90 48"><path d="M3 22v4M9 18v12M15 13v22M21 15v18M27 10v28M33 9v30M39 12v24M45 9v30M51 9v30M57 4v40M63 6v36M69 11v26M75 13v22M81 19v10M87 22v4"/></svg>library</span> <span><svg viewBox="0 0 24 48"><path d="M3 16v16M9 8v32M15 10v28M21 14v20"/></svg>on</span></div>
@@ -47,6 +79,7 @@
                     <div class="piece cut"><span><svg viewBox="0 0 36 48"><path d="M3 18v12M9 15v18M15 11v26M21 11v26M27 13v22M33 18v12"/></svg>Um,</span></div>
                     <div class="piece cut"><span><svg viewBox="0 0 114 48"><path d="M3 21v6M9 19v10M15 15v18M21 11v26M27 11v26M33 7v34M39 4v40M45 2v44M51 13v22M57 2v44M63 10v28M69 5v38M75 5v38M81 8v32M87 18v12M93 14v20M99 16v16M105 20v8M111 22v4"/></svg>Thursday,</span> <span><svg viewBox="0 0 78 48"><path d="M3 22v4M9 16v16M15 11v26M21 14v20M27 6v36M33 11v26M39 11v26M45 6v36M51 8v32M57 12v24M63 15v18M69 16v16M75 21v6"/></svg>sorry,</span></div>
                 </div>
+                <svg class="blade" viewBox="0 0 60 104" aria-hidden="true"><path class="steel" d="M13 1h35v102H13L1 96V8z"/><path class="edge" d="M13 1v102L1 96V8z"/><path class="spine" d="M43 0h11a3 3 0 0 1 3 3v98a3 3 0 0 1-3 3H43z"/><path class="slot" d="M28 14a5 5 0 0 1 4 8v18a7 7 0 0 1 0 24v18a5 5 0 1 1-8 0V64a7 7 0 0 1 0-24V22a5 5 0 0 1 4-8z"/></svg>
                 <figcaption>
                     <p class="message">Can we meet at the library on Friday at six?</p>
                     <p>That’s cleanup at work. A text model you choose drops the filler and goes with your second thought. It’s off until you switch it on. All the dictation on this page is made up.</p>
@@ -85,16 +118,16 @@
                 <div class="takes">
                     <div class="take">
                         <h3>Change your mind out loud</h3>
-                        <p class="said"><span class="sr">You say: </span>Send it <del>Tuesday, oh no,</del> Thursday before lunch</p>
-                        <p class="message"><span class="sr">Murmur types: </span>Send it Thursday before lunch.</p>
+                        <p class="said"><span class="sr">You say: </span>Send it <del>Tuesday, oh no,</del> <span class="rest">Thursday before lunch</span></p>
+                        <p class="message"><span class="sr">Murmur types: </span>Send it Thursday before lunch</p>
                     </div>
                     <div class="take">
                         <h3>Spell a name as you go</h3>
-                        <p class="said"><span class="sr">You say: </span>Ask <del>Eefa, spelt</del> A-O-I-F-E about the van</p>
-                        <p class="message"><span class="sr">Murmur types: </span>Ask Aoife about the van.</p>
+                        <p class="said"><span class="sr">You say: </span>Ask <del>Eefa, spelt</del> <span class="rest">A-O-I-F-E about the van</span></p>
+                        <p class="message"><span class="sr">Murmur types: </span>Ask Aoife about the van</p>
                     </div>
                 </div>
-                <p class="small">Both need cleanup switched on. The result depends on the text model you choose for it.</p>
+                <p class="small">Both need cleanup switched on. The cleaned-up text on this page came from Murmur 0.1.30 with Qwen3.7 Flash. Other models can give different results.</p>
                 <ul class="more">
                     <li><h3>Your words, not a rewrite</h3><p>Cleanup is told to fix punctuation and slips and leave your phrasing alone. Five settings run from very casual to formal.</p></li>
                     <li><h3>It spells your names right</h3><p>Add the names, places and jargon you use, and Murmur uses your spelling when it hears them.</p></li>
@@ -109,8 +142,8 @@
                 <div class="deck"><i class="feed"></i><svg class="reels" viewBox="0 0 520 338" aria-hidden="true">
                     <defs><path id="hole" d="M-20-47A51 51 0 0 1 20-47L38-91A98 98 0 0 0-38-91Z"/></defs>
                     <path class="ribbon" d="M56 232 196 324H424L490 244"/><g class="posts"><circle cx="196" cy="318" r="9"/><circle cx="424" cy="318" r="9"/><rect x="284" y="300" width="56" height="34" rx="7"/></g>
-                    <g transform="translate(160 160)"><g class="reel"><circle class="pack" r="126"/><circle class="flange" r="150"/><g class="holes"><use href="#hole"/><use href="#hole" transform="rotate(120)"/><use href="#hole" transform="rotate(240)"/></g><circle class="hub" r="30"/><path class="spindle" d="M0-17V17M-15-9 15 9M-15 9 15-9"/></g></g>
-                    <g class="takeup" transform="translate(424 206) scale(.6)"><g class="reel"><circle class="flange" r="150"/><g class="holes"><use href="#hole"/><use href="#hole" transform="rotate(120)"/><use href="#hole" transform="rotate(240)"/></g><circle class="hub" r="30"/><path class="spindle" d="M0-17V17M-15-9 15 9M-15 9 15-9"/></g></g>
+                    <g transform="translate(160 160)"><g class="reel"><circle class="pack" r="126"/><circle class="flange" r="150"/><g class="holes"><use href="#hole"/><use href="#hole" transform="rotate(120)"/><use href="#hole" transform="rotate(240)"/></g><circle class="hub" r="30"/><path class="spindle" d="M0-17V17M-14.72-8.5 14.72 8.5M-14.72 8.5 14.72-8.5"/></g></g>
+                    <g class="takeup" transform="translate(424 206) scale(.6)"><g class="reel"><circle class="flange" r="150"/><g class="holes"><use href="#hole"/><use href="#hole" transform="rotate(120)"/><use href="#hole" transform="rotate(240)"/></g><circle class="hub" r="30"/><path class="spindle" d="M0-17V17M-14.72-8.5 14.72 8.5M-14.72 8.5 14.72-8.5"/></g></g>
                 </svg></div>
                 <div>
                     <h2 id="master-title">The master tape is kept</h2>
@@ -146,27 +179,39 @@
                 <h2 id="get-title">Get Murmur</h2>
                 <p class="intro">Both downloads are on the GitHub releases page. Some releases carry only one of them, so take the newest that lists your file.</p>
                 <div class="boxes">
-                    <article>
+                    <article id="linux">
                         <a class="box" href="https://github.com/semyonfox/murmur/releases"><i></i><span><strong>Linux</strong>AppImage for x86-64</span></a>
                         <ol>
-                            <li>Download <b>Murmur-linux-x86_64.AppImage</b>, make it executable and open it.</li>
+                            <li>Download <b>Murmur-linux-x86_64.AppImage</b>, then make it executable and open it.
+                                <div class="command"><code id="run">chmod +x Murmur-linux-x86_64.AppImage &amp;&amp; ./Murmur-linux-x86_64.AppImage</code><button type="button" data-copy="run" hidden>Copy<span class="sr"> the command</span></button></div></li>
                             <li>In Models, download a speech model or add an online service.</li>
                             <li>Click into an empty note, hold <kbd>Ctrl</kbd> <kbd>Space</kbd> and talk.</li>
                         </ol>
-                        <p class="small">Version 0.1.28 has been run on CachyOS with Wayland. Other distributions haven’t been tested yet.</p>
+                        <p class="small">Version 0.1.28 has been run on CachyOS with Wayland. Other distributions haven’t been tested yet. On Wayland, the shortcut needs permission to read your keyboard. The <a href="https://github.com/semyonfox/murmur/blob/v0.1.30/apps/desktop/README.md">Linux guide</a> explains it.</p>
                     </article>
-                    <article>
+                    <article id="android">
                         <a class="box" href="https://github.com/semyonfox/murmur/releases"><i></i><span><strong>Android</strong>APK. The bubble needs Android 13</span></a>
                         <ol>
                             <li>Download the file ending in <b>.apk</b> and install it.</li>
                             <li>In Recognition, download a model or add an online service.</li>
                             <li>Allow the microphone, turn on the voice bubble, then tap it beside a text field.</li>
                         </ol>
-                        <p class="small">Android may block the bubble at first. In Android’s settings for Murmur, open the ⋮ menu and choose Allow restricted settings.</p>
+                        <p class="small">Android may block the bubble at first. In Android’s settings for Murmur, open the ⋮ menu and choose Allow restricted settings. The <a href="https://github.com/semyonfox/murmur/blob/v0.1.31/apps/android/README.md">Android guide</a> has every step.</p>
                     </article>
                 </div>
-                <footer><p>There are no Windows, macOS or iOS downloads yet.</p><a href="https://github.com/semyonfox/murmur">Source on GitHub</a></footer>
+                <p class="small">There are no Windows, macOS or iOS downloads yet.</p>
             </div>
         </section>
+        </main>
+        <footer class="wrap">
+            <ul>
+                <li><a href="https://github.com/semyonfox/murmur">Source on GitHub</a></li>
+                <li><a href="https://github.com/semyonfox/murmur/releases">All releases</a></li>
+                <li><a href="https://github.com/semyonfox/murmur/blob/main/docs/licensing-and-reuse.md">Licensing</a></li>
+                <li><a href="llms.txt">For AI agents</a></li>
+                <li><a href="https://semyon.ie/projects">More projects</a></li>
+            </ul>
+            <p role="status" class="sr"></p>
+        </footer>
     </body>
 </html>
