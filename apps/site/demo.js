@@ -7,8 +7,8 @@ const samples = [
     {
         name: "Sample message",
         icon: "bubble",
-        transcription_text: "Um, can we meet by the lighthouse on Thursday, sorry, Friday at six?",
-        post_processed_text: "Can we meet by the lighthouse on Friday at six?",
+        transcription_text: "Um, can we meet at the library on Thursday, sorry, Friday at six?",
+        post_processed_text: "Can we meet at the library on Friday at six?",
     },
     {
         name: "Sample note",
