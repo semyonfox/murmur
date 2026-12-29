@@ -167,26 +167,28 @@ function cutHero() {
     addEventListener("scroll", discard, { passive: true });
 }
 
-function cutTake(said) {
-    const piece = said.querySelector("del");
-    const rest = said.querySelector(".rest");
-    const wide = piece.offsetWidth;
-    const from = { x: rest.offsetLeft - piece.offsetLeft - 4, y: rest.offsetTop + rest.offsetHeight / 2 - piece.offsetTop - piece.offsetHeight / 2 };
-    const path = fall(260, from, angleOf(piece));
-    const total = Math.max(path.at(-1)[0], 1000);
-    const animations = [
-        play(piece, [[0, path[0][1]], ...path, [total, {}]].filter(([at], i, all) => i === 0 || at > all[i - 1][0] || i === 1), total),
-        play(rest, [
-            [0, { translate: `${wide}px 0px` }],
-            [130, { translate: `${wide}px 0px` }],
-            [200, { translate: `${wide + 4}px 0px` }],
-            [520, { translate: `${wide + 4}px 0px`, easing: "cubic-bezier(.65, 0, .3, 1)" }],
-            [850, { translate: "-1.5px 0px" }],
-            [930, { translate: "0px 0px" }],
-            [total, { translate: "0px 0px" }],
-        ], total),
-        play(rest, [[0, { opacity: 0 }], [total - 90, { opacity: 0 }], [total, { opacity: 1 }]], total, { pseudoElement: "::before" }),
-    ];
+function spell(said) {
+    const holes = said.querySelectorAll("b");
+    const animations = [...document.querySelectorAll(".name b")].flatMap((tile, i) => {
+        const hole = holes[i].getBoundingClientRect();
+        const slot = tile.getBoundingClientRect();
+        const from = {
+            x: hole.left + hole.width / 2 - slot.left - slot.width / 2,
+            y: hole.top + hole.height / 2 - slot.top - slot.height / 2,
+        };
+        const start = 200 + i * 130;
+        const path = fall(start, from, angleOf(tile));
+        const total = path.at(-1)[0];
+        const { backgroundColor, color } = getComputedStyle(holes[i]);
+        const uncut = { backgroundColor: "#10211e", color: "#f6fcf9" };
+        const cut = { backgroundColor, color };
+        return [
+            play(tile, [[0, path[0][1]], ...path], total),
+            play(tile, [[0, { opacity: 0 }], [start, { opacity: 0 }], [start, { opacity: 1 }], [total, { opacity: 1 }]], total),
+            play(holes[i], [[0, uncut], [start, uncut], [start, cut], [total, cut]], total),
+            ...dye(tile, coloursOf(tile), start, total),
+        ];
+    });
     animations.forEach((animation) => animation.pause());
     const eye = new IntersectionObserver(
         ([entry]) => {
@@ -217,9 +219,8 @@ addEventListener("DOMContentLoaded", async () => {
     try {
         await Promise.race([document.fonts.load("700 1em Figtree"), new Promise((done) => setTimeout(done, 900))]);
         if (scrollY < 40) cutHero();
-        for (const said of document.querySelectorAll(".said")) {
-            if (said.getBoundingClientRect().top > innerHeight * 0.75) cutTake(said);
-        }
+        const said = document.querySelector(".said");
+        if (said.getBoundingClientRect().top > innerHeight * 0.75) spell(said);
     } finally {
         root.classList.remove("threading");
     }
