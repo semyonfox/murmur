@@ -217,7 +217,6 @@ h1 {
 .coast {
     position: relative;
     height: max(14rem, 25vw);
-    /* the drawing has about 2.4vw of sky above the lighthouse, a bigger overlap hides its roof behind the card */
     margin-top: -1vw;
     background: var(--art) 50% 100% / cover no-repeat;
     pointer-events: none;
@@ -322,7 +321,7 @@ kbd { font: inherit; font-weight: 600; }
     .sample-top { margin-right: -.6rem; }
     .controls { margin-top: 1.1rem; }
     .caption { margin-top: .9rem; padding-top: .8rem; font-size: .82rem; }
-    .coast { height: clamp(11rem, 42vw, 15rem); background-position: 79% bottom; }
+    .coast { height: clamp(11rem, 42vw, 15rem); background-position: 52% bottom; }
     .split { padding-block: 3.5rem; }
     .lead p:not(.aside) { font-size: 1.1rem; }
     .steps { margin-top: -.6rem; }
