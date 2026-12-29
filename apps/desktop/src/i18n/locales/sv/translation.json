@@ -913,6 +913,10 @@
       "showCleaned": "Visa korrigerad text",
       "showProcessed": "Visa bearbetad text",
       "showRaw": "Visa rå text",
+      "search": "Sök i ursprunglig och redigerad text",
+      "matches": "{{matches}} av {{loaded}} inlästa poster matchar.",
+      "noMatches": "Prova en kortare fras.",
+      "searchOlder": "Sök i äldre poster",
       "rawFallback": "Textkorrigering med AI var inte tillgänglig för den här posten.",
       "stats": {
         "noPreviousWeek": "Ingen tidigare vecka att jämföra med",

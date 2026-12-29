@@ -913,6 +913,10 @@
       "showCleaned": "显示润色后的文本",
       "showProcessed": "显示处理后的文本",
       "showRaw": "显示原始文本",
+      "search": "搜索原始文本和润色后的文本",
+      "matches": "已加载 {{loaded}} 条，其中 {{matches}} 条匹配。",
+      "noMatches": "请尝试更短的词组。",
+      "searchOlder": "搜索更早的记录",
       "rawFallback": "此条记录无法进行 AI 润色。",
       "stats": {
         "noPreviousWeek": "没有可比较的上一周",

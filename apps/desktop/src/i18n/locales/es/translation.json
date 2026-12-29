@@ -913,6 +913,10 @@
       "showCleaned": "Mostrar texto corregido",
       "showProcessed": "Mostrar texto procesado",
       "showRaw": "Mostrar texto original",
+      "search": "Buscar en el texto original y el corregido",
+      "matches": "Coincidencias en las entradas cargadas: {{matches}} de {{loaded}}.",
+      "noMatches": "Prueba con una frase más corta.",
+      "searchOlder": "Buscar en entradas anteriores",
       "rawFallback": "La corrección con IA no estaba disponible para esta entrada.",
       "stats": {
         "noPreviousWeek": "No hay semana anterior para comparar",

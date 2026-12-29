@@ -913,6 +913,10 @@
       "showCleaned": "Mostra il testo corretto",
       "showProcessed": "Mostra il testo elaborato",
       "showRaw": "Mostra il testo grezzo",
+      "search": "Cerca nel testo originale e corretto",
+      "matches": "Corrispondenze tra le voci caricate: {{matches}} su {{loaded}}.",
+      "noMatches": "Prova una frase più breve.",
+      "searchOlder": "Cerca nelle voci precedenti",
       "rawFallback": "La correzione con IA non era disponibile per questa voce.",
       "stats": {
         "noPreviousWeek": "Nessuna settimana precedente da confrontare",

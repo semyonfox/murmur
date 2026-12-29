@@ -157,6 +157,39 @@ test("history displays and copies each transcript form", async ({
   });
 });
 
+test("history can recover a raw phrase on an older page", async ({ page }) => {
+  const history = Array.from({ length: 31 }, (_, index) => ({
+    ...sampleHistory,
+    id: 31 - index,
+  }));
+  const older = history[30];
+  older.transcription_text = "meet on Thursday sorry Friday at six";
+  older.post_processed_text = "Meet on Friday at six.";
+  await installFixture(page, { history });
+  await openHistory(page);
+
+  const search = page.getByRole("searchbox");
+  await search.fill(" THURSDAY ");
+  await expect(page.getByText(/Try a shorter phrase/)).toBeVisible();
+  await page.getByRole("button", { name: "Search older entries" }).click();
+  await expect(page.getByText(older.transcription_text)).toBeVisible();
+  await page
+    .getByRole("button", { name: "Copy transcription to clipboard" })
+    .click();
+  await expect(page.getByText("Copied displayed transcript.")).toBeAttached();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    older.transcription_text,
+  );
+
+  await search.fill("six.");
+  await expect(page.getByText(older.post_processed_text)).toBeVisible();
+  await search.press("Escape");
+  await expect(search).toHaveValue("");
+  await expect(page.getByText(sampleHistory.post_processed_text!)).toHaveCount(
+    30,
+  );
+});
+
 test("history cancellation retains the entry and never invokes deletion", async ({
   page,
 }) => {

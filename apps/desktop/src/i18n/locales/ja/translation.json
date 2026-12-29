@@ -913,6 +913,10 @@
       "showCleaned": "修正後のテキストを表示",
       "showProcessed": "処理済みテキストを表示",
       "showRaw": "元のテキストを表示",
+      "search": "元のテキストと修正後のテキストを検索",
+      "matches": "読み込み済みの{{loaded}}件中{{matches}}件が一致しました。",
+      "noMatches": "短い語句で試してください。",
+      "searchOlder": "以前の履歴を検索",
       "rawFallback": "この項目では AI による文章修正を利用できませんでした。",
       "stats": {
         "noPreviousWeek": "比較できる前週がありません",

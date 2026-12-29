@@ -208,7 +208,7 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
               return null;
             case "get_active_lecture":
               return fixture.lectureStatus ?? { state: "idle" };
-            case "get_history_entries":
+            case "get_history_entries": {
               if (fixture.historyDelayMs)
                 await new Promise((resolve) =>
                   setTimeout(resolve, fixture.historyDelayMs),
@@ -217,7 +217,16 @@ export async function installFixture(page: Page, options: FixtureOptions = {}) {
                 throw "Synthetic history error";
               if (fixture.historyFailure === "thrown")
                 throw new Error("Synthetic history error");
-              return { entries: history, has_more: false };
+              const { cursor, limit } = args;
+              const remaining = history.filter(
+                (entry) => typeof cursor !== "number" || entry.id < cursor,
+              );
+              const entries =
+                typeof limit === "number"
+                  ? remaining.slice(0, limit)
+                  : remaining;
+              return { entries, has_more: entries.length < remaining.length };
+            }
             // plugin-dialog's ask() resolves to true when the reply matches its ok label
             case "plugin:dialog|message": {
               const [ok, cancel] = (

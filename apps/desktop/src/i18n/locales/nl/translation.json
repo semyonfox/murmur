@@ -913,6 +913,10 @@
       "showCleaned": "Gecorrigeerde tekst tonen",
       "showProcessed": "Verwerkte tekst tonen",
       "showRaw": "Ruwe tekst tonen",
+      "search": "Zoek in originele en bewerkte tekst",
+      "matches": "Overeenkomsten in geladen items: {{matches}} van {{loaded}}.",
+      "noMatches": "Probeer een kortere zoekterm.",
+      "searchOlder": "Zoek in oudere items",
       "rawFallback": "Tekstcorrectie met AI was niet beschikbaar voor dit item.",
       "stats": {
         "noPreviousWeek": "Geen vorige week om mee te vergelijken",

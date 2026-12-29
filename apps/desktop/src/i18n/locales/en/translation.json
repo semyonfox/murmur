@@ -913,6 +913,10 @@
       "showCleaned": "Show cleaned text",
       "showProcessed": "Show processed text",
       "showRaw": "Show raw text",
+      "search": "Search raw and cleaned text",
+      "matches": "Showing {{matches}} of {{loaded}} loaded entries.",
+      "noMatches": "Try a shorter phrase.",
+      "searchOlder": "Search older entries",
       "rawFallback": "AI cleanup was unavailable for this entry.",
       "stats": {
         "noPreviousWeek": "No previous week to compare",

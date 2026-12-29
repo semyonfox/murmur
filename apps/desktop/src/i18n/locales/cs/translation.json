@@ -913,6 +913,10 @@
       "showCleaned": "Zobrazit upravený text",
       "showProcessed": "Zobrazit zpracovaný text",
       "showRaw": "Zobrazit původní text",
+      "search": "Hledat v původním i upraveném textu",
+      "matches": "Shody v načtených záznamech: {{matches}} z {{loaded}}.",
+      "noMatches": "Zkuste kratší frázi.",
+      "searchOlder": "Hledat ve starších záznamech",
       "rawFallback": "Pro tuto položku nebyla dostupná úprava textu pomocí AI.",
       "stats": {
         "noPreviousWeek": "Žádný předchozí týden k porovnání",

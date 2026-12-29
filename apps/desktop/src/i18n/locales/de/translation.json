@@ -913,6 +913,10 @@
       "showCleaned": "Korrigierten Text anzeigen",
       "showProcessed": "Bearbeiteten Text anzeigen",
       "showRaw": "Rohtext anzeigen",
+      "search": "Original und bearbeiteten Text durchsuchen",
+      "matches": "Treffer in geladenen Einträgen: {{matches}} von {{loaded}}.",
+      "noMatches": "Versuche einen kürzeren Suchbegriff.",
+      "searchOlder": "Ältere Einträge durchsuchen",
       "rawFallback": "Für diesen Eintrag war die KI-Textkorrektur nicht verfügbar.",
       "stats": {
         "noPreviousWeek": "Keine Vorwoche zum Vergleich",
