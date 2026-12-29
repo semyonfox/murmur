@@ -288,7 +288,7 @@ class MurmurAccessibilityService : AccessibilityService() {
             mainHandler.removeCallbacks(refreshTimer)
             mainHandler.post(refreshTimer)
             syncBubble()
-            prepareWhileRecording(endpoint, cleanup)
+            prepareWhileRecording(worker, endpoint, cleanup)
         } catch (error: SecurityException) {
             Diagnostics.warn("bubble", "microphone access was denied", error)
             endTrace(recordingSession, SpanStatus.PERMISSION_DENIED, "microphone denied")
@@ -348,7 +348,7 @@ class MurmurAccessibilityService : AccessibilityService() {
             recognizer.start()
             mainHandler.post(refreshTimer)
             syncBubble()
-            prepareWhileRecording(null, cleanup)
+            prepareWhileRecording(worker, null, cleanup)
         } catch (error: Exception) {
             Diagnostics.warn("bubble", "on-device recognition could not start", error)
             endTrace(recordingSession, SpanStatus.UNAVAILABLE, "recognition unavailable")
@@ -411,7 +411,7 @@ class MurmurAccessibilityService : AccessibilityService() {
             mainHandler.removeCallbacks(refreshTimer)
             mainHandler.post(refreshTimer)
             syncBubble()
-            prepareWhileRecording(null, cleanup)
+            prepareWhileRecording(worker, null, cleanup)
         } catch (error: SecurityException) {
             speech.cancel()
             Diagnostics.warn("bubble", "microphone access was denied", error)
@@ -435,15 +435,6 @@ class MurmurAccessibilityService : AccessibilityService() {
         capture = null
         mainHandler.removeCallbacks(refreshTimer)
         return true
-    }
-
-    private fun prepareWhileRecording(endpoint: TranscriptionEndpoint?, cleanup: CleanupEndpoint?) {
-        runCatching {
-            val model = endpoint?.localModel
-            if (model != null) worker.submit { LocalWhisper.preload(model) }
-            endpoint?.uri?.takeIf { model == null }?.let(TranscriptionClient::warmUp)
-            cleanup?.uri?.let(CleanupClient::warmUp)
-        }.onFailure { Diagnostics.warn("bubble", "could not prepare dictation", it) }
     }
 
     private fun beginTranscription(

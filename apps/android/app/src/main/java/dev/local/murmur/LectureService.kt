@@ -153,6 +153,7 @@ internal class LectureService : Service() {
                 throw error
             }
             recordingJob = job
+            prepareWhileRecording(worker, endpoint, cleanup)
             mutable.update { it.copy(recordingId = id, recordedMs = 0L, paused = false, finishedRecordingId = 0L) }
             notifyCurrent()
         }.onFailure { error ->
