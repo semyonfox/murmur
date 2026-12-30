@@ -67,7 +67,7 @@ nav a:hover { text-decoration: underline; }
 .piece svg { display: block; height: 1.7em; overflow: visible; }
 .piece path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .tape .piece svg { color: var(--wave); }
-.join { --wide: .2em; flex: none; z-index: 3; width: calc(var(--slant) + var(--wide)); margin-inline: calc((var(--slant) + var(--wide)) / -2); background: #86c9b0; clip-path: polygon(var(--slant) 0, 100% 0, var(--wide) 100%, 0 100%); }
+.join { --wide: .2em; flex: none; z-index: 4; width: calc(var(--slant) + var(--wide)); margin-inline: calc((var(--slant) + var(--wide)) / -2); background: #86c9b0; clip-path: polygon(var(--slant) 0, 100% 0, var(--wide) 100%, 0 100%); }
 .second { visibility: hidden; }
 .cutting .second { visibility: visible; }
 .floor { display: grid; grid-template-columns: auto 1fr; height: 7.2em; }

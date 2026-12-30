@@ -73,7 +73,7 @@ function cutHero() {
     const blade = bench.querySelector(".blade");
     const [um, wrong] = bench.querySelectorAll(".cut");
     const [firstRun, lastRun] = bench.querySelectorAll(".run");
-    const [first, second] = bench.querySelectorAll(".join");
+    const [opening, first, second] = bench.querySelectorAll(".join");
     const [sentence, before] = [firstRun, lastRun].map((run) => run.querySelector(".piece"));
     const after = second.nextElementSibling;
     const oneRow = firstRun.offsetTop === lastRun.offsetTop;
@@ -98,8 +98,7 @@ function cutHero() {
         [shut2[1], { translate: `0px ${y}px` }],
         [length, { translate: `0px ${y}px` }],
     ];
-    if (oneRow) play(sentence, shift(gap1, 0), length);
-    else play(firstRun, shift(gap1, 0), length);
+    for (const part of [opening, sentence]) play(part, shift(gap1, 0), length);
     play(before, shift(carried, 0), length);
     play(first, shift(carried, 0), length);
     for (const part of [after, after.nextElementSibling, second]) play(part, shift(carried, gap2), length);
@@ -111,6 +110,7 @@ function cutHero() {
     const draw = (join, hidden, time) => play(join, [
         [0, hidden], [time + 60, hidden], [time + 190, strip(0, 1)], [length, strip(0, 1)],
     ], length);
+    draw(opening, strip(0, 0), snip);
     draw(first, strip(0, 0), down);
     draw(second, strip(1, 1), up);
 
