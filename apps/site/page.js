@@ -55,116 +55,168 @@ function coloursOf(piece) {
     return { backgroundColor, color, borderColor, boxShadow };
 }
 
-function dye(piece, colours, start, length) {
-    const paint = (element, tape, cut) => {
-        const done = Math.min(start + 140, length - 1);
-        return play(element, [[0, tape], [start, tape], [done, cut], [length, cut]], length);
-    };
+function dye(piece, tape, colours, start, length) {
+    const paint = (element, from, to) =>
+        play(element, [[0, from], [start, from], [Math.min(start + 160, length - 1), to], [length, to]], length);
     return [
-        paint(
-            piece,
-            { backgroundColor: "#10211e", color: "#f6fcf9", borderColor: "#2c4a43", boxShadow: "0 0 0 #0000" },
-            colours,
-        ),
-        ...[...piece.querySelectorAll("svg")].map((wave) => paint(wave, { color: "#8ce8c5" }, { color: colours.color })),
+        paint(piece, { backgroundColor: tape.backgroundColor, color: tape.color, borderColor: "#0000", boxShadow: "0 0 0 0 #0000" }, colours),
+        ...[...piece.querySelectorAll("svg")].map((wave) => paint(wave, { color: tape.wave }, { color: colours.color })),
     ];
 }
 
 function cutHero() {
+    const length = 3000;
+    const [touch, through, end] = [860, 1010, 1420];
+    const [open, shut] = [1660, 2020];
     const bench = document.querySelector(".bench");
-    const tape = bench.querySelector(".tape");
-    const join = tape.querySelector(".join");
     const blade = bench.querySelector(".blade");
-    const [um, wrong] = bench.querySelectorAll(".cut");
-    const parts = [...tape.children];
-    const left = parts.slice(0, parts.indexOf(join));
-    const right = parts.slice(parts.indexOf(join) + 1);
-    const box = tape.getBoundingClientRect();
-    const em = parseFloat(getComputedStyle(bench).fontSize);
-    const seam = right[0].getBoundingClientRect().left;
-    const first = left[1].getBoundingClientRect().left;
-    const wide = wrong.offsetWidth;
-    const start = Math.min(Math.max(seam - (wide - um.offsetWidth) / 2, 4), Math.max(4, innerWidth - wide - 8));
-    const away = seam - start;
-    const apart = wide - away - 1;
-    const length = 2300;
-    const slip = Math.max(2, em * 0.09);
-    const up = (piece) => tape.offsetTop - piece.offsetTop;
-    const close = { easing: "cubic-bezier(.65, 0, .3, 1)" };
-    const angle = angleOf(wrong);
+    const wrong = bench.querySelector(".cut + .cut");
+    const row = bench.querySelector(".run + .run");
+    const [first, second] = bench.querySelectorAll(".join");
+    const after = second.nextElementSibling;
+    const style = getComputedStyle(after);
+    const tape = { backgroundColor: style.backgroundColor, color: style.color, wave: getComputedStyle(after.querySelector("svg")).color };
+    const wide = wrong.offsetWidth - 2;
+    const seam = after.getBoundingClientRect().left - bench.getBoundingClientRect().left;
+    const ease = "cubic-bezier(.65, 0, .3, 1)";
+    const glide = (t) => t * t * (3 - 2 * t);
 
-    const slide = (from, shut, base = 0, y = 0) => {
-        const at = (px) => ({ translate: `${base + px}px ${y}px` });
-        const sign = Math.sign(from) || -1;
-        return [
-            [0, at(from)],
-            [sign < 0 ? 760 : 1120, at(from)],
-            [sign < 0 ? 830 : 1190, at(from + sign * slip)],
-            [1480, { ...at(from + sign * slip), ...close }],
-            [shut, at(-sign * 1.5)],
-            [shut + 90, at(0)],
-            [length, at(0)],
-        ];
-    };
-    for (const part of left) play(part, slide(-away, 1840), length);
-    for (const part of right) play(part, slide(apart, 1840), length);
+    for (const part of [after, after.nextElementSibling]) {
+        play(part, [
+            [0, { translate: `${wide}px` }],
+            [open, { translate: `${wide}px`, easing: ease }],
+            [shut, { translate: "0px" }],
+            [length, { translate: "0px" }],
+        ], length);
+    }
 
-    const inTape = { x: start - wrong.offsetLeft, y: up(wrong) };
-    const drop = fall(1190, inTape, angle);
-    play(wrong, [[0, drop[0][1]], ...drop, [length, { translate: "0px 0px", rotate: `${angle}deg` }]], length);
-    dye(wrong, coloursOf(wrong), 260, length);
-
-    play(join, [
-        [0, { opacity: 0, translate: "0px -1.6em", scale: "1.3" }],
-        [1860, { opacity: 0, translate: "0px -1.6em", scale: "1.3", easing: "ease-in" }],
-        [2040, { opacity: 1, translate: "0px 0px", scale: "1" }],
-        [length, { opacity: 1, translate: "0px 0px", scale: "1" }],
+    const drawn = [
+        [0, { clipPath: "inset(0 0 100% 0)" }],
+        [touch, { clipPath: "inset(0 0 100% 0)" }],
+        [through, { clipPath: "inset(0 0 0% 0)" }],
+        [length, { clipPath: "inset(0 0 0% 0)" }],
+    ];
+    const along = [];
+    for (let step = 0; step <= 10; step += 1) {
+        along.push([through + (end - through) * (step / 10), wide * glide(step / 10)]);
+    }
+    play(first, drawn, length);
+    play(second, drawn, length);
+    play(second, [
+        [0, { translate: "0px" }],
+        ...along.map(([time, x]) => [time, { translate: `${x}px` }]),
+        [open, { translate: `${wide}px`, easing: ease }],
+        [shut, { translate: "0px" }],
+        [length, { translate: "0px" }],
     ], length);
+
+    const from = { x: seam - wrong.offsetLeft, y: row.offsetTop - wrong.offsetTop + bench.querySelector(".tape").offsetTop };
+    const angle = angleOf(wrong);
+    const path = fall(end, from, angle);
+    play(wrong, [[0, path[0][1]], ...path, [length, { translate: "0px 0px", rotate: `${angle}deg` }]], length);
+    for (const word of wrong.querySelectorAll("span")) {
+        play(word, [[0, { textDecorationColor: "#0000" }], [end, { textDecorationColor: "#0000" }], [end + 200, { textDecorationColor: tape.wave }]], end + 200);
+    }
+    dye(wrong, tape, coloursOf(wrong), end, length);
 
     root.classList.add("cutting");
     const tall = blade.getBoundingClientRect().height;
-    const through = box.height - tall * 0.42;
-    const edge = start - bench.getBoundingClientRect().left;
-    const spot = (px, y, opacity, easing = "linear") => ({ translate: `${px}px ${y}px`, rotate: "4deg", opacity, easing });
+    const above = row.offsetTop - tall * 1.05;
+    const level = row.offsetTop + row.offsetHeight - tall * 0.82;
+    const spot = (x, y, lean, easing = "linear", opacity = 1) => ({ translate: `${seam + x}px ${y}px`, rotate: `${lean}deg`, opacity, easing });
     const visit = play(blade, [
-        [0, spot(edge, -tall * 1.3, 0)],
-        [440, spot(edge, -tall * 1.3, 0, "ease-out")],
-        [560, spot(edge, -tall, 1, "cubic-bezier(.6, 0, .9, .6)")],
-        [780, spot(edge, through, 1, "ease-in-out")],
-        [960, spot(edge + wide, through, 1, "cubic-bezier(.6, 0, .9, .6)")],
-        [1140, spot(edge + wide, -tall, 1, "ease-out")],
-        [1260, spot(edge + wide, -tall * 1.3, 0)],
-        [length, spot(edge + wide, -tall * 1.3, 0)],
+        [0, spot(0, above - tall * 0.3, 8, "linear", 0)],
+        [460, spot(0, above - tall * 0.3, 8, "ease-out", 0)],
+        [620, spot(0, above, 8, "ease-in-out")],
+        [760, spot(0, above - tall * 0.12, 11, "cubic-bezier(.6, 0, .9, .7)")],
+        [through, spot(0, level, 3)],
+        ...along.slice(1).map(([time, x], i) => [time, spot(x, level + tall * 0.12 * ((i + 1) / 10) ** 2, 3 - 9 * ((i + 1) / 10))]),
+        [end + 220, spot(wide + tall * 0.35, level + tall * 0.75, -16, "linear", 0)],
+        [length, spot(wide + tall * 0.35, level + tall * 0.75, -16, "linear", 0)],
     ], length);
     visit.finished.then(() => root.classList.remove("cutting"), () => {});
 
-    const fits = first - um.offsetWidth > -2;
-    const spare = { x: fits ? first - um.offsetWidth - um.offsetLeft + 1 : 0, y: up(um) };
-    const tucked = fits ? {} : { scale: "0.9" };
-    um.style.zIndex = fits ? "" : "0";
-    const umColours = coloursOf(um);
-    const held = [
-        play(um, slide(fits ? -away : 0, 1840, spare.x, spare.y).map(([at, frame]) => [at, { ...frame, ...tucked, rotate: "0deg" }]), length, { fill: "both" }),
-        ...dye(um, umColours, 1, 1000),
-    ];
-    held.slice(1).forEach((animation) => animation.pause());
+    play(bench.querySelector(".message"), [
+        [0, { opacity: 0 }], [shut + 60, { opacity: 0 }], [shut + 300, { opacity: 1 }], [length, { opacity: 1 }],
+    ], length);
+}
 
-    let loose = false;
-    const discard = async () => {
-        if (loose || settled || scrollY < 12) return;
-        loose = true;
-        removeEventListener("scroll", discard);
-        await visit.finished.catch(() => {});
-        if (settled) return;
-        const path = fall(170, spare, angleOf(um) || -11);
-        const total = path.at(-1)[0];
-        const landing = [play(um, [[0, path[0][1]], ...path], total, { fill: "both" }), ...dye(um, umColours, 0, total)];
-        held.forEach((animation) => animation.cancel());
-        await landing[0].finished.catch(() => {});
-        landing[0].cancel();
-        um.style.zIndex = "";
+function looseWords() {
+    const tape = document.querySelector(".tape");
+    const pieces = [...document.querySelectorAll(".cut")].map((element) => ({ element, gone: false, motion: null, frame: 0 }));
+    const ledge = 14;
+
+    const measure = () => {
+        for (const piece of pieces) {
+            piece.y = 0;
+            for (let part = piece.element; part; part = part.offsetParent) piece.y += part.offsetTop;
+        }
     };
-    addEventListener("scroll", discard, { passive: true });
+
+    const reset = (piece) => {
+        cancelAnimationFrame(piece.frame);
+        piece.motion?.cancel();
+        piece.motion = null;
+        piece.element.removeAttribute("style");
+    };
+
+    const tip = (piece, turn, wait) => {
+        const { element, y } = piece;
+        if (scrollY > y + innerHeight / 2) {
+            element.style.visibility = "hidden";
+            return;
+        }
+        const angle = angleOf(element);
+        const size = Math.max(element.offsetWidth, element.offsetHeight);
+        const top = Math.max(y - scrollY, ledge);
+        let begun = 0;
+        const step = (now) => {
+            begun ||= now;
+            const t = Math.max(0, now - begun - wait) / 1000;
+            const tilt = Math.min(1, t / 0.17);
+            const drop = Math.max(0, t - 0.12);
+            const at = top + 7 * tilt * tilt + 1700 * drop * drop;
+            if (at > innerHeight + size) {
+                element.removeAttribute("style");
+                element.style.visibility = "hidden";
+                return;
+            }
+            element.style.translate = `${turn * (5 * tilt + 36 * drop)}px ${at + scrollY - y}px`;
+            element.style.rotate = `${angle + turn * (13 * tilt * tilt + 115 * drop)}deg`;
+            piece.frame = requestAnimationFrame(step);
+        };
+        piece.frame = requestAnimationFrame(step);
+    };
+
+    const back = (piece, wait) => {
+        const above = tape.getBoundingClientRect().top + scrollY - piece.y;
+        const path = fall(wait, { x: 0, y: above }, angleOf(piece.element));
+        piece.motion = play(piece.element, [[0, path[0][1]], ...path], path.at(-1)[0]);
+    };
+
+    const check = () => {
+        if (settled || root.classList.contains("cutting")) return;
+        pieces.forEach((piece, i) => {
+            const gone = scrollY + ledge - piece.y > (piece.gone ? -50 : 0);
+            if (gone === piece.gone) return;
+            piece.gone = gone;
+            reset(piece);
+            if (gone) tip(piece, i ? 1 : -1, i * 90);
+            else back(piece, i * 90);
+        });
+    };
+
+    measure();
+    document.fonts.ready.then(measure);
+    addEventListener("resize", measure);
+    addEventListener("scroll", check, { passive: true });
+    new MutationObserver(check).observe(root, { attributeFilter: ["class"] });
+    return () => {
+        for (const piece of pieces) {
+            reset(piece);
+            piece.gone = false;
+        }
+    };
 }
 
 function spell(said) {
@@ -179,14 +231,15 @@ function spell(said) {
         const start = 200 + i * 130;
         const path = fall(start, from, angleOf(tile));
         const total = path.at(-1)[0];
-        const { backgroundColor, color } = getComputedStyle(holes[i]);
-        const uncut = { backgroundColor: "#10211e", color: "#f6fcf9" };
-        const cut = { backgroundColor, color };
+        const { backgroundColor, color, boxShadow } = getComputedStyle(holes[i]);
+        const strip = getComputedStyle(said);
+        const uncut = { backgroundColor: strip.backgroundColor, color: strip.color, boxShadow: "inset 0 0 0 1px #0000" };
+        const cut = { backgroundColor, color, boxShadow };
         return [
             play(tile, [[0, path[0][1]], ...path], total),
             play(tile, [[0, { opacity: 0 }], [start, { opacity: 0 }], [start, { opacity: 1 }], [total, { opacity: 1 }]], total),
             play(holes[i], [[0, uncut], [start, uncut], [start, cut], [total, cut]], total),
-            ...dye(tile, coloursOf(tile), start, total),
+            ...dye(tile, { backgroundColor: strip.backgroundColor, color: strip.color }, coloursOf(tile), start, total),
         ];
     });
     animations.forEach((animation) => animation.pause());
@@ -202,7 +255,7 @@ function spell(said) {
 }
 
 addEventListener("DOMContentLoaded", async () => {
-    const status = document.querySelector("[role=status]");
+    const status = document.querySelector("footer [role=status]");
     for (const button of document.querySelectorAll("[data-copy]")) {
         button.hidden = !navigator.clipboard;
         button.addEventListener("click", async () => {
@@ -216,6 +269,15 @@ addEventListener("DOMContentLoaded", async () => {
         });
     }
     if (!moves) return;
+    const pickUp = looseWords();
+    const again = document.querySelector(".again");
+    again.hidden = false;
+    again.addEventListener("click", () => {
+        for (const animation of [...running]) if (animation.playState === "running") animation.finish();
+        pickUp();
+        cutHero();
+        document.querySelector(".tape").scrollIntoView({ block: "nearest" });
+    });
     try {
         await Promise.race([document.fonts.load("700 1em Figtree"), new Promise((done) => setTimeout(done, 900))]);
         if (scrollY < 40) cutHero();
@@ -225,7 +287,11 @@ addEventListener("DOMContentLoaded", async () => {
         root.classList.remove("threading");
     }
     const width = innerWidth;
-    addEventListener("resize", () => innerWidth !== width && finishAll());
-    addEventListener("beforeprint", finishAll);
-    still.addEventListener("change", finishAll);
+    const stop = () => {
+        finishAll();
+        pickUp();
+    };
+    addEventListener("resize", () => innerWidth !== width && stop());
+    addEventListener("beforeprint", stop);
+    still.addEventListener("change", stop);
 });
