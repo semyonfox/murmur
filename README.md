@@ -64,7 +64,29 @@ Detailed audits cover [core repositories](docs/research/core-repositories.md), [
 
 The mobile approach uses a Swift iOS recorder and keyboard extension, plus a Kotlin Android app. The [Android prototype](apps/android/README.md) has a compact dictation bubble beside the user's existing keyboard on Android 13+. It offers a configured speech endpoint, the phone's installed on-device recogniser, or a selectable downloaded Whisper or Parakeet model. The downloaded model also transcribes recorded lectures and imported audio. Optional separate transcript cleanup has provider presets, model discovery, filler removal, custom instructions and five formality levels. Android also has a preferred-spelling dictionary, text history, retained-history word and pace statistics, and optional device noise suppression. Lecture audio stays on the phone for retry and sharing. It defaults to [OpenRouter Whisper Large V3 Turbo](https://openrouter.ai/openai/whisper-large-v3-turbo/api) for hosted STT. Stats shows OpenRouter key usage. After the Android app updates itself, Android can turn the voice bubble off. To bring it back, open Settings, Apps, Murmur, tap the three-dot menu, choose "Allow restricted settings", then switch Murmur voice bubble on again in Accessibility. Embedded cleanup and a per-dictation cost ledger remain future work, and the new paths need physical-device testing. The [Android design and checks](docs/android.md) track those gaps. The proposed managed service would let customers use hosted transcription and cleanup without supplying keys, with usage accounting and spending controls. The iOS client and service do not exist yet.
 
-The [landing page](apps/site/index.html) is plain HTML and CSS with no build step. A small script cuts the tape when it opens, drops the cut words off the page as you scroll, puts the spelt-out letters into place and copies the Linux command. The two download addresses are the `box` links in the Get Murmur section. When its wording changes, change `index.md` and `llms.txt` beside it too. It follows the browser's light or dark setting. Open the file in a browser to see it.
+The [landing page](apps/site/index.html) is plain HTML and CSS with no build step. A small script cuts the tape when it opens, drops the cut words off the page as you scroll, puts the spelt-out letters into place and copies the Linux command. The two GitHub addresses are the `box` links in the Get Murmur section. When its wording changes, change `index.md` and `llms.txt` beside it too. It follows the browser's light or dark setting. Open the file in a browser to see it.
+
+### After each release
+
+The landing page also links to a copy of each file on `fileshare.semyon.ie`. A share doesn't follow new releases, so put the new file in the same share, which keeps the link:
+
+| File | Share |
+| --- | --- |
+| `Murmur-linux-x86_64.AppImage` | `share-DF_NA9GWSNL1w-WgLkSsZrOn` |
+| `murmur-<version>.apk` | `share-doWisAOqD5HCwDyaSlAXkNlK` |
+
+1. Download the published file from the GitHub release. Don't use a local build, because it can differ from the release.
+2. In `~/server-stacks` on the server, run this with a title such as "Murmur 0.1.30 for Linux":
+
+   ```sh
+   python3 fileshare/publish-file.py --expires-days 36500 --replace-share <share> --title "<title>" <file>
+   ```
+
+   Always pass `--expires-days`, because the default is 7 days.
+3. Download it again from the page's link and compare its SHA-256 with the one on the GitHub release.
+4. Change the version beside the link in `index.html`, and in `index.md` and `llms.txt`.
+
+Two older Murmur shares hold test builds. Leave those alone.
 
 ## Research workspace
 

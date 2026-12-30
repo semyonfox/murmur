@@ -65,79 +65,117 @@ function dye(piece, tape, colours, start, length) {
 }
 
 function cutHero() {
-    const length = 3000;
-    const [touch, through, end] = [860, 1010, 1420];
-    const [open, shut] = [1660, 2020];
+    const length = 3400;
+    const [snip, down, up] = [700, 1500, 2080];
+    const [shut1, shut2] = [[960, 1260], [2440, 2780]];
     const bench = document.querySelector(".bench");
+    const row = (run) => ({ top: run.offsetTop + bench.querySelector(".tape").offsetTop, tall: run.offsetHeight });
     const blade = bench.querySelector(".blade");
-    const wrong = bench.querySelector(".cut + .cut");
-    const row = bench.querySelector(".run + .run");
-    const [first, second] = bench.querySelectorAll(".join");
+    const [um, wrong] = bench.querySelectorAll(".cut");
+    const [firstRun, lastRun] = bench.querySelectorAll(".run");
+    const [opening, first, second] = bench.querySelectorAll(".join");
+    const [sentence, before] = [firstRun, lastRun].map((run) => run.querySelector(".piece"));
     const after = second.nextElementSibling;
+    const oneRow = firstRun.offsetTop === lastRun.offsetTop;
+    const slant = parseFloat(getComputedStyle(after).marginLeft) * -2;
+    const line = first.offsetWidth - slant;
+    const left = bench.getBoundingClientRect().left;
+    const middle = (join) => join.getBoundingClientRect().left - left + join.offsetWidth / 2;
+    const start = bench.querySelector(".tape").offsetLeft;
+    const seam = middle(first);
     const style = getComputedStyle(after);
     const tape = { backgroundColor: style.backgroundColor, color: style.color, wave: getComputedStyle(after.querySelector("svg")).color };
-    const wide = wrong.offsetWidth - 2;
-    const seam = after.getBoundingClientRect().left - bench.getBoundingClientRect().left;
+    const gap1 = um.offsetWidth - slant / 2 - 2;
+    const gap2 = wrong.offsetWidth - slant - 3;
+    const carried = oneRow ? gap1 : 0;
     const ease = "cubic-bezier(.65, 0, .3, 1)";
-    const glide = (t) => t * t * (3 - 2 * t);
 
-    for (const part of [after, after.nextElementSibling]) {
-        play(part, [
-            [0, { translate: `${wide}px` }],
-            [open, { translate: `${wide}px`, easing: ease }],
-            [shut, { translate: "0px" }],
-            [length, { translate: "0px" }],
-        ], length);
-    }
-
-    const drawn = [
-        [0, { clipPath: "inset(0 0 100% 0)" }],
-        [touch, { clipPath: "inset(0 0 100% 0)" }],
-        [through, { clipPath: "inset(0 0 0% 0)" }],
-        [length, { clipPath: "inset(0 0 0% 0)" }],
+    const shift = (one, two, y = 0) => [
+        [0, { translate: `${one + two}px ${y}px` }],
+        [shut1[0], { translate: `${one + two}px ${y}px`, easing: ease }],
+        [shut1[1], { translate: `${two}px ${y}px` }],
+        [shut2[0], { translate: `${two}px ${y}px`, easing: ease }],
+        [shut2[1], { translate: `0px ${y}px` }],
+        [length, { translate: `0px ${y}px` }],
     ];
-    const along = [];
-    for (let step = 0; step <= 10; step += 1) {
-        along.push([through + (end - through) * (step / 10), wide * glide(step / 10)]);
-    }
-    play(first, drawn, length);
-    play(second, drawn, length);
-    play(second, [
-        [0, { translate: "0px" }],
-        ...along.map(([time, x]) => [time, { translate: `${x}px` }]),
-        [open, { translate: `${wide}px`, easing: ease }],
-        [shut, { translate: "0px" }],
-        [length, { translate: "0px" }],
-    ], length);
+    for (const part of [opening, sentence]) play(part, shift(gap1, 0), length);
+    play(before, shift(carried, 0), length);
+    play(first, shift(carried, 0), length);
+    for (const part of [after, after.nextElementSibling, second]) play(part, shift(carried, gap2), length);
 
-    const from = { x: seam - wrong.offsetLeft, y: row.offsetTop - wrong.offsetTop + bench.querySelector(".tape").offsetTop };
-    const angle = angleOf(wrong);
-    const path = fall(end, from, angle);
-    play(wrong, [[0, path[0][1]], ...path, [length, { translate: "0px 0px", rotate: `${angle}deg` }]], length);
-    for (const word of wrong.querySelectorAll("span")) {
-        play(word, [[0, { textDecorationColor: "#0000" }], [end, { textDecorationColor: "#0000" }], [end + 200, { textDecorationColor: tape.wave }]], end + 200);
-    }
-    dye(wrong, tape, coloursOf(wrong), end, length);
+    const strip = (from, to) => {
+        const edge = (at, x) => `${x + slant * (1 - at)}px ${at * 100}%`;
+        return { clipPath: `polygon(${edge(from, 0)}, ${edge(from, line)}, ${edge(to, line)}, ${edge(to, 0)})` };
+    };
+    const draw = (join, hidden, time) => play(join, [
+        [0, hidden], [time + 60, hidden], [time + 190, strip(0, 1)], [length, strip(0, 1)],
+    ], length);
+    draw(opening, strip(0, 0), snip);
+    draw(first, strip(0, 0), down);
+    draw(second, strip(1, 1), up);
+
+    const top = (part) => {
+        const box = part.getBoundingClientRect();
+        return (box.top + box.bottom - parseFloat(getComputedStyle(part).height)) / 2;
+    };
+    const snap = (y) => Math.round(y * devicePixelRatio) / devicePixelRatio;
+    const drop = (piece, x, run, time, waiting) => {
+        const inner = piece.querySelector(".piece");
+        const from = { x: x - piece.offsetLeft, y: snap(top(run)) - top(piece) };
+        const angle = angleOf(piece);
+        const held = waiting.filter(([at]) => at < time).map(([at, dx]) => [at, { translate: `${from.x + dx}px ${from.y}px`, rotate: "0deg", easing: ease }]);
+        play(piece, [...held, ...fall(time, from, angle), [length, { translate: "0px 0px", rotate: `${angle}deg` }]], length);
+        const layer = getComputedStyle(piece).zIndex;
+        play(piece, [[0, { zIndex: layer }], [time + 150, { zIndex: layer }], [time + 151, { zIndex: 4 }], [length, { zIndex: 4 }]], length);
+        const loose = getComputedStyle(piece).filter;
+        const flat = "drop-shadow(#0000 0 0 0) drop-shadow(#0000 0 0 0)";
+        play(piece, [[0, { filter: flat }], [time, { filter: flat }], [time + 160, { filter: loose }], [length, { filter: loose }]], length);
+        for (const word of inner.querySelectorAll("span")) {
+            play(word, [[0, { textDecorationColor: "#0000" }], [time, { textDecorationColor: "#0000" }], [time + 200, { textDecorationColor: tape.wave }]], time + 200);
+        }
+        dye(inner, tape, coloursOf(inner), time, length);
+    };
+    drop(um, start, firstRun, snip + 190, [[0, 0]]);
+    drop(wrong, seam - slant / 2 - 1, lastRun, up + 170, [[0, carried], [shut1[0], carried], [shut1[1], 0]]);
 
     root.classList.add("cutting");
-    const tall = blade.getBoundingClientRect().height;
-    const above = row.offsetTop - tall * 1.05;
-    const level = row.offsetTop + row.offsetHeight - tall * 0.82;
-    const spot = (x, y, lean, easing = "linear", opacity = 1) => ({ translate: `${seam + x}px ${y}px`, rotate: `${lean}deg`, opacity, easing });
+    const [wide, tall] = [blade.getBoundingClientRect().width, blade.getBoundingClientRect().height];
+    const lean = Math.atan2(slant, sentence.offsetHeight);
+    const spot = (x, run, level, opacity = 1, easing = "linear") => {
+        const { top, tall: height } = row(run);
+        const y = top + height / 2 + level * (height + tall) / 2;
+        return {
+            translate: `${x - (y - top - height / 2) * Math.tan(lean) - (wide / 2) * (1 - Math.cos(lean))}px ${y - tall / 2 + (wide / 2) * Math.sin(lean)}px`,
+            rotate: `${lean}rad`,
+            opacity,
+            easing,
+        };
+    };
+    const strike = "cubic-bezier(.6, 0, .9, .7)";
+    const seat = seam + gap2;
     const visit = play(blade, [
-        [0, spot(0, above - tall * 0.3, 8, "linear", 0)],
-        [460, spot(0, above - tall * 0.3, 8, "ease-out", 0)],
-        [620, spot(0, above, 8, "ease-in-out")],
-        [760, spot(0, above - tall * 0.12, 11, "cubic-bezier(.6, 0, .9, .7)")],
-        [through, spot(0, level, 3)],
-        ...along.slice(1).map(([time, x], i) => [time, spot(x, level + tall * 0.12 * ((i + 1) / 10) ** 2, 3 - 9 * ((i + 1) / 10))]),
-        [end + 220, spot(wide + tall * 0.35, level + tall * 0.75, -16, "linear", 0)],
-        [length, spot(wide + tall * 0.35, level + tall * 0.75, -16, "linear", 0)],
+        [0, spot(start + gap1, firstRun, -1.3, 0)],
+        [380, spot(start + gap1, firstRun, -1.3, 0, "ease-out")],
+        [530, spot(start + gap1, firstRun, -1, 1, "ease-in-out")],
+        [snip, spot(start + gap1, firstRun, -1.12, 1, strike)],
+        [snip + 200, spot(start + gap1, firstRun, 0.75, 1)],
+        [snip + 320, spot(start + gap1, firstRun, 1.25, 0)],
+        [snip + 321, spot(seam, lastRun, -1.3, 0)],
+        [1180, spot(seam, lastRun, -1.3, 0, "ease-out")],
+        [1330, spot(seam, lastRun, -1, 1, "ease-in-out")],
+        [down, spot(seam, lastRun, -1.12, 1, strike)],
+        [down + 200, spot(seam, lastRun, 0.75, 1)],
+        [down + 250, spot(seam, lastRun, 0.78, 1, "ease-in-out")],
+        [up - 50, spot(seat, lastRun, 0.78, 1)],
+        [up, spot(seat, lastRun, 0.82, 1, strike)],
+        [up + 230, spot(seat, lastRun, -1, 1, "ease-out")],
+        [up + 380, spot(seat, lastRun, -1.3, 0)],
+        [length, spot(seat, lastRun, -1.3, 0)],
     ], length);
     visit.finished.then(() => root.classList.remove("cutting"), () => {});
 
     play(bench.querySelector(".message"), [
-        [0, { opacity: 0 }], [shut + 60, { opacity: 0 }], [shut + 300, { opacity: 1 }], [length, { opacity: 1 }],
+        [0, { opacity: 0 }], [shut2[1], { opacity: 0 }], [shut2[1] + 220, { opacity: 1 }], [length, { opacity: 1 }],
     ], length);
 }
 
