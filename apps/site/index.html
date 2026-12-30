@@ -6,134 +6,178 @@
         <meta name="color-scheme" content="light dark" />
         <meta name="referrer" content="no-referrer" />
         <title>Murmur | Dictation for Linux and Android</title>
-        <meta name="description" content="Murmur turns speech into text on Linux and Android, with local recognition and optional cleanup. The original stays in History." />
+        <meta name="description" content="You talk, Murmur types. Dictation for Linux and Android that can cut the ums, keep the original and run on your own device." />
+        <link rel="canonical" href="https://murmur.semyon.ie/" />
+        <link rel="alternate" type="text/markdown" href="index.md" title="This page in Markdown" />
         <link rel="icon" href="mark.svg" type="image/svg+xml" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Murmur" />
+        <meta property="og:locale" content="en_GB" />
+        <meta property="og:url" content="https://murmur.semyon.ie/" />
+        <meta property="og:title" content="Murmur | Dictation for Linux and Android" />
+        <meta property="og:description" content="You talk, Murmur types. It can cut the ums, keep the original and run on your own device." />
+        <meta property="og:image" content="https://murmur.semyon.ie/card.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="A recording drawn as tape. The words Um and Thursday, sorry have been cut out, leaving Can we meet at the library on Friday at six?" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="stylesheet" href="site.css" />
-        <script defer src="theme.js"></script>
+        <script src="page.js"></script>
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "SoftwareApplication",
+                "name": "Murmur",
+                "url": "https://murmur.semyon.ie/",
+                "description": "Dictation for Linux and Android. Speech recognition can run on the device, and optional cleanup with a text model you choose removes filler and applies spoken corrections.",
+                "applicationCategory": "UtilitiesApplication",
+                "operatingSystem": "Linux x86-64, Android 8.0 or later",
+                "downloadUrl": "https://github.com/semyonfox/murmur/releases",
+                "sameAs": "https://github.com/semyonfox/murmur",
+                "image": "https://murmur.semyon.ie/card.png",
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+            }
+        </script>
     </head>
     <body>
         <a class="skip" href="#main">Skip to content</a>
-        <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-            <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-            <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
-        </svg>
-
-        <div class="sky" id="top">
-            <header class="wrap">
-                <a class="brand" href="#top" aria-label="Murmur home">
-                    <svg viewBox="0 0 258 64" width="164" height="41" aria-hidden="true">
-                        <rect x="3" y="3" width="58" height="58" rx="18" fill="#183631" />
-                        <path d="M16 27v10m8-17v24m8-31v38m8-25v12m8-9v6" stroke="#8CE8C5" stroke-width="5.5" stroke-linecap="round"/>
-                        <path d="M76 45V27c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18m0-18c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18M113 22v14c0 6 3.2 9.5 8.5 9.5S130 42 130 36V22m0 14v9m13 0V22m0 12c0-8 4.2-13 12.5-13M168 45V27c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18m0-18c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18M205 22v14c0 6 3.2 9.5 8.5 9.5S222 42 222 36V22m0 14v9m13 0V22m0 12c0-8 4.2-13 12.5-13" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </a>
-                <nav aria-label="Main">
-                    <a href="#history">History</a>
-                    <a href="#how">How it works</a>
-                    <a href="#privacy">Privacy</a>
-                    <a class="small-get" href="#get">Get Murmur</a>
-                    <button id="theme" class="icon-button" aria-label="Dark theme" aria-pressed="false" hidden>
-                        <svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
-                        <svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg>
-                    </button>
-                </nav>
-            </header>
-            <main id="main">
-                <div class="hero wrap">
-                    <div class="intro">
-                        <h1>Your voice,<br />in writing</h1>
-                        <p>Dictate a message or a note. Murmur can turn speech into text on your computer, tidy it up and keep the original in History.</p>
-                        <div class="action">
-                            <a class="primary" href="#get">Get Murmur
-                                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-                            </a>
-                            <span>Linux and Android</span>
-                        </div>
-                    </div>
-                    <section class="pair" aria-label="A sample email before and after cleanup">
-                        <div>
-                            <h2>Original</h2>
-                            <p>hi Jo thanks for the map could you send the ferry times too</p>
-                        </div>
-                        <div>
-                            <h2>Cleaned up</h2>
-                            <p>Hi Jo,<br />Thanks for the map. Could you send the ferry times too?</p>
-                        </div>
-                    </section>
+        <header class="wrap" id="top">
+            <a class="brand" href="#top" aria-label="Murmur home">
+                <svg viewBox="0 0 258 64" aria-hidden="true">
+                    <rect x="3" y="3" width="58" height="58" rx="18" fill="#183631" />
+                    <path d="M16 27v10m8-17v24m8-31v38m8-25v12m8-9v6" stroke="#8CE8C5" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M76 45V27c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18m0-18c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18M113 22v14c0 6 3.2 9.5 8.5 9.5S130 42 130 36V22m0 14v9m13 0V22m0 12c0-8 4.2-13 12.5-13M168 45V27c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18m0-18c0-4 2.8-7 6.7-7s6.7 3 6.7 7v18M205 22v14c0 6 3.2 9.5 8.5 9.5S222 42 222 36V22m0 14v9m13 0V22m0 12c0-8 4.2-13 12.5-13" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+            <nav aria-label="Main">
+                <a href="#privacy">Privacy</a>
+                <a href="https://github.com/semyonfox/murmur">GitHub</a>
+            </nav>
+</header>
+        <main id="main">
+        <div class="booth">
+            <div class="wrap opening">
+                <h1><span>You talk.</span> <span>Murmur types.</span> <span>The ums end up on the floor.</span></h1>
+                <div>
+                    <p>Dictation for Linux and Android. It can run entirely on your own device, and the text lands in the app you were already typing in.</p>
+                    <p class="starts"><a class="button" href="#linux">Get it for Linux</a> <a class="button" href="#android">Get it for Android</a></p>
                 </div>
-                <figure class="spoken wrap" role="img" aria-label="Speech becoming text. Murmur hears: Um, can we meet at the library on Thursday, sorry, Friday at six? Cleanup removes the words Um, Thursday and sorry.">
-                    <div aria-hidden="true">
-                        <del><svg viewBox="0 0 30 44" width="30" height="44"><path d="M3 15.5v13.0M9 11.8v20.4M15 7.6v28.8M21 11.4v21.2M27 16.0v12.0"/></svg>Um,</del>
-                        <span><svg viewBox="0 0 30 44" width="30" height="44"><path d="M3 14.9v14.2M9 5.399999999999999v33.2M15 3.8999999999999986v36.2M21 6.6v30.8M27 15.5v13.0"/></svg>can</span>
-                        <span><svg viewBox="0 0 18 44" width="18" height="44"><path d="M3 12.0v20.0M9 8.8v26.4M15 13.9v16.2"/></svg>we</span>
-                        <span><svg viewBox="0 0 42 44" width="42" height="44"><path d="M3 16.7v10.6M9 12.5v19.0M15 4.0v36.0M21 3.6000000000000014v36.8M27 5.0v34.0M33 8.8v26.4M39 16.5v11.0"/></svg>meet</span>
-                        <span><svg viewBox="0 0 18 44" width="18" height="44"><path d="M3 13.1v17.8M9 5.5v33.0M15 10.9v22.2"/></svg>at</span>
-                        <span><svg viewBox="0 0 30 44" width="30" height="44"><path d="M3 13.4v17.2M9 5.699999999999999v32.6M15 10.5v23.0M21 7.800000000000001v28.4M27 14.0v16.0"/></svg>the</span>
-                        <span><svg viewBox="0 0 78 44" width="78" height="44"><path d="M3 17.2v9.6M9 15.2v13.6M15 11.5v21.0M21 12.3v19.4M27 4.199999999999999v35.6M33 3.6000000000000014v36.8M39 6.199999999999999v31.6M45 8.8v26.4M51 4.399999999999999v35.2M57 8.8v26.4M63 9.1v25.8M69 12.6v18.8M75 17.2v9.6"/></svg>library</span>
-                        <span><svg viewBox="0 0 18 44" width="18" height="44"><path d="M3 12.6v18.8M9 5.800000000000001v32.4M15 12.5v19.0"/></svg>on</span>
-                        <del><svg viewBox="0 0 102 44" width="102" height="44"><path d="M3 18.0v8.0M9 15.6v12.8M15 11.3v21.4M21 13.7v16.6M27 12.7v18.6M33 7.199999999999999v29.6M39 9.3v25.4M45 6.5v31.0M51 6.9v30.2M57 8.3v27.4M63 3.0v38.0M69 10.7v22.6M75 10.0v24.0M81 12.8v18.4M87 12.2v19.6M93 15.7v12.6M99 17.7v8.6"/></svg>Thursday,</del>
-                        <del><svg viewBox="0 0 66 44" width="66" height="44"><path d="M3 16.5v11.0M9 14.0v16.0M15 10.0v24.0M21 5.0v34.0M27 10.7v22.6M33 10.8v22.4M39 9.5v25.0M45 6.199999999999999v31.6M51 9.6v24.8M57 14.4v15.2M63 17.1v9.8"/></svg>sorry,</del>
-                        <span><svg viewBox="0 0 66 44" width="66" height="44"><path d="M3 17.4v9.2M9 13.4v17.2M15 13.3v17.4M21 6.699999999999999v30.6M27 3.5v37.0M33 2.3999999999999986v39.2M39 5.0v34.0M45 4.600000000000001v34.8M51 13.5v17.0M57 14.1v15.8M63 16.1v11.8"/></svg>Friday</span>
-                        <span><svg viewBox="0 0 18 44" width="18" height="44"><path d="M3 10.7v22.6M9 7.5v29.0M15 9.9v24.2"/></svg>at</span>
-                        <span><svg viewBox="0 0 42 44" width="42" height="44"><path d="M3 15.4v13.2M9 8.7v26.6M15 9.5v25.0M21 9.6v24.8M27 8.2v27.6M33 13.0v18.0M39 16.0v12.0"/></svg>six?</span>
-                    </div>
-                    <figcaption aria-hidden="true">What you say, as text. Cleanup can drop the crossed-out words.</figcaption>
-                </figure>
-            </main>
+            </div>
+            <figure class="bench">
+                <div class="tape" role="img" aria-label="A recording drawn as tape. It said: Um, can we meet at the library on Thursday, sorry, Friday at six? Um is already on the floor. A blade takes out Thursday, sorry, and the ends are joined with a green line.">
+                    <div class="run"><i class="lead"></i><div class="piece" aria-hidden="true"><span><svg viewBox="0 0 36 48"><path d="M3 18v12M9 13v22M15 13v22M21 7v34M27 11v26M33 18v12"/></svg>can</span> <span><svg viewBox="0 0 24 48"><path d="M3 17v14M9 6v36M15 7v34M21 14v20"/></svg>we</span> <span><svg viewBox="0 0 48 48"><path d="M3 21v6M9 11v26M15 8v32M21 12v24M27 4v40M33 10v28M39 10v28M45 18v12"/></svg>meet</span> <span><svg viewBox="0 0 24 48"><path d="M3 17v14M9 5v38M15 14v20M21 16v16"/></svg>at</span> <span><svg viewBox="0 0 36 48"><path d="M3 18v12M9 16v16M15 8v32M21 7v34M27 13v22M33 19v10"/></svg>the</span> <span><svg viewBox="0 0 90 48"><path d="M3 22v4M9 18v12M15 13v22M21 15v18M27 10v28M33 9v30M39 12v24M45 9v30M51 9v30M57 4v40M63 6v36M69 11v26M75 13v22M81 19v10M87 22v4"/></svg>library</span></div></div>
+                    <div class="run"><div class="piece" aria-hidden="true"><span><svg viewBox="0 0 24 48"><path d="M3 16v16M9 8v32M15 10v28M21 14v20"/></svg>on</span></div><i class="join"></i><i class="join second"></i><div class="piece" aria-hidden="true"><span><svg viewBox="0 0 78 48"><path d="M3 21v6M9 20v8M15 11v26M21 10v28M27 13v22M33 3v42M39 6v36M45 14v20M51 8v32M57 11v26M63 18v12M69 18v12M75 22v4"/></svg>Friday</span> <span><svg viewBox="0 0 24 48"><path d="M3 17v14M9 5v38M15 14v20M21 16v16"/></svg>at</span> <span><svg viewBox="0 0 48 48"><path d="M3 20v8M9 17v14M15 9v30M21 5v38M27 12v24M33 12v24M39 14v20M45 21v6"/></svg>six?</span></div><i class="tail"></i></div>
+                </div>
+                <div class="floor" aria-hidden="true"><div class="piece cut"><span><svg viewBox="0 0 36 48"><path d="M3 18v12M9 15v18M15 11v26M21 11v26M27 13v22M33 18v12"/></svg>Um,</span></div><div class="piece cut"><span><svg viewBox="0 0 114 48"><path d="M3 21v6M9 19v10M15 15v18M21 11v26M27 11v26M33 7v34M39 4v40M45 2v44M51 13v22M57 2v44M63 10v28M69 5v38M75 5v38M81 8v32M87 18v12M93 14v20M99 16v16M105 20v8M111 22v4"/></svg>Thursday,</span> <span><svg viewBox="0 0 78 48"><path d="M3 22v4M9 16v16M15 11v26M21 14v20M27 6v36M33 11v26M39 11v26M45 6v36M51 8v32M57 12v24M63 15v18M69 16v16M75 21v6"/></svg>sorry,</span></div></div>
+                <svg class="blade" viewBox="0 0 60 104" aria-hidden="true"><path class="steel" d="M13 1h35v102H13L1 96V8z"/><path class="edge" d="M13 1v102L1 96V8z"/><path class="spine" d="M43 0h11a3 3 0 0 1 3 3v98a3 3 0 0 1-3 3H43z"/><path class="slot" d="M28 14a5 5 0 0 1 4 8v18a7 7 0 0 1 0 24v18a5 5 0 1 1-8 0V64a7 7 0 0 1 0-24V22a5 5 0 0 1 4-8z"/></svg>
+                <figcaption>
+                    <p class="message">Can we meet at the library on Friday at six?</p>
+                    <p>This is cleanup. It’s off until you switch it on, and it’s told to leave your phrasing alone. The dictation on this page is made up. The results are what Murmur 0.1.30 gave back with Qwen3.7 Flash. <button type="button" class="again" hidden>Play it again</button></p>
+                </figcaption>
+            </figure>
         </div>
 
-        <section class="wrap split history" id="history" aria-labelledby="history-title">
-            <div class="lead">
-                <h2 id="history-title">Find a lost line</h2>
-                <p>Missed a paste? Your words are still in History. Search covers the original as well as the cleaned text, so you can find a line by a word that cleanup took out.</p>
-                <p class="aside">Search is new and isn’t in a release yet. Released versions already keep your past text in History.</p>
-            </div>
-            <div class="found">
-                <p class="field"><svg class="icon" aria-hidden="true"><use href="#search" /></svg><span class="sr">Sample search for </span>Tuesday</p>
-                <ul>
-                    <li><span>Reminder (original)</span>Um, the dentist is on <mark>Tuesday</mark>, no, Wednesday at ten.</li>
-                    <li><span>Note (cleaned up)</span>Bring the blue notebook and a spare pencil for <mark>Tuesday</mark>’s sketch walk.</li>
-                </ul>
-                <p class="caption">All the examples on this page are made up.</p>
+        <section class="privacy wrap" id="privacy" aria-labelledby="privacy-title">
+            <h2 id="privacy-title">You choose how far your voice goes</h2>
+            <p class="intro">Murmur has no servers and no account. Pick where the work happens and see what leaves.</p>
+            <form class="map">
+                <div class="picks">
+                    <fieldset class="speech"><legend>Turn speech into text</legend><div class="switch"><i class="thumb" aria-hidden="true"></i><label><input type="radio" name="speech" id="s1" checked /><span>This device</span></label><label><input type="radio" name="speech" id="s2" /><span>My server</span></label><label><input type="radio" name="speech" id="s3" /><span>Online</span></label></div></fieldset>
+                    <fieldset class="tidy"><legend>Clean up the text</legend><div class="switch"><i class="thumb" aria-hidden="true"></i><label><input type="radio" name="tidy" id="t0" checked /><span>Off</span></label><label><input type="radio" name="tidy" id="t1" /><span>This device</span></label><label><input type="radio" name="tidy" id="t2" /><span>My server</span></label><label><input type="radio" name="tidy" id="t3" /><span>Online</span></label></div></fieldset>
+                </div>
+                <div class="verdict" role="status">
+                    <p><span class="none">Nothing you say leaves this device.</span><span class="a1">Your recording stays on this device.</span><span class="a2">Your recording goes to your server.</span><span class="a3">Your recording goes online.</span></p>
+                    <p><span class="w0">Cleanup is off.</span><span class="w1">The text is cleaned up on this device.</span><span class="w2">The text and saved words go to your server.</span><span class="w3">The text and saved words go online.</span></p>
+                </div>
+                <div class="zones">
+                    <i class="reach" aria-hidden="true"><u></u></i>
+                    <i class="track voice" aria-hidden="true"><u></u><b>Recording</b></i>
+                    <i class="track words" aria-hidden="true"><u></u><b>Text</b></i>
+                    <div class="zone"><h3>Your device</h3><span class="got"><span class="on">Your voice starts here</span></span><p>Download a speech model and it runs here. Cleanup can too, through Ollama. History stays here until you delete it. On Linux that includes the recordings.</p></div>
+                    <div class="zone mine"><h3>Your own server</h3><span class="got"><span class="g0">Gets nothing</span><span class="g1">Gets your recording</span><span class="g2">Gets your text</span><span class="g3">Gets both</span></span><p>Run the model on a machine you control and give Murmur its address. Murmur sends straight to it. It needs HTTPS and an OpenAI-style API.</p></div>
+                    <div class="zone theirs"><h3>An online service</h3><span class="got"><span class="g0">Gets nothing</span><span class="g1">Gets your recording</span><span class="g2">Gets your text</span><span class="g3">Gets both</span></span><p>OpenAI, Groq, OpenRouter or another, only with your own key. Their privacy rules apply and they may charge you.</p></div>
+                </div>
+            </form>
+            <h3 class="first">When you first open it</h3>
+            <div class="starts-at">
+                <p><b>Linux</b> is set to this device, with cleanup off. Download a speech model and you can start.</p>
+                <p><b>Android</b> is set to OpenRouter, an online service. It can’t send anything until you add a key. To stay on the phone, pick a downloaded model in Recognition instead.</p>
+                <p><b>Neither</b> switches to an online service by itself, even if a model on the device fails. Usage reports are off. The Android app does check GitHub for updates when it opens.</p>
             </div>
         </section>
 
-        <section class="guide" id="how" aria-labelledby="how-title">
-            <div class="wrap split">
-                <div class="lead">
-                    <h2 id="how-title">Your first dictation</h2>
-                    <p>Start in an empty note so you can check what lands before using Murmur in another app.</p>
-                </div>
-                <div class="steps">
-                    <section>
-                        <h3>On Linux</h3>
-                        <p>In Models, download a local speech model or choose an endpoint. Allow microphone access. Focus your note, hold <kbd>Ctrl</kbd> + <kbd>Space</kbd>, speak and release. You can change the shortcut in Dictation.</p>
-                        <p>If the words don’t appear, check History before trying again. Insertion depends on your desktop and the receiving app.</p>
-                    </section>
-                    <section>
-                        <h3>On Android</h3>
-                        <p>On Android 13 or later, choose a speech provider, allow microphone access and enable the accessibility bubble in Murmur. Tap the bubble beside a text field to start and again to finish.</p>
-                        <p>An update can switch the bubble off. The Android release notes explain how to restore it.</p>
-                    </section>
-                    <section id="privacy">
-                        <h3>Where do my words go?</h3>
-                        <p>For local dictation, use a downloaded model and leave cloud cleanup off. A remote speech endpoint receives audio. A remote cleanup provider receives text, even when recognition runs locally. Your provider may charge for either step.</p>
-                        <p>On desktop, cleanup starts off. If it fails, you still have the raw transcript. By default, desktop History keeps recordings and text on this computer until you delete them or shorten retention.</p>
-                    </section>
-                </div>
+        <section class="spell" aria-labelledby="spell-title">
+            <div class="wrap">
+                <h2 id="spell-title">Spell a name out loud</h2>
+                <p class="said"><span class="sr">You say: Ask Eefa, spelt A-O-I-F-E about the van</span><span aria-hidden="true">Ask Eefa, spelt <b>A</b>-<b>O</b>-<b>I</b>-<b>F</b>-<b>E</b> about the van</span></p>
+                <p class="message"><span class="sr">Murmur types: Ask Aoife about the van</span><span aria-hidden="true">Ask <span class="name"><b>A</b><b>o</b><b>i</b><b>f</b><b>e</b></span> about the van</span></p>
+                <p class="after">Cleanup puts the letters together. If you use a name a lot, save it in Murmur once and it will use your spelling.</p>
             </div>
         </section>
 
-        <footer class="wrap split" id="get">
-            <div class="lead">
-                <h2>Get Murmur</h2>
-                <p>Releases are on GitHub, newest first. A release can hold the Linux build, the Android build or both, so take the newest one that lists your file.</p>
-                <p class="aside">There are no Windows, macOS or iOS downloads yet.</p>
+        <section class="see wrap" aria-labelledby="see-title">
+            <h2 id="see-title">This is all you see</h2>
+            <div class="pictures">
+                <figure>
+                    <ul class="states screen">
+                        <li><picture><source srcset="overlay-live-dark.png" media="(prefers-color-scheme: dark)" /><img src="overlay-live-light.png" width="394" height="96" alt="Murmur’s indicator showing the words so far, a waveform, 0:04 and a cancel button" /></picture><span>Streaming models show your words</span></li>
+                        <li><picture><source srcset="overlay-listening-dark.png" media="(prefers-color-scheme: dark)" /><img src="overlay-listening-light.png" width="174" height="42" alt="A smaller indicator with a dot, a waveform and a cancel button" /></picture><span>Others show a waveform</span></li>
+                        <li><picture><source srcset="overlay-transcribing-dark.png" media="(prefers-color-scheme: dark)" /><img src="overlay-transcribing-light.png" width="218" height="42" alt="The indicator reading Transcribing" /></picture><span>Then it types</span></li>
+                    </ul>
+                    <figcaption><h3>On Linux, hold <kbd>Ctrl</kbd> <kbd>Space</kbd></h3><p>Speak, then let go.</p></figcaption>
+                </figure>
+                <figure>
+                    <ul class="states phone">
+                        <li><div class="bubble"><img src="bubble-idle.png" width="40" height="40" alt="Murmur’s bubble, a small waveform icon" /></div></li>
+                        <li><div class="bubble"><img src="bubble-recording.png" width="40" height="40" alt="" /><b>0:04&nbsp; Done</b><i>×</i></div></li>
+                        <li><div class="bubble"><img src="bubble-transcribing.png" width="40" height="40" alt="" /><b>Transcribing…</b><i>×</i></div></li>
+                    </ul>
+                    <figcaption><h3>On Android, tap the bubble</h3><p>Tap again when you’re done. It sits beside the text field, and your own keyboard stays put.</p></figcaption>
+                </figure>
             </div>
-            <div class="releases">
-                <a href="https://github.com/semyonfox/murmur/releases">Linux <span>AppImage for x86-64</span><svg class="icon" aria-hidden="true"><use href="#external" /></svg></a>
-                <a href="https://github.com/semyonfox/murmur/releases">Android <span>APK</span><svg class="icon" aria-hidden="true"><use href="#external" /></svg></a>
+        </section>
+
+        <section class="kept wrap" aria-labelledby="kept-title">
+            <h2 id="kept-title">Your original words are kept</h2>
+            <p>History shows them beside the cleaned-up text. Record a lecture or import an audio file, and the transcript stays with the audio.</p>
+        </section>
+
+        <section class="get" id="get" aria-labelledby="get-title">
+            <div class="wrap">
+                <h2 id="get-title">Get Murmur</h2>
+                <p class="intro">On <a href="https://github.com/semyonfox/murmur/releases">GitHub releases</a>, some versions carry only one of the two files, so take the newest that lists yours.</p>
+                <div class="boxes">
+                    <article id="linux">
+                        <a class="box" href="https://github.com/semyonfox/murmur/releases"><span><strong>Download for Linux</strong>AppImage for x86-64</span></a>
+                        <ol>
+                            <li>Download <b>Murmur-linux-x86_64.AppImage</b>, then run this where you saved it.
+                                <div class="command"><code id="run">chmod +x Murmur-linux-x86_64.AppImage &amp;&amp; ./Murmur-linux-x86_64.AppImage</code><button type="button" data-copy="run" hidden>Copy<span class="sr"> the command</span></button></div></li>
+                            <li>In Models, download a speech model or add an online service.</li>
+                            <li>Click into an empty note and try it.</li>
+                        </ol>
+                        <p class="small">Version 0.1.28 has been run on CachyOS with Wayland. Other distributions haven’t been tested yet. On Wayland, the shortcut needs permission to read your keyboard. The <a href="https://github.com/semyonfox/murmur/blob/v0.1.30/apps/desktop/README.md">Linux guide</a> explains it.</p>
+                    </article>
+                    <article id="android">
+                        <a class="box" href="https://github.com/semyonfox/murmur/releases"><span><strong>Download for Android</strong>APK. The bubble needs Android 13</span></a>
+                        <ol>
+                            <li>Download the file ending in <b>.apk</b> and install it.</li>
+                            <li>In Recognition, download a model or add an online service.</li>
+                            <li>Allow the microphone, then turn on the voice bubble.</li>
+                        </ol>
+                        <p class="small">Android may block the bubble at first. In Android’s settings for Murmur, open the ⋮ menu and choose Allow restricted settings. The <a href="https://github.com/semyonfox/murmur/blob/v0.1.31/apps/android/README.md">Android guide</a> has every step.</p>
+                    </article>
+                </div>
             </div>
+        </section>
+        </main>
+        <footer class="wrap">
+            <ul>
+                <li><a href="https://github.com/semyonfox/murmur/blob/main/docs/licensing-and-reuse.md">Licensing</a></li>
+                <li><a href="llms.txt">For AI agents</a></li>
+                <li><a href="https://semyon.ie/projects">More projects</a></li>
+            </ul>
+            <p role="status" class="sr"></p>
         </footer>
     </body>
 </html>
