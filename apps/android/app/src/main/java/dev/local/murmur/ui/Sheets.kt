@@ -1,5 +1,7 @@
 package dev.local.murmur.ui
 
+import android.view.KeyEvent
+import android.view.Window
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +24,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,10 +35,12 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,6 +60,32 @@ internal fun AppSheet(onDismissRequest: () -> Unit, content: @Composable ColumnS
             }
         },
     ) {
+        val view = LocalView.current
+        val dismiss by rememberUpdatedState(onDismissRequest)
+        DisposableEffect(view) {
+            // the sheet dialog omits Escape handling supplied by regular dialogs
+            val window = checkNotNull((view.parent as? DialogWindowProvider)?.window)
+            val previous = checkNotNull(window.callback)
+            val callback = object : Window.Callback by previous {
+                private var escapePressed = false
+
+                override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+                    if (event.keyCode != KeyEvent.KEYCODE_ESCAPE) return previous.dispatchKeyEvent(event)
+                    when (event.action) {
+                        KeyEvent.ACTION_DOWN -> if (event.repeatCount == 0) escapePressed = true
+                        KeyEvent.ACTION_UP -> {
+                            val shouldDismiss = escapePressed && !event.isCanceled
+                            escapePressed = false
+                            if (shouldDismiss) dismiss()
+                        }
+                        else -> return previous.dispatchKeyEvent(event)
+                    }
+                    return true
+                }
+            }
+            window.callback = callback
+            onDispose { if (window.callback === callback) window.callback = previous }
+        }
         Column(
             Modifier.nestedScroll(bodyScroll).pointerInput(Unit) {
                 // let child controls claim a drag before stopping unused movement at the body
