@@ -77,6 +77,8 @@ python3 scripts/create_update_manifest.py path/to/murmur-0.1.13.apk \
   --repository semyonfox/murmur --tag v0.1.13 --version-code 14 --version-name 0.1.13
 ```
 
+Then update the [file share copy](../../README.md#after-each-release).
+
 Increase `versionCode` for each release. Use the same application ID and signing certificate as the installed version, because changing either prevents an in-place update. New installs use `ie.semyon.murmur`. The current APK is still debug signed. Protect a durable release signing key before distributing the first release APK. An existing debug installation cannot be upgraded to a differently signed release. Neither the key nor its passwords belong in this repository. Do not publish the manifest until the APK is uploaded and its SHA-256 and byte size match. The updater checks those values and the APK's package, version and signer before asking Android to install it. It requires a public HTTPS release, because private GitHub Releases cannot be read by the app without credentials.
 
 The current updater is for sideloaded builds. A future Google Play build should use Play's in-app update API and omit `REQUEST_INSTALL_PACKAGES` from its manifest.

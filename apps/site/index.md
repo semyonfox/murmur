@@ -57,6 +57,8 @@ chmod +x Murmur-linux-x86_64.AppImage
 ./Murmur-linux-x86_64.AppImage
 ```
 
+The [file share](https://fileshare.semyon.ie/shares/share-DF_NA9GWSNL1w-WgLkSsZrOn/Murmur-linux-x86_64.AppImage) has the same 0.1.30 file.
+
 1. In Models, download a speech model or add an online service.
 2. Click into an empty note and try it.
 
@@ -64,7 +66,7 @@ Version 0.1.28 has been run on CachyOS with Wayland. Other distributions haven't
 
 ### Android
 
-Newest APK when this was written: [murmur-0.1.31.apk](https://github.com/semyonfox/murmur/releases/download/v0.1.31/murmur-0.1.31.apk). It installs on Android 8.0 or later. The voice bubble needs Android 13 or later.
+Newest APK when this was written: [murmur-0.1.31.apk](https://github.com/semyonfox/murmur/releases/download/v0.1.31/murmur-0.1.31.apk). It installs on Android 8.0 or later. The voice bubble needs Android 13 or later. The [file share](https://fileshare.semyon.ie/app.apk.php?share=share-doWisAOqD5HCwDyaSlAXkNlK) has the same 0.1.31 file.
 
 1. Download the APK on the phone and install it.
 2. In Recognition, download a model or add an online service.
