@@ -41,6 +41,8 @@ mod snippets;
 pub mod status;
 mod transcription_coordinator;
 mod tray;
+#[cfg(target_os = "linux")]
+pub mod updates;
 mod utils;
 
 pub use cli::CliArgs;
@@ -734,6 +736,9 @@ pub fn run(cli_args: CliArgs) {
             shortcut::update_snippets,
             shortcut::update_app_modes,
             app_modes::list_open_apps,
+            commands::updates::get_update_support,
+            commands::updates::check_for_update,
+            commands::updates::install_update,
             app_modes::preview_nearby_text,
             shortcut::suspend_all_bindings,
             shortcut::resume_all_bindings,
@@ -920,6 +925,9 @@ pub fn run(cli_args: CliArgs) {
                 crate::utils::cancel_current_operation(app);
             } else if args.iter().any(|a| a == "--paste-last") {
                 paste_last::paste_last_transcript(app);
+            } else if args.iter().any(|a| a == "--update") {
+                #[cfg(target_os = "linux")]
+                updates::install_from_cli(app);
             } else {
                 // A second process was launched without remote-control flags
                 // (e.g. the binary run from a shell). On macOS, relaunching the

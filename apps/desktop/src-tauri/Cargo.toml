@@ -159,6 +159,7 @@ gtk-layer-shell = { version = "0.8.2", features = ["v0_6"] }
 gtk = "0.18"
 wayland-client = "0.31"
 zbus = "5"
+minisign-verify = "0.3"
 wayland-protocols = { version = "0.32", features = ["client", "unstable"] }
 wayland-protocols-misc = { version = "0.3", features = ["client"] }
 libc = "0.2"

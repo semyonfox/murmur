@@ -186,6 +186,20 @@ function App() {
     };
   }, [t]);
 
+  useEffect(() => {
+    const show = (description: string) =>
+      toast.error(t("murmur.updates.failedTitle"), { description });
+    void commands.getUpdateSupport().then((support) => {
+      if (support.last_update_failed) show(t("murmur.updates.rolledBack"));
+    });
+    const unlisten = listen<string>("update-error", (event) =>
+      show(event.payload),
+    );
+    return () => {
+      unlisten.then((fn) => fn());
+    };
+  }, [t]);
+
   // Listen for transcription failures and show a toast.
   // The payload is the backend error message (also logged to murmur.log).
   useEffect(() => {
