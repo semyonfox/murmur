@@ -39,8 +39,7 @@ internal class AppSettings(context: Context) {
     private val preferences = context.getSharedPreferences("murmur", Context.MODE_PRIVATE)
 
     init {
-        // an old install may have used OpenRouter without saving any preferences
-        // package timestamps distinguish that update from a genuinely new install
+        // an update can have empty preferences if it used the default endpoint
         if (!preferences.contains(RECOGNITION_INITIALIZED)) {
             @Suppress("DEPRECATION")
             val installed = appContext.packageManager.getPackageInfo(appContext.packageName, 0)

@@ -5,7 +5,7 @@
   "apps/android/app/src/main/cpp/CMakeLists.txt": 6,
   "apps/android/app/src/main/cpp/whisper_jni.cpp": 2,
   "apps/android/app/src/main/java/dev/local/murmur/AnonymousTelemetry.kt": 1,
-  "apps/android/app/src/main/java/dev/local/murmur/AppSettings.kt": 1,
+  "apps/android/app/src/main/java/dev/local/murmur/AppSettings.kt": 2,
   "apps/android/app/src/main/java/dev/local/murmur/AudioChunks.kt": 18,
   "apps/android/app/src/main/java/dev/local/murmur/BubbleDictation.kt": 1,
   "apps/android/app/src/main/java/dev/local/murmur/CleanupClient.kt": 9,
