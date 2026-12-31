@@ -9,9 +9,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -167,7 +165,7 @@ internal fun CleanupScreen(model: AppModel, onBack: () -> Unit) {
                         Text(CLEANUP_SERVICES.firstOrNull { it.url == url.trim() }?.label ?: "Custom service")
                         Icon(Icons.Filled.ArrowDropDown, null)
                     }
-                    DropdownMenu(expanded = serviceMenu, onDismissRequest = { serviceMenu = false }) {
+                    SheetMenu(expanded = serviceMenu, onDismissRequest = { serviceMenu = false }) {
                         CLEANUP_SERVICES.forEach { service ->
                             DropdownMenuItem(text = { Text(service.label) }, onClick = {
                                 serviceMenu = false
@@ -261,7 +259,7 @@ internal fun CleanupScreen(model: AppModel, onBack: () -> Unit) {
     }
     if (choosingPrompt) {
         val prompts = remember { settings.cleanupPrompts.all }
-        AlertDialog(
+        SheetDialog(
             onDismissRequest = { choosingPrompt = false },
             title = { Text("Cleanup instructions") },
             text = {
@@ -301,7 +299,7 @@ internal fun CleanupScreen(model: AppModel, onBack: () -> Unit) {
 private fun PromptEditor(existing: CleanupPrompt?, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(existing?.name.orEmpty()) }
     var instructions by rememberSaveable { mutableStateOf(existing?.instructions.orEmpty()) }
-    AlertDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (existing == null) "Create instructions" else "Edit instructions") },
         text = {

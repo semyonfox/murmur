@@ -9,16 +9,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +37,6 @@ private val MODEL_NOISE = listOf(
 
 // big catalogues like OpenRouter list hundreds of niche models, so until the
 // user searches only the current choice and mainstream providers are shown
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ModelPicker(models: List<String>, current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -52,7 +48,7 @@ internal fun ModelPicker(models: List<String>, current: String, onDismiss: () ->
     }
     val terms = query.trim().lowercase(Locale.ROOT).split(' ').filter { it.isNotEmpty() }
     val matches = if (terms.isEmpty()) suggested else models.filter { model -> terms.all { model.lowercase(Locale.ROOT).contains(it) } }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AppSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding()) {
             Text("Choose a cleanup model", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp))
             OutlinedTextField(query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Filled.Search, null) },

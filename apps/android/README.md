@@ -6,6 +6,8 @@ The interface uses Jetpack Compose with Material 3, wallpaper-based dynamic colo
 
 The [model-settings comparison](../../docs/android-model-parity.md) lists the desktop controls and their Android behaviour.
 
+Menus, pickers and dismissible dialogs share a bottom sheet. Drag down from the handle or the full-width 48 dp bar around it to close it. Scrolling or editing inside the sheet does not dismiss it. Deletion, permission and paid-transcription questions keep their explicit buttons.
+
 ## Set up the bubble
 
 Home shows the current microphone, recognition and input setup states and the next voice setup action. Settings, Recognition holds the transcription key and service settings. Settings, Transcript cleanup holds optional text editing. Settings, Voice bubble has the bubble controls.

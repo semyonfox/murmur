@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -245,7 +244,7 @@ internal fun BubbleScreen(model: AppModel, onBack: () -> Unit) {
         }
         item { TextButton(onClick = { restrictedHelp = true }) { Text("Voice bubble blocked or turned off?") } }
     }
-    if (restrictedHelp) AlertDialog(
+    if (restrictedHelp) SheetDialog(
         onDismissRequest = { restrictedHelp = false },
         title = { Text("Allow restricted settings") },
         text = { Text("After Murmur updates itself, or on a first install, Android can turn the voice bubble off or block the switch. Open Settings, Apps, Murmur, tap the three-dot menu, and choose \"Allow restricted settings\". Then return to Accessibility and switch Murmur voice bubble on again.") },
