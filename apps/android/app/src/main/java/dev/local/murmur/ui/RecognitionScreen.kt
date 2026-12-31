@@ -25,9 +25,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,10 +41,10 @@ import androidx.compose.ui.unit.dp
 import dev.local.murmur.AppSettings
 import dev.local.murmur.DownloadableSpeechModel
 import dev.local.murmur.LocalSpeechModels
+import dev.local.murmur.ModelDownload
 import dev.local.murmur.MlKitSpeech
 import dev.local.murmur.R
 import dev.local.murmur.SpeechLanguages
-import kotlinx.coroutines.delay
 import java.io.File
 
 private data class SpeechPreset(val label: String, val url: String, val model: String)
@@ -61,18 +60,11 @@ internal fun RecognitionScreen(model: AppModel, onBack: () -> Unit) {
     val context = LocalContext.current
     val snackbar = LocalSnackbar.current
     val settings = model.settings
-    var poll by remember { mutableIntStateOf(0) }
-    val revision = model.revision + poll
-    val downloadingId = remember(revision) { LocalSpeechModels.downloadingId }
-    LaunchedEffect(downloadingId) {
-        while (LocalSpeechModels.downloadingId != null) {
-            delay(1_000)
-            poll++
-        }
-        poll++
-    }
+    val download by LocalSpeechModels.downloadState.collectAsState()
+    val revision = model.revision
     val online = remember(revision) { !settings.useOnDeviceRecognition && settings.localModelId == null }
     var deleting by remember { mutableStateOf<DownloadableSpeechModel?>(null) }
+    var pendingDownload by remember { mutableStateOf<DownloadableSpeechModel?>(null) }
 
     ScreenScaffold(title = "Recognition", onBack = onBack) {
         item { Hint("Choose where speech is turned into text. Local options keep audio on this phone, and Murmur never falls back to the cloud on its own.") }
@@ -96,7 +88,8 @@ internal fun RecognitionScreen(model: AppModel, onBack: () -> Unit) {
                 )
                 LocalSpeechModels.catalog.forEach { speechModel ->
                     GroupDivider()
-                    ModelRow(model, speechModel, downloadingId, revision, onDelete = { deleting = speechModel }, onChanged = { poll++ })
+                    ModelRow(model, speechModel, download, revision, onDelete = { deleting = speechModel },
+                        onDownload = { pendingDownload = speechModel })
                 }
                 GroupDivider()
                 GroupItem(
@@ -111,10 +104,10 @@ internal fun RecognitionScreen(model: AppModel, onBack: () -> Unit) {
                 )
             }
         }
-        LocalSpeechModels.downloadMessage?.takeIf { downloadingId == null }?.let { message ->
+        download.message?.let { message ->
             item { Hint(message) }
         }
-        item { Hint("Downloading a model uses data and phone storage. Model weights are licensed separately from the app.") }
+        item { Hint("Whisper Tiny is the smallest and least accurate Whisper model. Try Base if it runs comfortably on your phone. Model weights are licensed separately from the app.") }
         if (online) {
             item { SectionLabel("Online service") }
             item { OnlineServiceCard(model) }
@@ -136,49 +129,48 @@ internal fun RecognitionScreen(model: AppModel, onBack: () -> Unit) {
             onDismiss = { deleting = null },
         )
     }
+    pendingDownload?.let { speechModel ->
+        ModelDownloadDialog(speechModel, onDismiss = { pendingDownload = null })
+    }
 }
 
 @Composable
 private fun ModelRow(
     model: AppModel,
     speechModel: DownloadableSpeechModel,
-    downloadingId: String?,
+    download: ModelDownload,
     revision: Int,
     onDelete: () -> Unit,
-    onChanged: () -> Unit,
+    onDownload: () -> Unit,
 ) {
     val context = LocalContext.current
-    val installed = remember(revision) { LocalSpeechModels.isInstalled(context, speechModel) }
+    val installed = remember(revision, download.activeId, download.message) { LocalSpeechModels.isInstalled(context, speechModel) }
     val supported = remember(revision) { LocalSpeechModels.cpuSupported && LocalSpeechModels.canRun(context, speechModel) }
-    val resumable = remember(revision) { File(LocalSpeechModels.file(context, speechModel).absolutePath + ".part").length() > 0 }
+    val resumable = remember(revision, download.activeId, download.message) { File(LocalSpeechModels.file(context, speechModel).absolutePath + ".part").length() > 0 }
     val selected = model.settings.localModelId == speechModel.id
-    val downloading = downloadingId == speechModel.id
-    val size = "${speechModel.bytes / 1_000_000} MB"
+    val downloading = download.activeId == speechModel.id
     GroupItem(
         speechModel.label,
         when {
-            downloading -> "Downloading · ${LocalSpeechModels.downloadPercent}%"
+            downloading -> "Downloading · ${download.percent}%"
             !LocalSpeechModels.cpuSupported -> "Needs a newer processor"
             !supported -> "Needs ${speechModel.minimumRamGb} GB RAM"
-            installed -> "On this phone · $size"
-            resumable -> "Partly downloaded · $size"
-            selected -> "Not downloaded · $size"
-            else -> "Ready to download · $size"
+            installed -> "On this phone"
+            resumable -> "Partly downloaded"
+            selected -> "Not downloaded"
+            else -> "Ready to download"
         },
         leading = { RadioButton(selected = selected, onClick = null, enabled = installed && supported) },
         trailing = {
             when {
                 downloading -> Row {
-                    CircularProgressIndicator(progress = { LocalSpeechModels.downloadPercent / 100f }, Modifier.size(24.dp).padding(2.dp))
-                    IconButton(onClick = { LocalSpeechModels.cancelDownload(); onChanged() }) {
+                    CircularProgressIndicator(progress = { download.percent / 100f }, Modifier.size(24.dp).padding(2.dp))
+                    IconButton(onClick = { LocalSpeechModels.cancelDownload() }) {
                         Icon(Icons.Filled.Close, contentDescription = "Cancel download of ${speechModel.label}")
                     }
                 }
                 installed -> IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Delete ${speechModel.label}") }
-                supported -> IconButton(onClick = {
-                    LocalSpeechModels.startDownload(context, speechModel)
-                    onChanged()
-                }, enabled = downloadingId == null) {
+                supported -> IconButton(onClick = onDownload, enabled = download.activeId == null) {
                     // the upload arrow flipped vertically reads as a download arrow
                     Icon(painterResource(R.drawable.ic_upload), contentDescription = "Download ${speechModel.label}",
                         modifier = Modifier.graphicsLayer(scaleY = -1f))

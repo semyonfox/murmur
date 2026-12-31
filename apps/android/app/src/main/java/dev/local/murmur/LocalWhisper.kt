@@ -3,11 +3,16 @@ package dev.local.murmur
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.net.URL
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -19,38 +24,39 @@ internal enum class SpeechEngine { WHISPER, PARAKEET }
 
 internal data class DownloadableSpeechModel(
     val id: String,
-    val label: String,
+    val name: String,
     val bytes: Long,
     val sha256: String,
     val minimumRamGb: Int,
     val engine: SpeechEngine = SpeechEngine.WHISPER,
 ) {
+    val downloadSize: String get() = "${(bytes + 999_999) / 1_000_000} MB"
+    val label: String get() = "$name · $downloadSize"
+    val storageNeeded: String get() = "${(bytes * 2 + 999_999) / 1_000_000} MB"
     val url: String get() = when (engine) {
         SpeechEngine.WHISPER -> "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-$id.bin"
         SpeechEngine.PARAKEET -> "https://huggingface.co/ggml-org/parakeet-GGUF/resolve/35156454d1a39de06863303dd209fd2bed6ee079/ggml-$id.bin"
     }
 }
 
+internal data class ModelDownload(val modelId: String? = null, val percent: Int = 0, val message: String? = null) {
+    val activeId: String? get() = modelId.takeIf { message == null }
+}
+
 internal object LocalSpeechModels {
-    @Volatile var downloadingId: String? = null
-        private set
-    @Volatile var downloadPercent: Int = 0
-        private set
-    @Volatile var downloadMessage: String? = null
-        private set
+    private val progress = MutableStateFlow(ModelDownload())
+    val downloadState = progress.asStateFlow()
     private var downloadThread: Thread? = null
 
     @Synchronized fun startDownload(context: Context, model: DownloadableSpeechModel): Boolean {
         if (downloadThread != null) return false
-        downloadingId = model.id
-        downloadPercent = 0
-        downloadMessage = null
+        progress.value = ModelDownload(model.id)
         downloadThread = Thread({
-            val result = runCatching { download(context.applicationContext, model) { downloadPercent = it } }
+            val result = runCatching { download(context.applicationContext, model) { progress.value = ModelDownload(model.id, it) } }
             result.onFailure { Diagnostics.warn("models", "download of ${model.id} failed", it) }
             synchronized(this) {
-                downloadMessage = result.fold({ "${model.label} is ready." }, { it.message ?: "Download failed." })
-                downloadingId = null
+                val message = result.fold({ "${model.label} is ready." }, { it.message ?: "Download failed." })
+                progress.value = ModelDownload(model.id, message = message)
                 downloadThread = null
             }
         }, "murmur-model-download").also { it.start() }
@@ -60,15 +66,17 @@ internal object LocalSpeechModels {
     @Synchronized fun cancelDownload() { downloadThread?.interrupt() }
 
     val catalog = listOf(
-        DownloadableSpeechModel("tiny-q8_0", "Whisper Tiny · 44 MB", 43_537_433, "c2085835d3f50733e2ff6e4b41ae8a2b8d8110461e18821b09a15c40c42d1cca", 2),
-        DownloadableSpeechModel("base-q8_0", "Whisper Base · 82 MB", 81_768_585, "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9", 2),
-        DownloadableSpeechModel("small-q8_0", "Whisper Small · 265 MB", 264_464_607, "49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f", 3),
-        DownloadableSpeechModel("large-v3-turbo-q8_0", "Whisper Large v3 Turbo · 874 MB", 874_188_075, "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1", 6),
+        DownloadableSpeechModel("tiny-q8_0", "Whisper Tiny", 43_537_433, "c2085835d3f50733e2ff6e4b41ae8a2b8d8110461e18821b09a15c40c42d1cca", 2),
+        DownloadableSpeechModel("base-q8_0", "Whisper Base", 81_768_585, "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9", 2),
+        DownloadableSpeechModel("small-q8_0", "Whisper Small", 264_464_607, "49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f", 3),
+        DownloadableSpeechModel("large-v3-turbo-q8_0", "Whisper Large v3 Turbo", 874_188_075, "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1", 6),
         // parakeet is much faster than whisper on phone CPUs and punctuates by itself,
         // but it covers 25 European languages and cannot translate
-        DownloadableSpeechModel("parakeet-tdt-0.6b-v3-q4_0", "Parakeet v3 · 356 MB", 355_615_679, "aa7fe2f5fb47d863ca23e8b1d490632d63a2599f515268b6d6bd656158dad45e", 3, SpeechEngine.PARAKEET),
-        DownloadableSpeechModel("parakeet-tdt-0.6b-v3-q8_0", "Parakeet v3 · 669 MB", 668_757_119, "4d64e9e96c2792186d072fde0034df0ad670cf680a2f53069052ead827fd600e", 4, SpeechEngine.PARAKEET),
+        DownloadableSpeechModel("parakeet-tdt-0.6b-v3-q4_0", "Parakeet v3", 355_615_679, "aa7fe2f5fb47d863ca23e8b1d490632d63a2599f515268b6d6bd656158dad45e", 3, SpeechEngine.PARAKEET),
+        DownloadableSpeechModel("parakeet-tdt-0.6b-v3-q8_0", "Parakeet v3", 668_757_119, "4d64e9e96c2792186d072fde0034df0ad670cf680a2f53069052ead827fd600e", 4, SpeechEngine.PARAKEET),
     )
+
+    val starter = catalog.single { it.id == "tiny-q8_0" }
 
     fun engineOf(model: File): SpeechEngine =
         catalog.firstOrNull { it.id == model.name.removePrefix("ggml-").removeSuffix(".bin") }?.engine
@@ -178,6 +186,11 @@ internal object LocalSpeechModels {
                 throw IOException("The downloaded file was damaged and removed. Try downloading it again.")
             }
             require(pending.renameTo(destination)) { "Could not save the model. Check free storage and try again." }
+        } catch (error: IOException) {
+            if (error !is SocketException && error !is SocketTimeoutException && error !is UnknownHostException) throw error
+            val message = if (pending.length() > 0) "Download interrupted. Check your connection and tap Download to resume."
+                else "Could not connect to Hugging Face. Check your connection and try again."
+            throw IOException(message, error)
         } finally {
             request.disconnect()
             if (Thread.currentThread().isInterrupted) pending.delete()
