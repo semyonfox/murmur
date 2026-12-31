@@ -10,6 +10,9 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.net.URL
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -183,6 +186,11 @@ internal object LocalSpeechModels {
                 throw IOException("The downloaded file was damaged and removed. Try downloading it again.")
             }
             require(pending.renameTo(destination)) { "Could not save the model. Check free storage and try again." }
+        } catch (error: IOException) {
+            if (error !is SocketException && error !is SocketTimeoutException && error !is UnknownHostException) throw error
+            val message = if (pending.length() > 0) "Download interrupted. Check your connection and tap Download to resume."
+                else "Could not connect to Hugging Face. Check your connection and try again."
+            throw IOException(message, error)
         } finally {
             request.disconnect()
             if (Thread.currentThread().isInterrupted) pending.delete()

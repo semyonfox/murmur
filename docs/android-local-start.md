@@ -41,7 +41,7 @@ The [ML Kit speech guide](https://developers.google.com/ml-kit/genai/speech-reco
 
 The APKs were built from a clean code export with Android SDK 37 on a disposable build machine. The old APK is a debug-signed rebuild of tag `v0.1.31`, with only its stale instrumentation benchmark adapted to the current ML Kit session API. Both APKs use the same throwaway test key generated on that machine. No release key, personal recording, existing user history or real provider key was used. This verifies Android's in-place update behaviour, not the release-signing or updater-installation flow.
 
-Five independent synthetic setups were seeded in the old app and updated to the candidate with app data retained:
+Five synthetic setups kept their data during an in-place update.
 
 | Old setup | Result after update |
 | --- | --- |
@@ -58,3 +58,20 @@ The app downloaded Tiny through its Wi-Fi confirmation, verified it, and moved H
 The debug app, instrumentation APK, all 73 JVM tests and Android lint passed. Lint reported 46 warnings and three hints, including the repository's existing preference-edit suggestions and a synchronous-write suggestion for the new initialisation marker. The stale speech benchmark's removed `cached` calls initially prevented instrumentation compilation. Its test adapter now obtains live sessions through `startLive`. Google's speech implementation and UI copy are unchanged.
 
 Light and dark Home and Recognition captures were taken before and after the change. The QA builds disable update checks, Sentry and Murmur telemetry through build properties. No physical phone, release build, battery test, long lecture or microphone-to-editor insertion was tested here.
+
+## Android 16 emulator, 31 December 2026
+
+A fresh installation on the API 36 x86-64 emulator offered Tiny before microphone access. Switching from Wi-Fi to mobile data while the confirmation was open added the charge warning. At 200% text the card and confirmation stayed readable, including both actions. The app’s bottom navigation clipped its labels at that size.
+
+| Screen | Light | Dark |
+| --- | --- | --- |
+| Home before | [OpenRouter](screenshots/android-first-start/before-light.png) | [OpenRouter](screenshots/android-first-start/before-dark.png) |
+| Home after | [Offline setup](screenshots/android-first-start/after-light.png) | [Offline setup](screenshots/android-first-start/after-dark.png) |
+
+Compare the download confirmation on [Wi-Fi](screenshots/android-first-start/wifi.png) and [mobile data](screenshots/android-first-start/mobile-data.png).
+
+Aeroplane mode interrupted two downloads with 13,153,872 and 8,844,880 bytes saved. The first interruption exposed a socket error on Home. After the fix, Home explained how to resume. Both downloads resumed and matched the pinned size and SHA-256.
+
+On the first run, with aeroplane mode back on and no active network, the app’s dictation client transcribed a 3.975-second synthetic WAV. Tiny recognised “nine” in this example but heard “notebook” as “note button”. A temporary instrumentation check requested a model larger than the available storage and confirmed that Murmur refused it before downloading.
+
+Two downward flicks on the right of the language picker’s top bar closed it (90 px in 80 ms and 170 px in 95 ms). Enter first focused the handle, then closed the picker. In the download confirmation, Enter focused Cancel and a second Enter cancelled. Focus moved to Back in both cases. Tab traversal, a physical keyboard, microphone capture and insertion into another app remain unverified.
